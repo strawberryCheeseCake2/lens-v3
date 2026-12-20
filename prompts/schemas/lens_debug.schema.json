@@ -2,18 +2,14 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "axis",
     "comparison",
     "options",
     "start"
   ],
   "properties": {
-    "axis": {
-      "type": "string"
-    },
     "comparison": {
       "type": "string",
-      "description": "For a Fix row, the common observable outcome, frame of reference and visual encoding shared by the Cause and sibling fixes. Empty for Cause rows. For a custom card, echo the supplied comparison if present."
+      "description": "For a Debug Change row, the observable outcome, frame of reference and visual encoding shared by the Target and its sibling Changes. Empty for Target rows and in Exploration. For a custom Debug Change, echo the supplied comparison if present."
     },
     "options": {
       "type": "array",
@@ -32,15 +28,15 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Short visual title. For a fix, state the visible change to the behavior named by the picked cause."
+            "description": "Short visual title. A Target names the part of the program; a Change names the visible result it produces."
           },
           "summary": {
             "type": "string",
-            "description": "One short sentence in everyday language. A cause says what might explain the behavior. A fix explains how its chosen approach produces the visible result in the title."
+            "description": "One short sentence in everyday language. A Target says what this part does now. A Change says how it produces the visible result in the title."
           },
           "mechanism": {
             "type": "string",
-            "description": "Internal code reference and causal explanation. A cause identifies the specific rule or term producing the symptom. A fix identifies how it changes, replaces or neutralizes that selected rule's effect."
+            "description": "Handoff to the preview builder, in code terms. A Target: the code that implements this part and what it does now. A Change: the rules and state it introduces, replaces or removes, and the result they produce."
           },
           "node_ids": {
             "type": "array",
@@ -68,12 +64,13 @@
           },
           "tools": {
             "type": "array",
-            "description": "Optional evidence-gathering interactions for a cause; at least one manual editing tool for a fix.",
+            "description": "Optional probes for a Target; at least one manual tool that steers a Change.",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
                 "name",
+                "interaction",
                 "gesture",
                 "effect",
                 "node_ids"
@@ -82,9 +79,18 @@
                 "name": {
                   "type": "string"
                 },
+                "interaction": {
+                  "type": "string",
+                  "enum": [
+                    "brush",
+                    "demonstration",
+                    "direct manipulation"
+                  ],
+                  "description": "A demonstration records a hand movement through the camera and steers the Change from its path, timing or poses."
+                },
                 "gesture": {
                   "type": "string",
-                  "description": "What the artist does on the canvas."
+                  "description": "What the artist does with the brush, the camera or the handle."
                 },
                 "effect": {
                   "type": "string",
@@ -106,7 +112,7 @@
           }
         }
       },
-      "description": "One to three hypotheses when starting, two to four fixes for a selected hypothesis, or exactly one card for the artist's own suggestion."
+      "description": "One to three Targets when starting, two to four Changes for a selected Target, or exactly one card for the artist's own suggestion."
     },
     "start": {
       "type": "integer",

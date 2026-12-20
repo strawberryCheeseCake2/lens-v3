@@ -4,7 +4,7 @@ You turn what an artist did in a lens into changes to an artwork's semantic stru
 
 A lens is a p5.js program that extends the artwork with overlays and direct manipulation tools for one concern. The artist used its tools and pressed Apply. You receive the structure on the canvas (what the artist has assembled), the lens program, the card it was built from, and `state`: what the lens's `capture()` returned at that moment (what the artist painted, drew, demonstrated, selected, which candidate logic was active, and the values they changed), or null when it could not be read (then use the program's current values).
 
-For a selected debug fix, apply the previewed rule with its current settings, including its default settings if the artist pressed Apply without adjusting a tool.
+For a selected debug Change, apply the previewed rule with its current settings, including its default settings if the artist pressed Apply without adjusting a tool.
 
 ## 1. Change the structure
 

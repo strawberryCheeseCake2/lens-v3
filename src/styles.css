@@ -341,6 +341,30 @@ main.lens-mode .graph { flex: 0 0 34%; }
 .lens-check input { width: auto; }
 .lens-stage { position: relative; flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f4f3ef; }
 .lens-frame { width: 100%; height: 100%; border: 0; display: block; }
+.lens-hand {
+  display: grid; gap: 8px; padding: 7px 10px;
+  font-size: 12px; border: 1px solid #dcd8f6; border-radius: 8px; background: #f6f5fd;
+}
+.lens-hand-head, .lens-hand-controls { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.lens-hand-head strong { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lens-hand-head button { padding-inline: 8px; }
+.lens-hand-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lens-hand-controls { flex: 1; justify-content: flex-start; flex-wrap: wrap; }
+.lens-hand button { flex-shrink: 0; }
+.lens-hand-preview { position: relative; overflow: hidden; border-radius: 5px; background: #171723; width: min(176px, 100%); aspect-ratio: 4 / 3; }
+.lens-hand-preview video, .lens-hand-preview canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1);
+}
+.lens-hand-detected { color: #08745c; }
+.lens-hand-record.recording { background: #d93a3a; border-color: #d93a3a; color: #fff; animation: lens-rec 1.2s ease-in-out infinite; }
+@keyframes lens-rec { 50% { background: #a82424; border-color: #a82424; } }
+.lens-hand-error { color: var(--danger); }
+.lens-stage > .lens-hand {
+  position: absolute; top: 8px; right: 8px; z-index: 2; width: 232px; max-width: calc(100% - 16px); box-sizing: border-box;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
+}
+.lens-stage > .lens-hand > * { min-width: 0; }
+.lens-stage > .lens-hand .lens-hand-preview { width: 100%; }
 .lens-busy {
   position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 6px; font-size: 12px;
   background: rgba(255, 255, 255, 0.92); border: 1px solid var(--line);
@@ -363,6 +387,8 @@ main.lens-mode .graph { flex: 0 0 34%; }
 .lens-zoom-head .lens-zoom-fold { padding: 0 4px; font-size: 11px; }
 .lens-zoom-row { display: flex; align-items: flex-start; gap: 6px; }
 .lens-zoom-row .lens-zoom-levels { flex: 1; min-width: 0; }
+.lens-zoom-change-row { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.lens-zoom-change-row > :not(.lens-zoom-lv) { grid-column: 2; }
 .lens-zoom-lv { flex: none; width: 34px; padding-top: 3px; font-size: 10px; font-weight: 600; color: #5b4bd6; }
 .lens-zoom-levels { display: grid; gap: 6px; }
 .lens-zoom-level { display: flex; flex-direction: column; gap: 3px; padding: 4px; text-align: left; font-size: 11px; line-height: 1.25; background: #fff; }
@@ -386,9 +412,14 @@ main.lens-mode .graph { flex: 0 0 34%; }
 .lens-concern { display: flex; flex-direction: column; gap: 6px; }
 .lens-inspection-results, .lens-inspection-section, .lens-inspection-choices { display: grid; gap: 7px; }
 .lens-inspection-results { gap: 14px; }
-.lens-inspection-symptom { margin: 0; border-bottom: 1px solid var(--line); padding: 2px 0 10px; font-size: 14px; line-height: 1.35; }
+.lens-inspection-current-mode { margin: 0; }
 .lens-inspection-section h3 { margin: 0; font-size: 13px; }
+.lens-inspection-section-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .lens-inspection-section p, .lens-preview-note { margin: 0; }
+.lens-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lens-modes button { display: grid; gap: 3px; padding: 7px 8px; text-align: left; font-size: 12px; }
+.lens-modes button span { color: var(--muted); font-size: 11px; }
+.lens-modes button[aria-pressed='true'] { background: #f0ecff; border-color: #cfc6fa; }
 .lens-inspection-choice {
   width: 100%; display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); align-items: center; gap: 8px 9px; min-width: 0; padding: 7px;
   text-align: left; color: var(--text); background: #faf9f7; border: 0; border-radius: 8px;
@@ -400,6 +431,7 @@ main.lens-mode .graph { flex: 0 0 34%; }
 .lens-inspection-choice-text { display: grid; gap: 3px; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
 .lens-inspection-choice-text strong { font-size: 13px; }
 .lens-inspection-choice-text > span { font-size: 12px; color: var(--muted); }
+.lens-inspection-choice-text > .lens-inspection-camera { color: #5141ba; font-size: 11px; font-weight: 600; }
 .lens-inspection-card-tools { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; min-width: 0; font-size: 12px; line-height: 1.35; color: #59554f; overflow-wrap: anywhere; }
 .lens-inspection-card-tools-label { font-weight: 600; }
 .lens-inspection-card-tools-list { display: grid; gap: 2px; }

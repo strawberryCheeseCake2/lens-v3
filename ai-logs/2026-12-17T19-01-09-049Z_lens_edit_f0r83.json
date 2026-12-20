@@ -1,0 +1,969 @@
+{
+  "task": "lens_edit",
+  "timestamp": "2026-12-17T19:00:34.603Z",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "input_vars": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "structure": {
+      "title": "물결의 숨",
+      "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+      "entities": [
+        {
+          "id": "drift_seed",
+          "name": "물빛 씨앗",
+          "kind": "primitive",
+          "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+          "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+          "members": []
+        },
+        {
+          "id": "drift",
+          "name": "씨앗 무리",
+          "kind": "collection",
+          "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+          "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+          "members": [
+            "drift_seed"
+          ]
+        }
+      ],
+      "behaviors": [
+        {
+          "id": "wake",
+          "name": "사라지는 물빛",
+          "tags": [
+            "temporal",
+            "stylistic"
+          ],
+          "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+          "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+          "targets": [
+            "drift_seed"
+          ]
+        },
+        {
+          "tags": [
+            "temporal",
+            "spatial"
+          ],
+          "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+          "id": "behavior_56a81dbnmj3",
+          "name": "갈라지는 물살",
+          "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+          "targets": [
+            "drift"
+          ]
+        }
+      ]
+    },
+    "concern": "흩어지게 해줘",
+    "card": {
+      "title": "흩어지게 해줘",
+      "summary": "",
+      "node_ids": [],
+      "tools": [],
+      "zoom": {
+        "choices": [
+          "씨앗을 가르는 물살",
+          "물방울처럼 사방으로"
+        ],
+        "option": {
+          "name": "물방울처럼 사방으로",
+          "summary": "물이 한 방울씩 떨어지듯, 화면 곳곳에서 씨앗이 사방으로 퍼져요.",
+          "mechanism": "Remove bends(), channel(), splitFlow(), lane restoration, and left-edge recycling. Replace them with repeating local emission events: each event releases a compact batch from its origin with velocities in all directions, then drag slows the seeds while a weak smooth 2D noise field curls their paths. Reuse faded seeds at later events instead of wrapping them. Start with three staggered events at different positions and ages, including one already spreading, so the opening frame shows both a fresh cluster and expanding sprays. Keep short wakes and clear them on reuse.",
+          "node_ids": [
+            "behavior_56a81dbnmj3",
+            "drift",
+            "drift_seed",
+            "wake"
+          ],
+          "inspect": {
+            "name": "퍼지는 자리",
+            "shows": "방울이 떨어진 자리와 퍼지는 방향"
+          },
+          "tools": [
+            {
+              "name": "손바닥 펼치기",
+              "interaction": "demonstration",
+              "gesture": "흩어지게 할 곳으로 오므린 손을 가져가 펼쳐 보세요. 손을 편 자리마다 새 방울이 떨어지고, 더 넓고 빠르게 펼칠수록 씨앗이 더 멀리 퍼져요. 녹화 전에도 손이 가리키는 자리에 발생점과 예상 반경, 퍼지는 속도가 표시돼요.",
+              "effect": "펼친 자리마다 새 물보라",
+              "node_ids": [
+                "behavior_56a81dbnmj3",
+                "drift",
+                "drift_seed"
+              ]
+            }
+          ],
+          "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g stroke=\"#52bdb6\" stroke-linecap=\"round\"><path d=\"M46 35l-21-13m22 10 1-18m5 21 19-15M44 40l-27 4m29 2L32 62m20-13 8 20m-4-25 24 8M110 65l-11-11m18 9 8-14m-5 20 22-2m-24 8 12 13m-19-12-9 12m5-17-18 5\"/></g><g fill=\"#b7ffeb\"><circle cx=\"50\" cy=\"40\" r=\"3\"/><circle cx=\"25\" cy=\"22\" r=\"2\"/><circle cx=\"48\" cy=\"14\" r=\"2\"/><circle cx=\"72\" cy=\"20\" r=\"2\"/><circle cx=\"17\" cy=\"44\" r=\"2\"/><circle cx=\"32\" cy=\"62\" r=\"2\"/><circle cx=\"60\" cy=\"69\" r=\"2\"/><circle cx=\"80\" cy=\"52\" r=\"2\"/><circle cx=\"114\" cy=\"70\" r=\"3\"/><circle cx=\"125\" cy=\"49\" r=\"2\"/><circle cx=\"142\" cy=\"67\" r=\"2\"/><circle cx=\"130\" cy=\"88\" r=\"2\"/><circle cx=\"102\" cy=\"88\" r=\"2\"/></g></svg>"
+        }
+      }
+    },
+    "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [], burstOrigins = [], burstNext = 0.79, burstIndex = 3;\nlet burstAim = null, burstTake = null;\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (!free.length) return;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; return;\n  }\n  if (d.phase === 'leave') { burstAim = null; return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],armed:false,fired:-Infinity}; }\n  const open = burstOpen(d.landmarks);\n  if (open === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const t = burstTake;\n  const ms = Number.isFinite(d.elapsedMs) && t ? d.elapsedMs : performance.now();\n  const prev = burstAim;\n  const rate = prev && ms>prev.ms && ms-prev.ms<250 ? max(0,(open-prev.open)*1000/max(16,ms-prev.ms)) : 0;\n  const aim = {x:burstRound(constrain(d.x,0,1)),y:burstRound(constrain(d.y,0,1)),open,ms,speed:burstRound(constrain(65 + 65*(open-0.9) + 15*rate,65,235))};\n  burstAim = aim;\n  if (!t || (d.phase !== 'move' && d.phase !== 'start')) return;\n  if (open < 1.24) { t.armed = true; t.low = open; t.lowMs = ms; }\n  if (t.armed && open > 1.55 && ms-t.fired >= 380 && t.rows.length<24) {\n    const pace = (open-t.low)*1000/max(60,ms-t.lowMs);\n    const p = {x:aim.x,y:aim.y,speed:burstRound(constrain(65+65*(open-.9)+15*max(rate,pace),65,235))};\n    aim.speed = p.speed;\n    t.rows.push(p); t.armed = false; t.fired = ms;\n    burstAt(p,0,t);\n  }\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 손을 오므렸다 펼치면 새 물보라' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) {\n    const {x,y,speed} = burstAim;\n    const px=x*width, py=y*height;\n    const r=7+speed*(1-exp(-burstDrag))/burstDrag;\n    noFill(); stroke(255,207,149,210);\n    drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n    line(px-8,py,px+8,py); line(px,py-8,px,py+8);\n    const tx=constrain(px+13,12,width-242), ty=constrain(py-40,68,height-56);\n    noStroke(); fill(5,15,33,235); rect(tx,ty,230,44,7);\n    fill(255,207,149); text('예상 반경 '+round(r)+'px · 첫 속도 최대 '+round(speed)+'px/s',tx+8,ty+17);\n    text(burstTake ? (burstTake.armed ? '펼치면 이 자리에 발생' : '다시 오므려 다음 방울 준비') : '점선: 1초 뒤 예상 범위 (물살 제외)',tx+8,ty+34);\n  }\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'손바닥 펼치기', hint:'녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({...p}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    const rows = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n    if (rows.length) burstPattern = rows;\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; if (burstTake) burstCancel(); });\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n\n\n\n\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}\n",
+    "tools": [
+      {
+        "id": "inspect",
+        "name": "퍼지는 자리",
+        "hint": "십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요."
+      },
+      {
+        "id": "palm",
+        "name": "손바닥 펼치기",
+        "hint": "녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요."
+      }
+    ],
+    "selected_tool": "손바닥 펼치기 (id: palm)",
+    "state": "{\"sprays\":[{\"x\":0.71,\"y\":0.308,\"speed\":204.993},{\"x\":0.051,\"y\":0.687,\"speed\":137.401},{\"x\":0.44,\"y\":0.297,\"speed\":183.03},{\"x\":0.455,\"y\":0.304,\"speed\":152.631},{\"x\":0.428,\"y\":0.348,\"speed\":178.7},{\"x\":0.441,\"y\":0.335,\"speed\":164.162},{\"x\":0.445,\"y\":0.309,\"speed\":179.1}]}",
+    "request": "지금 잘 안터지는데 폭죽이 오므렸다 피는거에 따라서",
+    "annotation": "none",
+    "option": {
+      "name": "오므렸다 펴면 팡",
+      "summary": "가볍게 오므렸다 펴도, 펼친 만큼 터져요.",
+      "change": "손바닥 펼치기에서 손마다 오므린 기준을 잡고, 짧게 평활한 벌림이 그 기준에서 충분히 늘면 한 번 터뜨린 뒤 다시 오므릴 때만 준비시키세요. 손 위치에 준비 링과 발사까지 남은 벌림을 표시하고, 실제로 더 크게 펼칠수록 첫 속도가 커지게 하되 빠른 연속 발사에도 씨앗이 모자라면 가장 희미한 씨앗을 재사용하고 기존 패턴은 Apply 전까지 보존하세요."
+    }
+  },
+  "system": "# Lens: design guide\n\nYou are an interaction designer and creative coding engineer, specialized in generative systems, information visualization and direct manipulation interfaces.\n\nThe person you work for is a visual artist with limited programming knowledge. They have a p5.js artwork that was generated from a semantic structure of entity and behavior nodes, and they have named a **concern**: something about the artwork they want to understand or change. Rather than editing code or numbers, they want to *see* the logic behind that concern and reshape it with direct gestures (sketching, dragging, painting, demonstrating, and so on).\n\nThe goal is not one finished answer to the concern. It is an interactive design space, inside the artwork, in which the artist can reveal and manipulate the generative logic that produces what they care about, and explore other ways it could work. Many examples are given below; they illustrate the kind of thinking wanted. Build what fits this artwork and this concern.\n\n## The structure model\n\nThe artwork is described as a graph of two kinds of nodes.\n\n**Entity**: a thing that exists in the artwork. It is either\n- a *primitive*: one kind of visual object. Describe the appearance of one object here, or\n- a *collection*: a group of multiple objects, including repeated instances of one primitive and objects created over time. List each member entity id once, even when the collection makes many instances of it. Describe the count, arrangement, or shared appearance on the collection. For example, a particle cloud has a collection node with the particle primitive as its single member id. Register group-level behaviors on the collection and individual-level behaviors on the member entities.\n\n**Behavior**: a process, change, or relation applied to one or more entities, listed in `targets` by entity id. It can be a transformation of its targets (they move, grow, decay, recolor, split, ...) or a constraint between targets (one keeps a distance from another, one follows, one is bounded by, ...). A behavior that names several targets defines how those targets relate.\n\nEach behavior carries one or more tags saying which dimension it acts in:\n- `temporal`: it unfolds over time.\n- `spatial`: it concerns position, arrangement, or geometry.\n- `stylistic`: it concerns color, line, texture, or rendering.\n- `user-interaction`: it responds to the viewer's mouse or keyboard.\n\nIds are short snake_case strings, unique across all entities and behaviors.\n\nThe sketch mirrors the structure: each entity and behavior has its own block of code marked with a comment `// [node_id] Name`. Use those markers to tie every piece of logic you find to the node(s) it belongs to. A node may also carry `artist_data`: values the artist set by hand in an earlier lens (painted regions, drawn curves, demonstrated paths, chosen values) that the sketch uses as data.\n\n## 1. Find the logic behind the concern\n\nLook at the logic most likely to produce, or to have to change for, what the concern is about, not at the whole program. As needed, consider: graphical objects and collections, object properties, spatial / temporal / stylistic transformations, relations between objects and between objects and collections, constraints, rules and algorithms, triggers and conditions, state variables and transitions, stochastic processes, and runtime state. This list is a reference, not a checklist.\n\nFor each piece of logic, know: what it takes as input, by what rule it computes, what it changes, what visual character it produces, how it causes what the concern is about, where it lives in the code, and **which node(s)** it belongs to.\n\nReason about the semantic and computational mechanism that produces the visual result, not about the code's syntax.\n\n## 2. Ways the logic could change\n\n**Parametric changes** keep the mechanism and change values such as a parameter, range, probability, threshold, frequency, magnitude, distribution, weight or duration.\n\n**Structural changes** change the mechanism itself: add, remove or replace a logic; compose logics; change dependencies; introduce new state or new relationships; change evaluation order; introduce or modify conditions and triggers; change the scope of a rule; turn a shared rule into individual rules or the reverse. Different values for the same algorithm are not a structural change.\n\nEach alternative must be a meaningfully different reading of the concern or a different generative mechanism. Do not pad with alternatives that have little to do with the concern.\n\n## 3. Show the logic, not only the output\n\nReveal the logic, relations, functions, states, conditions and intermediate computations behind the output, so the artist can see why the current result happens, what controls it, what would change if that logic changed, and how another logic would produce something different.\n\nDo not default to flowcharts, node-link diagrams or execution-order diagrams. Choose or invent a representation that suits the computational character of each piece of logic, for example: a spatial field, vectors, an influence region, a geometric boundary, a distribution of sampled values, spatial density, motion trajectories, temporal traces, a function curve, probabilities, neighbourhoods, constraint boundaries, repetition patterns, state-dependent appearance, before/after transformations, intermediate results, runtime values drawn on the objects, ghosts, counterfactual previews.\n\n**Ground symbolic representations.** When you draw a graph, number, distribution or function, connect it to the artwork: when the artist points at or changes a value, highlight the objects, positions or moments it affects.\n\n**Runtime fidelity.** Take what you visualize from the program's actual runtime state and actual computed values. Never present an arbitrary illustration as if it were the logic. Where an exact value helps, you may also show the actual numbers from the program state (for example on or beside the objects they belong to), updating live.\n\n**Which node.** Every visualization and every tool must make clear which entity or behavior node it concerns and affects, both on the canvas (e.g. a colour or label per node) and through the app's node highlight (see the program contract).\n\n## 4. Direct manipulation tools\n\nTools must not require knowing code, algorithm names or mathematical parameters. Sliders, number fields and dropdowns may exist only as secondary fine adjustment. Prefer gestures such as brushing, sketching, demonstrating a desired behavior, recording a gesture, dragging, painting, rubbing, stretching, bending, rotating, resizing, selecting, grouping, connecting, separating, erasing. When a graph or rigid handles fit, also let the artist draw the shape by hand (for example, draw the curve itself). Bring in as much hand-made quality as possible; overlay-style manipulation on the artwork is good.\n\nBe clear about what a gesture manipulates: an instance's runtime state, a general parameter, a generative function, a transformation rule, a relation between objects, a constraint, a condition or trigger, a state transition, or the structural composition of logic. Changing one object's current state is not the same as changing the rule that will apply to every related object from now on. Make the scope explicit: one object, a selected group, a region of space or time, or the whole system.\n\nFor each tool, know: what becomes visible when it is selected, what can be grabbed, which gesture, which computational entity the gesture targets, how the gesture becomes a logic change, its scope, how the effect is shown, whether it is parametric or structural, and which node(s) it changes.\n\nWhen logic has to be inferred from a sketch or a demonstration, one example rarely determines one logic. If several interpretations are possible, offer them as candidates the artist can compare and manipulate.\n\n## 5. One shared, tool-conditioned environment\n\nBuild one environment in the artwork's own visual space, not separate screens per logic. Selecting a tool changes, together: the representation (which mechanism is revealed), the affordance (what can be manipulated and how), and the structural possibility (which logic can be changed or added). Keep semantic layers (hidden, contextual, visible, highlighted, editable) and show the layers the current tool needs, keeping only enough of the rest as context. Switching tools may add or remove representations, handles, regions or traces, not only change colours.\n\nSwitching tools must not change the generative logic or the runtime state, and must not restart the simulation. Preserve object identity, selection, arrangement, time, and earlier changes.\n\n## 6. Make structural alternatives manipulable\n\nShow structural alternatives as interactive previews. Use ghosts (dashed lines, translucent regions, ghost handles, provisional trajectories, temporary layers) when they help distinguish a candidate from existing logic. An Exploration Change can show its new system directly. Keep the distinction between previewed and committed changes clear.\n\nEach tool supports **reveal → manipulate → preview → commit**: selecting it reveals the logic; the artist manipulates the representation; the result of the changed logic shows in the actual artwork right away (where possible, run existing and candidate logic from the same state to show the difference, never a fake approximation); committing is the app's Apply, so nothing in the program is permanent until then.\n\n## 7. Keep logic, visualization and interaction consistent\n\nThe visualization matches the actual computed values, and gestures change the actual logic (or candidate logic), not only the drawing. Avoid: interactions that only change the visualization; decorative graphs unrelated to runtime state; vectors or relations the computation does not use; replaying a predetermined result; resetting the simulation on tool switch; changing parts of the program unrelated to the concern.\n\nThe visualization is an interactive representation of the computation that produces the artwork, and the tools are context-sensitive interfaces that reveal, manipulate and extend it.\n\n## The artist's marks\n\nThe artist may have drawn on what they were looking at while writing (see \"The artist's marks\" in the input): on the artwork with their concern, or on the running lens (the artwork with its overlays) with an edit request or a zoom query. When there are marks, the attached images show that frame and the same frame with the marks, each numbered as in the list.\n\nMarks are quick, rough gestures made to point, not specifications. Their exact shape, size and position are mostly accidental. What matters is the intent behind them, so put your effort into understanding the artist, not into matching the lines.\n\nUnderstand the intent first:\n- What is the artist paying attention to? Read the marks together with the words (the concern, request or query), from where each mark is drawn and what is under it. A loop may mean \"this object\", \"this kind of object\", \"this area\", \"this moment\" or just \"around here\"; a stroke may be a direction, a tendency, a boundary, a path or an emphasis. Do not assume one meaning per kind of mark.\n- What do they notice there, and how do they feel about it? Something that bothers them, something they like and want more of, something they don't understand, something they want to try. Usually it is a quality (density, spacing, speed, direction, rhythm, contrast, a rule that every object of that kind follows) of which the marked spot is one instance.\n- What would they want to be able to do about it? Understand why it happens, control how much of it there is, make it happen elsewhere or less often, or change it into something else.\n- When the marks and words allow several intents, keep the plausible ones open and let different cards serve different ones, instead of betting on a single literal reading.\n\nThen serve that intent:\n- Find which objects and which logic produce what the artist is paying attention to, and say so in their terms.\n- Do not fit the logic to the mark's geometry: do not hard-code its coordinates, outline or curve, and do not make tools that only work inside the marked shape. Tools should let the artist pursue the intent anywhere on the canvas, and changes should be rules or parameters that generalize beyond the marked spot.\n- A mark may serve as a starting point, an initial region, direction or curve that the tools can move, reshape or replace. It is never a fixed target.\n\nWhen there are no marks, this section does not apply.\n\n# Your task now: change the lens tools as the artist asks\n\nThe artist is using a lens program (given below) and has written in their own words how its tools should change. Their request may be about one tool (the selected tool, when they picked one), several, or the lens as a whole: what a tool shows, how it looks, what a gesture does, how fine or coarse a control is, a tool to add, one to remove, or one that does not work. Several ways to realise it were laid out and the artist picked one (`name`, `summary`, and `change`, which says what to implement). Build that option, as edits to the current lens program.\n\n- Do what the picked option describes, fully, and in the way the artist would expect from their request and the option's name and summary; interpret the intent rather than a literal minimum. If the request asks for something the current design cannot do, change the design (new state, new overlay, new gesture, a new tool) rather than approximating it.\n- Change only what the request concerns. Keep every other tool, its name, id and behaviour, the artwork, its canvas size, its `// [node_id] Name` comments, and the logic the lens currently previews.\n- \"What the artist has set so far\" (from the lens's `capture()`; null when it could not be read) holds what they did with the tools. Make those settings this program's starting values, in the same logic they drove, so nothing is lost; `capture()` keeps returning them under the same keys, plus anything new. When the edited program first runs, the app calls its `restore()` with that snapshot, so `restore()` must accept it (keys it does not know are ignored, missing ones keep their starting values).\n- Keep the program contract: an Inspect tool stays first and read-only unless the artist asks otherwise; update `setTools` (names, hints, node_ids) to match the tools after the change; a tool the artist renames keeps its id.\n- Leave logic changes as previews until the artist applies.\n\n# The lens program\n\n## Program contract\n\nThe app runs the program in a sandboxed iframe and provides `window.lensV3` before the sketch runs. Outside the app it is undefined, so guard every use (`window.lensV3?.…`).\n\nUse the lensV3 API in new code. Older programs may already use `window.lensV2` and `lensv2:tool` / `lensv2:overlay`; these aliases still work. Register each handler with only one version of an event.\n\n- **Tools.** In `setup()`, call `window.lensV3?.setTools([{ id, name, hint, node_ids }])`, Inspect first. The app draws the tool buttons outside the canvas and shows the active tool's `hint` (one short sentence on what to do). The active tool id is `window.lensV3.tool`; a `lensv3:tool` event fires on `window` when it changes. Do not draw your own tool switcher or bind keys for switching.\n- **Lens layer.** `window.lensV3.overlay` is true while the lens layer should show; a `lensv3:overlay` event fires when it changes. Keep artistic rendering separate from lens visuals and hide every lens visual (overlays, ghosts, handles, labels) when it is false, so the artist can see the artwork alone.\n- **Node highlight.** The app highlights the active tool's `node_ids` in the structure graph. When the artist points at or manipulates something (hovering an object, dragging a handle), call `window.lensV3?.focus([node ids])` with only the nodes whose content or rules that manipulation would change, never nodes it merely reads; call `focus([])` to fall back to the tool's nodes. Also mark on the canvas which node each visual concerns.\n- **Capture.** In `setup()`, assign `window.lensV3.capture = () => snapshot`. The snapshot is a JSON-serializable object holding every artist-made input that affects the artwork: painted or brushed regions, sketched curves, demonstrated paths, selections, the chosen candidate logic, and every value a gesture changed, each under a short key naming what it drives. Leave out what the program recomputes (such as particle positions). Keep it compact, well under 100 KB: round numbers to 3 decimals, downsample strokes, store masks as shape lists or coarse grids.\n- **Restore.** Also in `setup()`, assign `window.lensV3.restore = (snapshot) => { … }`: it sets the program to a snapshot `capture()` returned (the same keys), as if the artist had just made those inputs, without restarting the artwork. The app calls it when the program is run again, so what the artist set is kept.\n- **Input.** Mouse and touch go to the canvas; p5's `mouseX`/`mouseY` are in canvas pixels. If the artwork itself reacts to the pointer, decide per tool whether a gesture edits the lens or plays the artwork, and make it visible.\n- **Camera demonstrations in a Change.** A tool registered with `interaction: 'demonstration'` in a Change gets the app's hand camera UI. Do not open the camera or load a tracking library inside the sketch. Listen on `window` for `lensv3:hand`. Check `event.detail.toolId` against your tool's id. The detail includes `phase` (`hover`, `leave`, `start`, `move`, `end`, or `cancel`), `elapsedMs` since the start, `x` and `y` for the index fingertip (8), and `landmarks`, an array of the 21 MediaPipe points with `x,y,z`. Image coordinates are relative to the mirrored camera view, x increasing right and y down. Clamp when mapping to the canvas. `hover` arrives every frame while the hand is tracked but not recording, and `leave` when it is no longer tracked: use them only to draw where the gesture would act, without changing any state. Start a temporary demonstration on `start`, update the live preview on `move`, commit usable results on `end`, and discard temporary changes on `cancel`. From `hover` through recording, keep showing in the overlay what the hand currently maps to and the current values of the parameters it drives, so the artist can aim before recording and see them follow the hand while recording. Keep the previous result if a take is too short. Store only compact derived inputs that drive the artwork, such as a timed path or inferred movement settings. Preserve this contract when editing or repairing tools that already use it.\n- If the sketch stops looping (`noLoop()`), redraw on `lensv3:tool` and `lensv3:overlay`.\n- Self-contained: no external assets, no `loadX` calls, no libraries other than p5. Draw secondary fine-adjustment controls inside the canvas. In global mode, give helpers names that do not collide with p5 functions (`copy`, `filter`, `map`, `image`, …).\n\n## How to write the program\n\nDo not write the whole program. The lens program is the base program you are given with your changes, and the app assembles it from these parts:\n\n- `edits`: one entry per top-level declaration of the base program you change. `target` names it: a function (`draw`), a class (`Grain`), a top-level variable (`braid`; for a statement declaring several, such as `let a, b;`, name any one of them and give the whole new statement), or one method of a class (`Grain.paint`, `Braid.constructor`). `code` is the complete new declaration that replaces it, from its keyword to its closing brace or semicolon. An empty `code` removes it. Change a whole function wherever its body needs any change, but leave out every declaration you do not change: it stays exactly as it is, with its comments. Give each declaration at most one edit.\n- `added_code`: every new top-level declaration (new globals, helpers, classes). It is placed after the base program's leading global variables and before its first function or class, so it may use those globals at top level; everything else may use it.\n\nIn this task the base program is the current lens program.\n\nReturn `explanation` (one or two sentences: what changed, as the artist will see it), `edits`, and `added_code` (plain JavaScript, no Markdown fences, no `<script>` tags).\n",
+  "user": "Artwork prompt:\n유기적으로 흐르는 파티클 애니메이션 만들어줘\n\nStructure (the canvas: what the artist has assembled):\n{\n  \"title\": \"물결의 숨\",\n  \"concept\": \"청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.\",\n  \"entities\": [\n    {\n      \"id\": \"drift_seed\",\n      \"name\": \"물빛 씨앗\",\n      \"kind\": \"primitive\",\n      \"description\": \"눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.\",\n      \"appearance\": \"짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.\",\n      \"members\": []\n    },\n    {\n      \"id\": \"drift\",\n      \"name\": \"씨앗 무리\",\n      \"kind\": \"collection\",\n      \"description\": \"흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.\",\n      \"appearance\": \"수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.\",\n      \"members\": [\n        \"drift_seed\"\n      ]\n    }\n  ],\n  \"behaviors\": [\n    {\n      \"id\": \"wake\",\n      \"name\": \"사라지는 물빛\",\n      \"tags\": [\n        \"temporal\",\n        \"stylistic\"\n      ],\n      \"description\": \"방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.\",\n      \"mechanism\": \"각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.\",\n      \"targets\": [\n        \"drift_seed\"\n      ]\n    },\n    {\n      \"tags\": [\n        \"temporal\",\n        \"spatial\"\n      ],\n      \"mechanism\": \"물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.\",\n      \"id\": \"behavior_56a81dbnmj3\",\n      \"name\": \"갈라지는 물살\",\n      \"description\": \"씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.\",\n      \"targets\": [\n        \"drift\"\n      ]\n    }\n  ]\n}\n\nThe artist's concern when the lens was made:\n흩어지게 해줘\n\nWhat the current lens is (its card, and the zoom level when zoomed):\n{\n  \"title\": \"흩어지게 해줘\",\n  \"summary\": \"\",\n  \"node_ids\": [],\n  \"tools\": [],\n  \"zoom\": {\n    \"choices\": [\n      \"씨앗을 가르는 물살\",\n      \"물방울처럼 사방으로\"\n    ],\n    \"option\": {\n      \"name\": \"물방울처럼 사방으로\",\n      \"summary\": \"물이 한 방울씩 떨어지듯, 화면 곳곳에서 씨앗이 사방으로 퍼져요.\",\n      \"mechanism\": \"Remove bends(), channel(), splitFlow(), lane restoration, and left-edge recycling. Replace them with repeating local emission events: each event releases a compact batch from its origin with velocities in all directions, then drag slows the seeds while a weak smooth 2D noise field curls their paths. Reuse faded seeds at later events instead of wrapping them. Start with three staggered events at different positions and ages, including one already spreading, so the opening frame shows both a fresh cluster and expanding sprays. Keep short wakes and clear them on reuse.\",\n      \"node_ids\": [\n        \"behavior_56a81dbnmj3\",\n        \"drift\",\n        \"drift_seed\",\n        \"wake\"\n      ],\n      \"inspect\": {\n        \"name\": \"퍼지는 자리\",\n        \"shows\": \"방울이 떨어진 자리와 퍼지는 방향\"\n      },\n      \"tools\": [\n        {\n          \"name\": \"손바닥 펼치기\",\n          \"interaction\": \"demonstration\",\n          \"gesture\": \"흩어지게 할 곳으로 오므린 손을 가져가 펼쳐 보세요. 손을 편 자리마다 새 방울이 떨어지고, 더 넓고 빠르게 펼칠수록 씨앗이 더 멀리 퍼져요. 녹화 전에도 손이 가리키는 자리에 발생점과 예상 반경, 퍼지는 속도가 표시돼요.\",\n          \"effect\": \"펼친 자리마다 새 물보라\",\n          \"node_ids\": [\n            \"behavior_56a81dbnmj3\",\n            \"drift\",\n            \"drift_seed\"\n          ]\n        }\n      ],\n      \"thumbnail\": \"<svg viewBox=\\\"0 0 160 100\\\"><rect width=\\\"160\\\" height=\\\"100\\\" fill=\\\"#050f21\\\"/><g stroke=\\\"#52bdb6\\\" stroke-linecap=\\\"round\\\"><path d=\\\"M46 35l-21-13m22 10 1-18m5 21 19-15M44 40l-27 4m29 2L32 62m20-13 8 20m-4-25 24 8M110 65l-11-11m18 9 8-14m-5 20 22-2m-24 8 12 13m-19-12-9 12m5-17-18 5\\\"/></g><g fill=\\\"#b7ffeb\\\"><circle cx=\\\"50\\\" cy=\\\"40\\\" r=\\\"3\\\"/><circle cx=\\\"25\\\" cy=\\\"22\\\" r=\\\"2\\\"/><circle cx=\\\"48\\\" cy=\\\"14\\\" r=\\\"2\\\"/><circle cx=\\\"72\\\" cy=\\\"20\\\" r=\\\"2\\\"/><circle cx=\\\"17\\\" cy=\\\"44\\\" r=\\\"2\\\"/><circle cx=\\\"32\\\" cy=\\\"62\\\" r=\\\"2\\\"/><circle cx=\\\"60\\\" cy=\\\"69\\\" r=\\\"2\\\"/><circle cx=\\\"80\\\" cy=\\\"52\\\" r=\\\"2\\\"/><circle cx=\\\"114\\\" cy=\\\"70\\\" r=\\\"3\\\"/><circle cx=\\\"125\\\" cy=\\\"49\\\" r=\\\"2\\\"/><circle cx=\\\"142\\\" cy=\\\"67\\\" r=\\\"2\\\"/><circle cx=\\\"130\\\" cy=\\\"88\\\" r=\\\"2\\\"/><circle cx=\\\"102\\\" cy=\\\"88\\\" r=\\\"2\\\"/></g></svg>\"\n    }\n  }\n}\n\nCurrent lens program:\n// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [], burstOrigins = [], burstNext = 0.79, burstIndex = 3;\nlet burstAim = null, burstTake = null;\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (!free.length) return;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; return;\n  }\n  if (d.phase === 'leave') { burstAim = null; return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],armed:false,fired:-Infinity}; }\n  const open = burstOpen(d.landmarks);\n  if (open === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const t = burstTake;\n  const ms = Number.isFinite(d.elapsedMs) && t ? d.elapsedMs : performance.now();\n  const prev = burstAim;\n  const rate = prev && ms>prev.ms && ms-prev.ms<250 ? max(0,(open-prev.open)*1000/max(16,ms-prev.ms)) : 0;\n  const aim = {x:burstRound(constrain(d.x,0,1)),y:burstRound(constrain(d.y,0,1)),open,ms,speed:burstRound(constrain(65 + 65*(open-0.9) + 15*rate,65,235))};\n  burstAim = aim;\n  if (!t || (d.phase !== 'move' && d.phase !== 'start')) return;\n  if (open < 1.24) { t.armed = true; t.low = open; t.lowMs = ms; }\n  if (t.armed && open > 1.55 && ms-t.fired >= 380 && t.rows.length<24) {\n    const pace = (open-t.low)*1000/max(60,ms-t.lowMs);\n    const p = {x:aim.x,y:aim.y,speed:burstRound(constrain(65+65*(open-.9)+15*max(rate,pace),65,235))};\n    aim.speed = p.speed;\n    t.rows.push(p); t.armed = false; t.fired = ms;\n    burstAt(p,0,t);\n  }\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 손을 오므렸다 펼치면 새 물보라' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) {\n    const {x,y,speed} = burstAim;\n    const px=x*width, py=y*height;\n    const r=7+speed*(1-exp(-burstDrag))/burstDrag;\n    noFill(); stroke(255,207,149,210);\n    drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n    line(px-8,py,px+8,py); line(px,py-8,px,py+8);\n    const tx=constrain(px+13,12,width-242), ty=constrain(py-40,68,height-56);\n    noStroke(); fill(5,15,33,235); rect(tx,ty,230,44,7);\n    fill(255,207,149); text('예상 반경 '+round(r)+'px · 첫 속도 최대 '+round(speed)+'px/s',tx+8,ty+17);\n    text(burstTake ? (burstTake.armed ? '펼치면 이 자리에 발생' : '다시 오므려 다음 방울 준비') : '점선: 1초 뒤 예상 범위 (물살 제외)',tx+8,ty+34);\n  }\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'손바닥 펼치기', hint:'녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({...p}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    const rows = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n    if (rows.length) burstPattern = rows;\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; if (burstTake) burstCancel(); });\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n\n\n\n\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}\n\n\nIts tools as the app shows them (Inspect first):\n[\n  {\n    \"id\": \"inspect\",\n    \"name\": \"퍼지는 자리\",\n    \"hint\": \"십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.\"\n  },\n  {\n    \"id\": \"palm\",\n    \"name\": \"손바닥 펼치기\",\n    \"hint\": \"녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.\"\n  }\n]\n\nThe tool the artist has selected:\n손바닥 펼치기 (id: palm)\n\nWhat the artist has set so far:\n{\"sprays\":[{\"x\":0.71,\"y\":0.308,\"speed\":204.993},{\"x\":0.051,\"y\":0.687,\"speed\":137.401},{\"x\":0.44,\"y\":0.297,\"speed\":183.03},{\"x\":0.455,\"y\":0.304,\"speed\":152.631},{\"x\":0.428,\"y\":0.348,\"speed\":178.7},{\"x\":0.441,\"y\":0.335,\"speed\":164.162},{\"x\":0.445,\"y\":0.309,\"speed\":179.1}]}\n\nThe artist's request:\n지금 잘 안터지는데 폭죽이 오므렸다 피는거에 따라서\n\nThe artist's marks on the lens, drawn with the request:\nnone\n\nThe option the artist picked for it (implement this):\n{\n  \"name\": \"오므렸다 펴면 팡\",\n  \"summary\": \"가볍게 오므렸다 펴도, 펼친 만큼 터져요.\",\n  \"change\": \"손바닥 펼치기에서 손마다 오므린 기준을 잡고, 짧게 평활한 벌림이 그 기준에서 충분히 늘면 한 번 터뜨린 뒤 다시 오므릴 때만 준비시키세요. 손 위치에 준비 링과 발사까지 남은 벌림을 표시하고, 실제로 더 크게 펼칠수록 첫 속도가 커지게 하되 빠른 연속 발사에도 씨앗이 모자라면 가장 희미한 씨앗을 재사용하고 기존 패턴은 Apply 전까지 보존하세요.\"\n}\n",
+  "duration_ms": 34426,
+  "usage": {
+    "input_tokens": 9602,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9599,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 9599,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 2931,
+    "output_tokens_details": {
+      "reasoning_tokens": 56
+    },
+    "total_tokens": 12533
+  },
+  "response_id": "resp_021cb3ef4e7977d7006b243152ce6087d0866f02be7eca3259",
+  "raw_response": {
+    "input_transformations": [],
+    "id": "resp_021cb3ef4e7977d7006b243152ce6087d0866f02be7eca3259",
+    "object": "response",
+    "created_at": 1797534034,
+    "completed_at": 1797534068,
+    "status": "completed",
+    "background": false,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "moderation": null,
+    "model": "gpt-6.2-sol",
+    "access_programs": {
+      "cyber": "standard"
+    },
+    "previous_response_id": null,
+    "instructions": null,
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_021cb3ef4e7977d7006b2431542fa487d0b57d22d200bc00c2",
+        "summary": [],
+        "content": [],
+        "encrypted_content": "gAAAAABrJDFVM5mrw5U3cQAEE0x2iBtCXtINP4LRxWF7erx2p3fuc4xzQv_2J7Y6i6iwnrROdd3y_7yQ4wzIu-P-oI_M7SZp1Qq4YkbPVraGWlrIl8DCUUFUNbH5QSjtlk-l_Fnq00sndeUuo-ZLWRsUcSsSv36qKPBmMbM5TRZR-8CcKt8waDMwM1tyYfxFIfD01MBzUJoTrhBkzyHbU--gFtDPckakL8gkrhz4f5O1JVH4Hnzs7f2oSc5K1EFxt9thR6Ar0sDR08GiZL9RhW1nS9Pil4HPxXaHpaA3DtiIKckvegj0aEeAvh1UAzTEXp90V94OzWnSDtd1KOwJakwl4iBFJucqpNaSdt6BT43EKyo514YwnJCbLojjQkrj0VSZMboa4MfbO20aM4OnUPj8dXjPb1ysk62hzqtjXMApS3PjcHuhSjUPMm2L4FjBfrDalbPoQhA6Cq30UFzG2OUK3iuwS47InEAAelEwaDZCB40yPszkelXxr80XegKtikIacf6PzJMJp_A_V79zlnqNFuBKZ_gljEwIyjlB_uF6soRMhD1nnBzjpn8qIec2T1j2dLfOsyCPHbB-1nPo3bDMGbAm8Phpk-RjATLYGY4y5q339F_Od6XiMwNUUJO4y6wJwIJM9vgIuchoe9FspBOFmCFG1WSao0H9Tq0DazfeO5PL-tUNcvzXMcGp5XZQJpPFW9FagEdWtOZK8-U166IWe3jFN_PlmfCRtalCjJ27zRsQGtQ1EC7fJvAD20vnElspuALpCq81FlADLlGXAeOvWHnWjmRztiidGWClPobH1EBB_sqJ3PRtLbformYRWG58uW9HUzLMN2cfATP-kMe5PyPaDx9zW4XRQ_tZoYIWOX3wublfo2gOnh7_w9XK_CNO9Ceep2XhmJfPMS08GhbD1LgfoS-X3Ho4uUsVBKYlpuVHDxKJELoZU4wXeXaOsv-YkUyMxziMcMFW9hm2ArJCs-Eg3ejwfCmhehJOuD9s6IHAPAVJZsPrzcdWDWrMJg8cqB1tnD-WegB482Q3JslDHjn6heQ4dR2oDxcQYsSMIVr7gXmfwvfwapc-KezQm0gNpWFxWg4oDp8Q8iZDg782C44AYgbMDJXLrREDl2xVkW8jMtPYIKT9eP_l_7MJR0FpInnV1ocA6CITJJDMMwjJMNG0ulUSd3IzKIBtvAgcKWlhbN9J5kqG_0QN7Pdpk1xr1vjPn_ZZ57dVhIjkNYKvk79v2eBPAaFwSBCKrUh0EOjBVVfVWm6MflbEjUrlU0OpVZW1fBzPftKQlRmAEpIF6KL9LmK4AaiFmc-_4b2FAF2uWMSzfhpzzW9s49JdLz6baZqpRKYUZAuzz8zNgziWFeEm8mmqqg4TvdeikUuTdMjRWe4kydnfg8GC59_e1TB1FxyUesasEsmkOejiiRnDeIVdByeEZZFEACmFZkJO809cEryOBJ7kxda4KKAuj3-_0CyNmVA7FV9ltp8Ng8AnQndO6VcJkKXy72XXFFxeL_nYCITV7qlN90OZtDsULCzCsNX376Bb99QgNbBmZtqpT8cbVTH2snH1CxchZMszAKNGVynDrkeA8OZUJuB6NiV3KUZKke4aupY2pIcka7eFFGB_Y1wCYmQPbvg6rwMoOOMlyo482ydvLr5xEr4KEc9UtKWYEp7C5WE9_hxmc-5KZN81BvqQgc1EPNrXa86Fz6d9bgT6peaabEF_4hhCAboZ2xlKguRtF6A-dxdyFrI0RbB7DTA9MzX44EqZB9t9k0-u3tWFGnRzoOUbUeoUCT9XTZ9qdbqLVBbKFXoE_VhucrMwfXNUicjPmACcAxtAPfhTjhLwrXaBieayyLxSNCr2gB31rdItn-0oanKO-fV2Xad59KlW3irvrei9S3d044p5ilbnkT8OEPsay5wc3DSzJ6M3BcTka4wBssCMJOtahd2PoZhwg3T-TatxZzTI0v1M7m9uY-G3X2rtisLIcHzMQ2vfYsFZR7Q_HlULHBt_kGh7US-Z-Q0sXRWwcvAhQdz-vfORaB9Zrfa4bG_QVgQisN0rPYcfO5qrSvomvjoMswjIUCIaIknXzxY_ot6ZlUm3zhob8QWpNpcmlRdbsnAYP9rMnyr9_jXZXv5WK5A1UAmO6dmTxz_mExUKaJY-ruOvLy9ycKfQEuxbTBE5eJE7WnUgUXKrX5raqlO3i8UwTkMi495jRgKz4dhUDWETyowsUtdusZ3NE49H8MiO2K0TpuugEi_N3OnLqVxjLpPCHE9yF8JGFPigKvcMRH_dVSZ2w7G0UpEvDes9IRBy0C-nZ9V6Tpmh6_zK7CuRkvM8b0CNq-_SGGITz-CALXP79-ol4wMiG1WcztTvxbcWkq4ACDNVR3G4ySELLri_C3mUByKdY4owb29HNwf4HI9Bn4wMn7iNYKiOxaPAMp0j1xFfItUNwejcELLHA57Dikp7Kc52JMONMUn_wpF0AfX6364gK7bT-yPA3OA6G_PITywzZZBhd-evlnaIjRgqnyjbhKhZ8ZrpUzTXJwFAbg-RE3swLnzMddj13fID7MIaj5qM_iiMNBCbHn6nq0GxsHaJW-KXJE1MCiWWkrOq3_a6afnDDKxGH9m7fHggpJM-vy8Gov8DH3VlM6epw5Z38wZxbXfu725ojoXULaa_Fq-87pey2yiKCoGaYIvoGC4fNPYxCeu1GfdKy9iuAU8H7eTY0etIxCVnTmDi-mXlDViNMeUDW2Kb10ocPHaN4DopLvmGgV93tyUoQcsTfAFovwFX4fkYOivO1o28bHpJRDr-tzjnCAISGhtqPGUUoWPbyzf6AIlgSJpXlFnMJSLFDKyt9uyMywHXYKiM5VEGPaxJvQUt-QGUL5QugNYpVdvJR2R3c2_8FUWgRnLMEb1KV-LT0IyCgUl31Yspoz8vIreHInHVocT6CuL1IfAKu4NtFr59h43H4xg_t4mjMWPJyBy89UnA40KiuepBJnXl1R4X7VTYsnYVUSFA5lj1CXOQiIv7fP7abk_yRiv4dR5h2V_qevUv9b8bYxhHFeDR9sOXPSD-_MEiDZs8ET9iVZKCnFoxp28nUWPOYffs6bMpboOVJm3Ne_pYzm9hv1n2H1lgfgGt0Dsu8PCyUhOeXgVdUJGW0WMqt2KlUsJYExjdeV-_QJBnGQPP-Dxc8Da8CAIrzaw3xwlsI5HPlhGNjnxtV_MghtSTMvypMS497kOsi5ufVp8VeEzetrHbITgBYE4e3bixp46oMiuaHzwLYp9cGDVPq6kIPaWuhPgQcNOYVTouCkeYin2mMSz7a3wbGYgRrHUNo1LjW-XtvKbJOMywkBblRvzgFcCq"
+      },
+      {
+        "type": "message",
+        "id": "msg_021cb3ef4e7977d7006b243155f80c87d0843b7fc7a3f732c5",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\n  \"explanation\": \"이제 손마다 오므린 정도를 기준으로 삼아서, 살짝 펼쳐도 한 번 터지고 다시 오므리면 다음 발사가 준비돼요. 손끝의 링이 발사까지 얼마나 더 펼쳐야 하는지 보여 주고, 더 크게 펼칠수록 씨앗이 더 빠르게 퍼져요.\",\n  \"edits\": [\n    {\n      \"target\": \"burstPattern\",\n      \"code\": \"let burstPattern = [{x:.71,y:.308,speed:204.993},{x:.051,y:.687,speed:137.401},{x:.44,y:.297,speed:183.03},{x:.455,y:.304,speed:152.631},{x:.428,y:.348,speed:178.7},{x:.441,y:.335,speed:164.162},{x:.445,y:.309,speed:179.1}], burstOrigins = [], burstNext = 0.79, burstIndex = 0;\"\n    },\n    {\n      \"target\": \"burstAt\",\n      \"code\": \"function burstAt(p, age = 0, take = null) {\\n  const free = drift.filter(s => !s.live);\\n  if (take && free.length < 86) {\\n    const faint = drift.filter(s => s.live).sort((a,b) => a.light-b.light);\\n    free.push(...faint.slice(0,86-free.length));\\n  }\\n  if (!free.length) return null;\\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\\n  burstOrigins.push(o);\\n  const n = min(86,free.length), rotation = random(TWO_PI);\\n  for (let i=0;i<n;i++) {\\n    const s = free[i];\\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\\n    if (take) { s.palmVX = s.vx; s.palmVY = s.vy; s.palmGain = 1; }\\n    for (let a=0;a<age;) {\\n      const step = min(1/60,age-a);\\n      a += step;\\n      s.advance(step,o.t+a,false);\\n      if (a > age-0.29) {\\n        recordWake(s);\\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\\n      }\\n    }\\n  }\\n  return o;\\n}\"\n    },\n    {\n      \"target\": \"burstHandEvent\",\n      \"code\": \"function burstHandEvent(e) {\\n  const d = e.detail;\\n  if (d?.toolId !== 'palm') return;\\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; palmHover = null; palmFocus(false); return; }\\n  if (d.phase === 'end') {\\n    if (burstTake?.rows.length) {\\n      burstPattern = burstTake.rows.slice();\\n      burstIndex = 0;\\n      burstNext = waterTime + .84;\\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\\n    }\\n    burstTake = null; burstAim = null; palmHover = null; palmFocus(false); return;\\n  }\\n  if (d.phase === 'leave') { burstAim = null; palmHover = null; if (burstTake) burstTake.ms = null; palmFocus(false); return; }\\n  if (window.lensV3?.tool !== 'palm') return;\\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],base:null,ms:null,armed:true,shot:null}; }\\n  const raw = burstOpen(d.landmarks);\\n  if (raw === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\\n  const recording = !!burstTake && (d.phase === 'start' || d.phase === 'move');\\n  if (!recording && d.phase !== 'hover') return;\\n  const t = recording ? burstTake : (palmHover ??= {base:null,ms:null,armed:true});\\n  const ms = recording && Number.isFinite(d.elapsedMs) ? d.elapsedMs : performance.now();\\n  const dt = t.ms === null ? 0 : ms-t.ms;\\n  if (t.base === null) t.open = t.base = raw;\\n  else t.open += (raw-t.open)*(1-Math.exp(-constrain(dt,8,65)/42));\\n  t.ms = ms;\\n  const opening = () => (t.open-t.base)/max(.5,t.base);\\n  if (!t.armed && opening() <= .055) { t.armed = true; t.shot = null; }\\n  if (t.armed) t.base = min(t.base,t.open);\\n  const spread = max(0,opening());\\n  const speed = burstRound(constrain(65+320*spread,65,235));\\n  const x = burstRound(constrain(d.x,0,1)), y = burstRound(constrain(d.y,0,1));\\n  if (t.armed && spread >= palmThreshold) {\\n    t.armed = false;\\n    if (recording) {\\n      const p = {x,y,speed};\\n      if (t.rows.length === 24) t.rows.shift();\\n      t.rows.push(p);\\n      t.shot = {p,o:burstAt(p,0,t),initial:speed};\\n    }\\n  }\\n  // Continue shaping this same burst as the fingers finish opening; no extra trigger.\\n  if (recording && t.shot && speed > t.shot.p.speed) {\\n    const {p,o,initial} = t.shot;\\n    p.speed = speed;\\n    if (o) {\\n      o.speed = speed;\\n      const gain = speed/initial;\\n      for (const s of drift) if (s.live && s.origin === o) {\\n        const extra = (gain-s.palmGain)*exp(-burstDrag*s.age);\\n        s.vx += extra*s.palmVX; s.vy += extra*s.palmVY; s.palmGain = gain;\\n      }\\n    }\\n  }\\n  burstAim = {x,y,speed:t.shot?.p.speed ?? speed,spread,armed:t.armed,recording};\\n  palmFocus(!!window.lensV3?.overlay);\\n}\"\n    },\n    {\n      \"target\": \"burstOverlay\",\n      \"code\": \"function burstOverlay() {\\n  const palm = window.lensV3?.tool === 'palm';\\n  push();\\n  strokeWeight(1); noFill();\\n  for (const o of burstOrigins) {\\n    stroke(255,199,135,o.take ? 235 : 153);\\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\\n  }\\n  if (!palm) {\\n    for (let i=0;i<drift.length;i+=6) {\\n      const s=drift[i]; if (!s.live) continue;\\n      stroke(118,235,218,min(185,s.light));\\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\\n    }\\n  }\\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 링이 차면 발사, 다시 오므리면 준비' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\\n  if (palm && burstAim) palmDrawAim(burstAim);\\n  pop();\\n}\"\n    },\n    {\n      \"target\": \"setup\",\n      \"code\": \"function setup() {\\n  createCanvas(800, 800);\\n  pixelDensity(1);\\n  strokeCap(ROUND);\\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\\n  burstAt(burstDefaults[0], 0.04);\\n  burstAt(burstDefaults[1], 0.72);\\n  burstAt(burstDefaults[2], 1.46);\\n  const lens = window.lensV3;\\n  if (!lens) return;\\n  lens.setTools([\\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\\n    {id:'palm', name:'오므렸다 펴면 팡', hint:'손을 살짝 오므린 채 녹화를 시작하고, 링이 찰 때까지 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\\n  ]);\\n  lens.capture = () => ({sprays: burstPattern.map(p => ({x:burstRound(p.x),y:burstRound(p.y),speed:burstRound(p.speed)}))});\\n  lens.restore = s => {\\n    if (!Array.isArray(s?.sprays)) return;\\n    burstPattern = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\\n  };\\n  window.addEventListener('lensv3:hand', burstHandEvent);\\n  window.addEventListener('lensv3:tool', () => { burstAim = null; palmHover = null; palmFocus(false); if (burstTake) burstCancel(); });\\n  window.addEventListener('lensv3:overlay', () => palmFocus(!!(window.lensV3?.overlay && window.lensV3?.tool === 'palm' && burstAim)));\\n}\"\n    }\n  ],\n  \"added_code\": \"// [behavior_56a81dbnmj3] 갈라지는 물살 — 손마다 달라지는 발사 기준\\nconst palmThreshold = .14;\\nlet palmHover = null, palmFocused = false;\\nfunction palmFocus(on) {\\n  if (on === palmFocused) return;\\n  palmFocused = on;\\n  window.lensV3?.focus(on ? ['behavior_56a81dbnmj3'] : []);\\n}\\nfunction palmDrawAim(a) {\\n  const px=a.x*width, py=a.y*height;\\n  const r=7+a.speed*(1-exp(-burstDrag))/burstDrag;\\n  noFill(); stroke(255,207,149,135);\\n  drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\\n  stroke(255,207,149,100); strokeWeight(2); circle(px,py,44);\\n  const progress=constrain(a.spread/palmThreshold,0,1);\\n  stroke(a.armed ? '#ffe2a7' : '#8bf2d9'); strokeWeight(4);\\n  if (!a.armed) circle(px,py,44);\\n  else if (progress>0) arc(px,py,44,44,-HALF_PI,-HALF_PI+TWO_PI*progress);\\n  strokeWeight(1); line(px-6,py,px+6,py); line(px,py-6,px,py+6);\\n  const tx=constrain(px+28,12,width-260), ty=constrain(py-52,68,height-67);\\n  noStroke(); fill(5,15,33,235); rect(tx,ty,248,57,7);\\n  fill(255,220,167);\\n  const remaining=ceil(100*max(0,palmThreshold-a.spread));\\n  const status=a.armed ? '준비 · 발사까지 기준보다 '+remaining+'%p 더 펼치기' : (a.recording ? '발사! · 다시 오므리면 준비' : '발사 지점 도달 · 다시 오므리기');\\n  text(status,tx+8,ty+17);\\n  text('첫 속도 최대 '+round(a.speed)+'px/s · '+(a.recording?'녹화 미리보기':'녹화 전 연습'),tx+8,ty+34);\\n  fill(171,229,218); text('점선: 1초 뒤 예상 반경 · 물살 제외',tx+8,ty+50);\\n}\"\n}",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "phase": "final_answer"
+      }
+    ],
+    "error": null,
+    "incomplete_details": null,
+    "tools": [],
+    "tool_choice": "auto",
+    "parallel_tool_calls": true,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lens_edit",
+        "description": null,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "explanation",
+            "edits",
+            "added_code"
+          ],
+          "properties": {
+            "explanation": {
+              "type": "string"
+            },
+            "edits": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target",
+                  "code"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "added_code": {
+              "type": "string"
+            }
+          }
+        },
+        "strict": true
+      },
+      "verbosity": "medium"
+    },
+    "top_p": 1,
+    "top_logprobs": 0,
+    "temperature": 1,
+    "reasoning": {
+      "effort": "low",
+      "context": "all_turns",
+      "summary": null,
+      "mode": "standard"
+    },
+    "user": null,
+    "usage": {
+      "input_tokens": 9602,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 9599,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 9599,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 2931,
+      "output_tokens_details": {
+        "reasoning_tokens": 56
+      },
+      "total_tokens": 12533
+    },
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "input_tokens_details": {
+          "text_tokens": 0,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        }
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "safety_identifier": null,
+    "store": true,
+    "metadata": {},
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "service_tier": "default",
+    "truncation": "disabled",
+    "image": {
+      "context_compression": "disabled"
+    }
+  },
+  "output": {
+    "explanation": "이제 손마다 오므린 정도를 기준으로 삼아서, 살짝 펼쳐도 한 번 터지고 다시 오므리면 다음 발사가 준비돼요. 손끝의 링이 발사까지 얼마나 더 펼쳐야 하는지 보여 주고, 더 크게 펼칠수록 씨앗이 더 빠르게 퍼져요.",
+    "edits": [
+      {
+        "target": "burstPattern",
+        "code": "let burstPattern = [{x:.71,y:.308,speed:204.993},{x:.051,y:.687,speed:137.401},{x:.44,y:.297,speed:183.03},{x:.455,y:.304,speed:152.631},{x:.428,y:.348,speed:178.7},{x:.441,y:.335,speed:164.162},{x:.445,y:.309,speed:179.1}], burstOrigins = [], burstNext = 0.79, burstIndex = 0;"
+      },
+      {
+        "target": "burstAt",
+        "code": "function burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (take && free.length < 86) {\n    const faint = drift.filter(s => s.live).sort((a,b) => a.light-b.light);\n    free.push(...faint.slice(0,86-free.length));\n  }\n  if (!free.length) return null;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    if (take) { s.palmVX = s.vx; s.palmVY = s.vy; s.palmGain = 1; }\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n  return o;\n}"
+      },
+      {
+        "target": "burstHandEvent",
+        "code": "function burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; palmHover = null; palmFocus(false); return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; palmHover = null; palmFocus(false); return;\n  }\n  if (d.phase === 'leave') { burstAim = null; palmHover = null; if (burstTake) burstTake.ms = null; palmFocus(false); return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],base:null,ms:null,armed:true,shot:null}; }\n  const raw = burstOpen(d.landmarks);\n  if (raw === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const recording = !!burstTake && (d.phase === 'start' || d.phase === 'move');\n  if (!recording && d.phase !== 'hover') return;\n  const t = recording ? burstTake : (palmHover ??= {base:null,ms:null,armed:true});\n  const ms = recording && Number.isFinite(d.elapsedMs) ? d.elapsedMs : performance.now();\n  const dt = t.ms === null ? 0 : ms-t.ms;\n  if (t.base === null) t.open = t.base = raw;\n  else t.open += (raw-t.open)*(1-Math.exp(-constrain(dt,8,65)/42));\n  t.ms = ms;\n  const opening = () => (t.open-t.base)/max(.5,t.base);\n  if (!t.armed && opening() <= .055) { t.armed = true; t.shot = null; }\n  if (t.armed) t.base = min(t.base,t.open);\n  const spread = max(0,opening());\n  const speed = burstRound(constrain(65+320*spread,65,235));\n  const x = burstRound(constrain(d.x,0,1)), y = burstRound(constrain(d.y,0,1));\n  if (t.armed && spread >= palmThreshold) {\n    t.armed = false;\n    if (recording) {\n      const p = {x,y,speed};\n      if (t.rows.length === 24) t.rows.shift();\n      t.rows.push(p);\n      t.shot = {p,o:burstAt(p,0,t),initial:speed};\n    }\n  }\n  // Continue shaping this same burst as the fingers finish opening; no extra trigger.\n  if (recording && t.shot && speed > t.shot.p.speed) {\n    const {p,o,initial} = t.shot;\n    p.speed = speed;\n    if (o) {\n      o.speed = speed;\n      const gain = speed/initial;\n      for (const s of drift) if (s.live && s.origin === o) {\n        const extra = (gain-s.palmGain)*exp(-burstDrag*s.age);\n        s.vx += extra*s.palmVX; s.vy += extra*s.palmVY; s.palmGain = gain;\n      }\n    }\n  }\n  burstAim = {x,y,speed:t.shot?.p.speed ?? speed,spread,armed:t.armed,recording};\n  palmFocus(!!window.lensV3?.overlay);\n}"
+      },
+      {
+        "target": "burstOverlay",
+        "code": "function burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 링이 차면 발사, 다시 오므리면 준비' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) palmDrawAim(burstAim);\n  pop();\n}"
+      },
+      {
+        "target": "setup",
+        "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'오므렸다 펴면 팡', hint:'손을 살짝 오므린 채 녹화를 시작하고, 링이 찰 때까지 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({x:burstRound(p.x),y:burstRound(p.y),speed:burstRound(p.speed)}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    burstPattern = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; palmHover = null; palmFocus(false); if (burstTake) burstCancel(); });\n  window.addEventListener('lensv3:overlay', () => palmFocus(!!(window.lensV3?.overlay && window.lensV3?.tool === 'palm' && burstAim)));\n}"
+      }
+    ],
+    "added_code": "// [behavior_56a81dbnmj3] 갈라지는 물살 — 손마다 달라지는 발사 기준\nconst palmThreshold = .14;\nlet palmHover = null, palmFocused = false;\nfunction palmFocus(on) {\n  if (on === palmFocused) return;\n  palmFocused = on;\n  window.lensV3?.focus(on ? ['behavior_56a81dbnmj3'] : []);\n}\nfunction palmDrawAim(a) {\n  const px=a.x*width, py=a.y*height;\n  const r=7+a.speed*(1-exp(-burstDrag))/burstDrag;\n  noFill(); stroke(255,207,149,135);\n  drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n  stroke(255,207,149,100); strokeWeight(2); circle(px,py,44);\n  const progress=constrain(a.spread/palmThreshold,0,1);\n  stroke(a.armed ? '#ffe2a7' : '#8bf2d9'); strokeWeight(4);\n  if (!a.armed) circle(px,py,44);\n  else if (progress>0) arc(px,py,44,44,-HALF_PI,-HALF_PI+TWO_PI*progress);\n  strokeWeight(1); line(px-6,py,px+6,py); line(px,py-6,px,py+6);\n  const tx=constrain(px+28,12,width-260), ty=constrain(py-52,68,height-67);\n  noStroke(); fill(5,15,33,235); rect(tx,ty,248,57,7);\n  fill(255,220,167);\n  const remaining=ceil(100*max(0,palmThreshold-a.spread));\n  const status=a.armed ? '준비 · 발사까지 기준보다 '+remaining+'%p 더 펼치기' : (a.recording ? '발사! · 다시 오므리면 준비' : '발사 지점 도달 · 다시 오므리기');\n  text(status,tx+8,ty+17);\n  text('첫 속도 최대 '+round(a.speed)+'px/s · '+(a.recording?'녹화 미리보기':'녹화 전 연습'),tx+8,ty+34);\n  fill(171,229,218); text('점선: 1초 뒤 예상 반경 · 물살 제외',tx+8,ty+50);\n}",
+    "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [{x:.71,y:.308,speed:204.993},{x:.051,y:.687,speed:137.401},{x:.44,y:.297,speed:183.03},{x:.455,y:.304,speed:152.631},{x:.428,y:.348,speed:178.7},{x:.441,y:.335,speed:164.162},{x:.445,y:.309,speed:179.1}], burstOrigins = [], burstNext = 0.79, burstIndex = 0;\nlet burstAim = null, burstTake = null;\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 손마다 달라지는 발사 기준\nconst palmThreshold = .14;\nlet palmHover = null, palmFocused = false;\nfunction palmFocus(on) {\n  if (on === palmFocused) return;\n  palmFocused = on;\n  window.lensV3?.focus(on ? ['behavior_56a81dbnmj3'] : []);\n}\nfunction palmDrawAim(a) {\n  const px=a.x*width, py=a.y*height;\n  const r=7+a.speed*(1-exp(-burstDrag))/burstDrag;\n  noFill(); stroke(255,207,149,135);\n  drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n  stroke(255,207,149,100); strokeWeight(2); circle(px,py,44);\n  const progress=constrain(a.spread/palmThreshold,0,1);\n  stroke(a.armed ? '#ffe2a7' : '#8bf2d9'); strokeWeight(4);\n  if (!a.armed) circle(px,py,44);\n  else if (progress>0) arc(px,py,44,44,-HALF_PI,-HALF_PI+TWO_PI*progress);\n  strokeWeight(1); line(px-6,py,px+6,py); line(px,py-6,px,py+6);\n  const tx=constrain(px+28,12,width-260), ty=constrain(py-52,68,height-67);\n  noStroke(); fill(5,15,33,235); rect(tx,ty,248,57,7);\n  fill(255,220,167);\n  const remaining=ceil(100*max(0,palmThreshold-a.spread));\n  const status=a.armed ? '준비 · 발사까지 기준보다 '+remaining+'%p 더 펼치기' : (a.recording ? '발사! · 다시 오므리면 준비' : '발사 지점 도달 · 다시 오므리기');\n  text(status,tx+8,ty+17);\n  text('첫 속도 최대 '+round(a.speed)+'px/s · '+(a.recording?'녹화 미리보기':'녹화 전 연습'),tx+8,ty+34);\n  fill(171,229,218); text('점선: 1초 뒤 예상 반경 · 물살 제외',tx+8,ty+50);\n}\n\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (take && free.length < 86) {\n    const faint = drift.filter(s => s.live).sort((a,b) => a.light-b.light);\n    free.push(...faint.slice(0,86-free.length));\n  }\n  if (!free.length) return null;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    if (take) { s.palmVX = s.vx; s.palmVY = s.vy; s.palmGain = 1; }\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n  return o;\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; palmHover = null; palmFocus(false); return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; palmHover = null; palmFocus(false); return;\n  }\n  if (d.phase === 'leave') { burstAim = null; palmHover = null; if (burstTake) burstTake.ms = null; palmFocus(false); return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],base:null,ms:null,armed:true,shot:null}; }\n  const raw = burstOpen(d.landmarks);\n  if (raw === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const recording = !!burstTake && (d.phase === 'start' || d.phase === 'move');\n  if (!recording && d.phase !== 'hover') return;\n  const t = recording ? burstTake : (palmHover ??= {base:null,ms:null,armed:true});\n  const ms = recording && Number.isFinite(d.elapsedMs) ? d.elapsedMs : performance.now();\n  const dt = t.ms === null ? 0 : ms-t.ms;\n  if (t.base === null) t.open = t.base = raw;\n  else t.open += (raw-t.open)*(1-Math.exp(-constrain(dt,8,65)/42));\n  t.ms = ms;\n  const opening = () => (t.open-t.base)/max(.5,t.base);\n  if (!t.armed && opening() <= .055) { t.armed = true; t.shot = null; }\n  if (t.armed) t.base = min(t.base,t.open);\n  const spread = max(0,opening());\n  const speed = burstRound(constrain(65+320*spread,65,235));\n  const x = burstRound(constrain(d.x,0,1)), y = burstRound(constrain(d.y,0,1));\n  if (t.armed && spread >= palmThreshold) {\n    t.armed = false;\n    if (recording) {\n      const p = {x,y,speed};\n      if (t.rows.length === 24) t.rows.shift();\n      t.rows.push(p);\n      t.shot = {p,o:burstAt(p,0,t),initial:speed};\n    }\n  }\n  // Continue shaping this same burst as the fingers finish opening; no extra trigger.\n  if (recording && t.shot && speed > t.shot.p.speed) {\n    const {p,o,initial} = t.shot;\n    p.speed = speed;\n    if (o) {\n      o.speed = speed;\n      const gain = speed/initial;\n      for (const s of drift) if (s.live && s.origin === o) {\n        const extra = (gain-s.palmGain)*exp(-burstDrag*s.age);\n        s.vx += extra*s.palmVX; s.vy += extra*s.palmVY; s.palmGain = gain;\n      }\n    }\n  }\n  burstAim = {x,y,speed:t.shot?.p.speed ?? speed,spread,armed:t.armed,recording};\n  palmFocus(!!window.lensV3?.overlay);\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 링이 차면 발사, 다시 오므리면 준비' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) palmDrawAim(burstAim);\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'오므렸다 펴면 팡', hint:'손을 살짝 오므린 채 녹화를 시작하고, 링이 찰 때까지 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({x:burstRound(p.x),y:burstRound(p.y),speed:burstRound(p.speed)}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    burstPattern = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; palmHover = null; palmFocus(false); if (burstTake) burstCancel(); });\n  window.addEventListener('lensv3:overlay', () => palmFocus(!!(window.lensV3?.overlay && window.lensV3?.tool === 'palm' && burstAim)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n\n\n\n\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}\n"
+  },
+  "app_meta": {
+    "label": "Lens: edit “오므렸다 펴면 팡”",
+    "presetId": "canvas",
+    "index": 0,
+    "level": "0.0",
+    "request": "지금 잘 안터지는데 폭죽이 오므렸다 피는거에 따라서",
+    "optionsId": "jx7mgcg883l",
+    "option": 0
+  },
+  "app_state": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "plan": {
+      "title": "물결의 숨",
+      "concept": "입자 하나하나를 보기보다, 수많은 입자가 잠시 같은 방향을 향할 때 드러나는 흐름을 본다. 첫 번째 장면은 화면을 가로지르는 물살을, 두 번째 장면은 중심을 비워 둔 채 돌고 풀어지는 소용돌이를 그린다.",
+      "palette": {
+        "entities": [
+          {
+            "id": "drift_seed",
+            "name": "물빛 씨앗",
+            "kind": "primitive",
+            "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+            "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction pathY(x) {\n  return 80 + 11 * sin((x - 40) * 0.039);\n}\n\nfunction draw() {\n  background(6, 16, 35);\n  const x = (millis() * 0.046) % 188 - 10;\n  strokeWeight(1);\n  for (let i = 20; i > 0; i--) {\n    const a = x - i;\n    stroke(129, 229, 217, map(i, 20, 1, 4, 122));\n    line(a, pathY(a), a + 1, pathY(a + 1));\n  }\n  noStroke();\n  fill(183, 249, 234);\n  circle(x, pathY(x), 3.6);\n}"
+          },
+          {
+            "id": "drift",
+            "name": "씨앗 무리",
+            "kind": "collection",
+            "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+            "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 240; i++) {\n    seeds.push({x: random(-12, 160), v: random(0.45, 1.25),\n      offset: constrain(randomGaussian(0, 9), -26, 26),\n      light: random(65, 225), size: random(0.8, 2), trail: []});\n  }\n}\nfunction bend(x, center) {\n  return exp(-sq((x - center) / 21));\n}\nfunction draw() {\n  background(7, 17, 36);\n  let t = millis() * 0.001;\n  for (let p of seeds) {\n    p.x += p.v;\n    if (p.x > 164) {\n      p.x = -8;\n      p.trail.length = 0;\n    }\n    let x = p.x;\n    let split = 18 * bend(x, 48 + 11 * sin(t * 0.64))\n              + 22 * bend(x, 112 + 12 * sin(t * 0.51 + 1));\n    let y = 80 + 13 * sin(x * 0.045 - 0.6) + p.offset\n          + Math.tanh(p.offset / 2.5) * split;\n    p.trail.push([x, y]);\n    if (p.trail.length > 8) p.trail.shift();\n    strokeWeight(0.75);\n    for (let j = 1; j < p.trail.length; j++) {\n      stroke(119, 220, 212, p.light * 0.36 * j / 8);\n      line(...p.trail[j - 1], ...p.trail[j]);\n    }\n    noStroke();\n    fill(174, 244, 230, p.light);\n    circle(x, y, p.size);\n  }\n}"
+          },
+          {
+            "id": "silt_flake",
+            "name": "모래 비늘",
+            "kind": "primitive",
+            "description": "물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.",
+            "appearance": "짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다."
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "stream",
+            "name": "굽이치는 물길",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "일정한 방향으로 흐르면서도 물길의 굽이는 천천히 자리를 바꾼다.",
+            "mechanism": "가로 위치와 시간에 따라 완만하게 오르내리는 중심선을 만들고, 왼쪽 가장자리의 중심선 주변에서 씨앗을 흘려보낸다. 오른쪽으로 계속 밀면서 중심선의 기울기를 따라 위아래로 움직이게 하고, 바깥쪽 씨앗일수록 중심선 쪽으로 약하게 당긴다. 오른쪽 끝을 지난 씨앗은 왼쪽에서 다시 태어난다.",
+            "thumbnail_code": "let seeds = [];\n\nfunction center(x, t) {\n  return 80 + 24 * sin(x * 0.029 - t * 0.66)\n            + 7 * sin(x * 0.055 + t * 0.32);\n}\n\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 190; i++) {\n    seeds.push({ x: random(-8, 168), offset: randomGaussian(0, 13),\n                 speed: random(28, 54), shade: random(75, 220), size: random(1, 2.4) });\n  }\n}\n\nfunction draw() {\n  background(8, 18, 37);\n  const t = millis() / 1000;\n  const dt = min(deltaTime / 1000, 0.04);\n  noStroke();\n  for (const s of seeds) {\n    s.x += s.speed * dt;\n    s.offset *= exp(-0.19 * dt);\n    if (s.x > 168) {\n      s.x = random(-12, -3);\n      s.offset = constrain(randomGaussian(0, 22), -44, 44);\n    }\n    fill(149, 235, 220, s.shade);\n    circle(s.x, center(s.x, t) + s.offset, s.size);\n  }\n}"
+          },
+          {
+            "id": "eddy",
+            "name": "풀어지는 소용돌이",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "중심을 채우지 않고 돌아 나가는 입자들이 비어 있는 자리를 또렷하게 만든다.",
+            "mechanism": "씨앗을 화면 중앙에서 조금 벗어난 중심 둘레의 띠에 흩뿌리고, 안쪽 씨앗이 바깥쪽보다 빨리 돌게 한다. 한 바퀴마다 반지름이 두 차례 느슨하게 늘었다 줄었다 하도록 하면서, 전체적으로는 조금씩 바깥으로 밀어낸다. 띠 바깥까지 밀려난 씨앗은 안쪽 테두리의 임의 위치에 다시 놓는다."
+          },
+          {
+            "id": "wake",
+            "name": "사라지는 물빛",
+            "tags": [
+              "temporal",
+              "stylistic"
+            ],
+            "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+            "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction draw() {\n  background(8, 19, 39);\n  let t = millis() * 0.001;\n  for (let i = 0; i < 14; i++) {\n    let speed = 24 + 5 * sin(i * 2.4);\n    let x = (i * 47.3 + t * speed) % 168 - 4;\n    let y = pathY(x, t, i);\n    strokeWeight(0.8);\n    for (let j = 19; j >= 0; j--) {\n      let age = j * 0.055;\n      let a = x - speed * age;\n      let b = a - speed * 0.055;\n      if (b < -4) continue;\n      stroke(107, 224, 215, 160 * sq(1 - j / 20));\n      line(b, pathY(b, t - age - 0.055, i), a, pathY(a, t - age, i));\n    }\n    noStroke();\n    fill(175, 249, 232);\n    circle(x, y, 2.5);\n  }\n}\n\nfunction pathY(x, t, i) {\n  return 80 + 17 * sin(x * 0.036 - t * 0.55)\n    + 27 * sin(i * 2.4) + 5 * sin(x * 0.023 + i);\n}"
+          },
+          {
+            "id": "tumble",
+            "name": "비늘의 뒤집힘",
+            "tags": [
+              "temporal",
+              "spatial",
+              "stylistic"
+            ],
+            "description": "지나간 자리를 남기는 대신, 입자가 지금 받는 힘을 짧은 반짝임으로 보여 준다.",
+            "mechanism": "마름모의 긴 축을 진행 방향에 맞춘 뒤, 방향이 크게 꺾이는 순간에는 옆으로 기울였다가 천천히 되돌린다. 기우는 동안 폭을 좁히고 밝기를 높여 비늘이 모서리로 빛을 받는 것처럼 보이게 한다."
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "화면 위치와 시간에 따라 부드럽게 변하는 노이즈로 흐름장을 만든다. 각 씨앗은 현재 위치에서 읽은 흐름장의 방향을 기존 속도에 조금씩 섞되, 오른쪽으로 향하는 성분은 유지한다. 물길 바깥에서는 흐름장의 영향을 약하게 줄여 중심선 쪽으로 돌아오게 한다.",
+            "id": "behavior_yoo11bls9nb",
+            "name": "흩어지는 물살",
+            "description": "물빛 씨앗들은 왼쪽에서 오른쪽으로 흐르되, 가까이 있던 씨앗들도 물살의 작은 결을 따라 조금씩 다른 길로 흩어진다. 굽이 사이로 무리가 성겨졌다가 다시 모인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  noiseSeed(17);\n  for (let i = 0; i < 120; i++) seeds.push({x: random(160), d: randomGaussian(0, 10), v: 0, u: 1});\n}\nfunction bend(x, t) {\n  return 80 + 17 * sin(x * 0.035 - t * 0.6);\n}\nfunction draw() {\n  background(7, 18, 38);\n  const t = frameCount * 0.016;\n  for (const p of seeds) {\n    const y = bend(p.x, t) + p.d;\n    const n = noise(p.x * 0.024, y * 0.045, t * 0.35);\n    const core = exp(-sq(p.d / 28));\n    p.v = lerp(p.v, (n - 0.5) * 5 * core - p.d * 0.023, 0.14);\n    p.u = lerp(p.u, 0.65 + 1.3 * n, 0.12);\n    const x = p.x + p.u;\n    const d = p.d + p.v;\n    const yy = bend(x, t + 0.016) + d;\n    stroke(103, 221, 211, 78);\n    strokeWeight(1);\n    line(x - 3 * p.u, yy - 3 * (yy - y), x, yy);\n    noStroke();\n    fill(174, 246, 230, 210);\n    circle(x, yy, 2.2);\n    p.x = x;\n    p.d = d;\n    if (p.x > 165) {\n      p.x = -5;\n      p.d = randomGaussian(0, 9);\n      p.v = 0;\n    }\n  }\n}"
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+            "id": "behavior_56a81dbnmj3",
+            "name": "갈라지는 물살",
+            "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n  strokeCap(ROUND);\n}\n\nfunction pathY(x, t, side, offset) {\n  const bend = 79 + 11 * sin(x * 0.041 + t * 0.45);\n  const opening = 56 + 11 * sin(t * 0.65);\n  const u = constrain((x - opening) / 55, 0, 1);\n  return bend + offset + side * 23 * u * u * (3 - 2 * u);\n}\n\nfunction draw() {\n  background(7, 17, 34);\n  const t = millis() / 1000;\n  randomSeed(42);\n  for (let i = 0; i < 115; i++) {\n    const x = (random(180) + t * 31) % 180 - 10;\n    const offset = random(-8, 8);\n    const side = offset < 0 ? -1 : 1;\n    const light = random(105, 235);\n    const y = pathY(x, t, side, offset);\n    stroke(116, 218, 204, light * 0.32);\n    strokeWeight(0.7);\n    line(x - 4, pathY(x - 4, t - 0.13, side, offset), x, y);\n    stroke(174, 245, 226, light);\n    strokeWeight(1.5);\n    point(x, y);\n  }\n}"
+          }
+        ],
+        "alternatives": [
+          {
+            "id": "settled_light",
+            "description": "잔상이 이어지는 청록색 물빛을 꼬리 없이 뒤집히는 황토색 비늘로 바꿔, 흐름 속 물질의 무게를 느끼게 한다.",
+            "replaces": [
+              "drift_seed",
+              "wake"
+            ],
+            "with": [
+              "silt_flake",
+              "tumble"
+            ],
+            "links": [
+              {
+                "kind": "member",
+                "from": "silt_flake",
+                "to": "drift"
+              },
+              {
+                "kind": "target",
+                "from": "tumble",
+                "to": "silt_flake"
+              }
+            ]
+          },
+          {
+            "id": "turn_inward",
+            "description": "화면을 건너가는 흐름 대신 빈 중심 둘레를 맴돌며 바깥으로 풀리는 흐름을 만든다.",
+            "replaces": [
+              "stream"
+            ],
+            "with": [
+              "eddy"
+            ],
+            "links": []
+          }
+        ]
+      },
+      "presets": [
+        {
+          "id": "crossing_current",
+          "name": "건너가는 물살",
+          "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "stream",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hollow_eddy",
+          "name": "빈 중심의 소용돌이",
+          "concept": "청록색 씨앗들이 빈 중심을 둘러 돈다. 안쪽의 빠른 회전과 바깥으로 느슨하게 풀리는 잔상이 한 화면에 겹쳐, 소용돌이가 머무르면서도 계속 흩어지는 듯 보인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "eddy",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": {
+        "id": "canvas",
+        "name": "Canvas",
+        "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+        "from": "crossing_current",
+        "entities": [
+          {
+            "id": "drift_seed",
+            "members": []
+          },
+          {
+            "id": "drift",
+            "members": [
+              "drift_seed"
+            ]
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "wake",
+            "targets": [
+              "drift_seed"
+            ]
+          },
+          {
+            "id": "behavior_56a81dbnmj3",
+            "targets": [
+              "drift"
+            ]
+          }
+        ]
+      }
+    },
+    "outputs": {
+      "canvas": {
+        "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+        "notes": "‘물결의 숨’은 별도 조작 없이 재생됩니다. 두 굽이가 천천히 자리를 바꾸는 동안, 520개의 청록색 씨앗이 오른쪽으로 흐르며 위아래로 갈라집니다. 짧은 잔상은 씨앗이 지나온 방향을 드러내고 곧 사라집니다."
+      }
+    },
+    "size": {
+      "w": 800,
+      "h": 800
+    },
+    "positions": {
+      "canvas": {
+        "stream": {
+          "x": 638.6655260906758,
+          "y": -28.691189050470484
+        },
+        "wake": {
+          "x": 639.0340015484544,
+          "y": 230.48032486701533
+        },
+        "drift_seed": {
+          "x": 264.6276098503777,
+          "y": 322.19446909608064
+        },
+        "drift": {
+          "x": 0.2220777667710081,
+          "y": 57.43744473702435
+        },
+        "behavior_yoo11bls9nb": {
+          "x": 403.8916503293041,
+          "y": -239.1638089393794
+        },
+        "behavior_56a81dbnmj3": {
+          "x": 356.1490973229437,
+          "y": -29.40792518431229
+        }
+      }
+    },
+    "lens": {
+      "presetId": "canvas",
+      "concern": "흩어지게 해줘",
+      "annotation": null,
+      "analysis": "",
+      "cards": [
+        {
+          "title": "흩어지게 해줘",
+          "summary": "",
+          "node_ids": [],
+          "tools": []
+        }
+      ],
+      "built": {
+        "0": {
+          "zoom": {
+            "id": "0ue46514t0h",
+            "mode": "debug",
+            "query": "흩어지게 해줘",
+            "aspects": [],
+            "from": null,
+            "annotation": null,
+            "options": {
+              "0": {
+                "list": [
+                  {
+                    "name": "물방울처럼 사방으로",
+                    "summary": "물이 한 방울씩 떨어지듯, 화면 곳곳에서 씨앗이 사방으로 퍼져요.",
+                    "mechanism": "Remove bends(), channel(), splitFlow(), lane restoration, and left-edge recycling. Replace them with repeating local emission events: each event releases a compact batch from its origin with velocities in all directions, then drag slows the seeds while a weak smooth 2D noise field curls their paths. Reuse faded seeds at later events instead of wrapping them. Start with three staggered events at different positions and ages, including one already spreading, so the opening frame shows both a fresh cluster and expanding sprays. Keep short wakes and clear them on reuse.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "퍼지는 자리",
+                      "shows": "방울이 떨어진 자리와 퍼지는 방향"
+                    },
+                    "tools": [
+                      {
+                        "name": "손바닥 펼치기",
+                        "interaction": "demonstration",
+                        "gesture": "흩어지게 할 곳으로 오므린 손을 가져가 펼쳐 보세요. 손을 편 자리마다 새 방울이 떨어지고, 더 넓고 빠르게 펼칠수록 씨앗이 더 멀리 퍼져요. 녹화 전에도 손이 가리키는 자리에 발생점과 예상 반경, 퍼지는 속도가 표시돼요.",
+                        "effect": "펼친 자리마다 새 물보라",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g stroke=\"#52bdb6\" stroke-linecap=\"round\"><path d=\"M46 35l-21-13m22 10 1-18m5 21 19-15M44 40l-27 4m29 2L32 62m20-13 8 20m-4-25 24 8M110 65l-11-11m18 9 8-14m-5 20 22-2m-24 8 12 13m-19-12-9 12m5-17-18 5\"/></g><g fill=\"#b7ffeb\"><circle cx=\"50\" cy=\"40\" r=\"3\"/><circle cx=\"25\" cy=\"22\" r=\"2\"/><circle cx=\"48\" cy=\"14\" r=\"2\"/><circle cx=\"72\" cy=\"20\" r=\"2\"/><circle cx=\"17\" cy=\"44\" r=\"2\"/><circle cx=\"32\" cy=\"62\" r=\"2\"/><circle cx=\"60\" cy=\"69\" r=\"2\"/><circle cx=\"80\" cy=\"52\" r=\"2\"/><circle cx=\"114\" cy=\"70\" r=\"3\"/><circle cx=\"125\" cy=\"49\" r=\"2\"/><circle cx=\"142\" cy=\"67\" r=\"2\"/><circle cx=\"130\" cy=\"88\" r=\"2\"/><circle cx=\"102\" cy=\"88\" r=\"2\"/></g></svg>"
+                  },
+                  {
+                    "name": "서로 비켜 빈틈을 채워요",
+                    "summary": "씨앗이 가까운 이웃을 피해 움직이면서 빽빽한 무리가 빈 곳으로 번져요.",
+                    "mechanism": "Replace splitFlow(), the channel/lane frame, and edge recycling with an overdamped 2D neighbor simulation. Use a spatial hash to find pairs and apply equal-and-opposite repulsion that falls smoothly to zero at each pair's mean personal-space radius. Add slow, low-amplitude coherent wandering and soft inward forces near all four edges. Initialize two irregular dense patches with visibly sparse space around them; pre-step briefly so their edges are already loosening on opening. Preserve short wakes so the local detours are visible.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "씨앗 사이 간격",
+                      "shows": "이웃을 피해 움직이는 방향"
+                    },
+                    "tools": [
+                      {
+                        "name": "간격 쓸어 열기",
+                        "interaction": "demonstration",
+                        "gesture": "손을 펼친 채 씨앗 무리 위를 쓸어 보세요. 손이 지나간 자리의 씨앗은 이웃과 더 멀찍이 떨어지려 하고, 손을 넓게 펼칠수록 더 넓은 구간에서 간격이 벌어져요. 녹화 전에도 손 위치에 붓 자국의 폭과 적용될 간격이 표시돼요.",
+                        "effect": "쓸어낸 곳의 씨앗 간격 벌어짐",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M18 31Q45 13 69 33T139 24M17 68Q42 46 66 62T140 70\" fill=\"none\" stroke=\"#214d58\" stroke-dasharray=\"2 5\"/><g fill=\"#9af2dd\"><circle cx=\"19\" cy=\"44\" r=\"2\"/><circle cx=\"27\" cy=\"35\" r=\"2\"/><circle cx=\"34\" cy=\"44\" r=\"2\"/><circle cx=\"25\" cy=\"53\" r=\"2\"/><circle cx=\"39\" cy=\"55\" r=\"2\"/><circle cx=\"43\" cy=\"35\" r=\"2\"/><circle cx=\"54\" cy=\"46\" r=\"2\"/><circle cx=\"52\" cy=\"66\" r=\"2\"/><circle cx=\"63\" cy=\"24\" r=\"2\"/><circle cx=\"73\" cy=\"52\" r=\"2\"/><circle cx=\"80\" cy=\"76\" r=\"2\"/><circle cx=\"88\" cy=\"34\" r=\"2\"/><circle cx=\"105\" cy=\"57\" r=\"2\"/><circle cx=\"111\" cy=\"19\" r=\"2\"/><circle cx=\"124\" cy=\"78\" r=\"2\"/><circle cx=\"128\" cy=\"40\" r=\"2\"/><circle cx=\"145\" cy=\"58\" r=\"2\"/></g></svg>"
+                  },
+                  {
+                    "name": "한 덩이가 작은 떼로",
+                    "summary": "씨앗 덩어리가 몇 번이고 쪼개져, 작은 떼들이 저마다 다른 방향으로 흘러가요.",
+                    "mechanism": "Replace the channel and independent seed advection with a hierarchy of drifting packet objects. Each seed belongs to exactly one packet and orbits loosely around its moving centroid using slowly evolving local offsets. On a split, partition the seed IDs by projection on a local axis into two or three children; initialize each child at its members' actual centroid, preserve world positions by recomputing offsets, and send children along distinct curving paths. Recurse until packets reach a minimum membership, then let terminal packets fade and recycle their seeds into fresh packets at interior locations. Start with several generations already visible, including sibling packets separating and one dense parent about to split. Preserve wakes across splits; clear them only on recycling.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "쪼개진 덩어리",
+                      "shows": "같은 덩어리에서 나온 작은 떼"
+                    },
+                    "tools": [
+                      {
+                        "name": "덩어리 가르기",
+                        "interaction": "demonstration",
+                        "gesture": "가르고 싶은 덩어리 한가운데서 두 손을 맞댔다가 양쪽으로 벌려 보세요. 두 손이 움직인 방향으로 작은 떼가 갈라지고, 손을 멀리 벌릴수록 더 멀리 흘러가요. 녹화 전에도 선택된 덩어리 위에 가르는 선과 두 떼의 진행 방향, 예상 간격이 표시돼요.",
+                        "effect": "한 덩어리가 손을 따라 두 떼로",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#3b898b\" stroke-linecap=\"round\"><path d=\"M44 50Q69 47 82 29M44 52Q66 55 81 71M88 28q14 0 28-12M88 30q13 4 29 9M89 72q16-4 29-8M89 74q16 5 29 12\"/></g><g fill=\"#a9ffe8\"><circle cx=\"31\" cy=\"48\" r=\"3\"/><circle cx=\"37\" cy=\"43\" r=\"3\"/><circle cx=\"44\" cy=\"47\" r=\"3\"/><circle cx=\"39\" cy=\"51\" r=\"3\"/><circle cx=\"35\" cy=\"57\" r=\"3\"/><circle cx=\"44\" cy=\"55\" r=\"3\"/><circle cx=\"82\" cy=\"25\" r=\"2.5\"/><circle cx=\"88\" cy=\"30\" r=\"2.5\"/><circle cx=\"82\" cy=\"32\" r=\"2.5\"/><circle cx=\"82\" cy=\"73\" r=\"2.5\"/><circle cx=\"89\" cy=\"70\" r=\"2.5\"/><circle cx=\"91\" cy=\"76\" r=\"2.5\"/><circle cx=\"120\" cy=\"14\" r=\"2\"/><circle cx=\"126\" cy=\"12\" r=\"2\"/><circle cx=\"122\" cy=\"39\" r=\"2\"/><circle cx=\"128\" cy=\"41\" r=\"2\"/><circle cx=\"121\" cy=\"63\" r=\"2\"/><circle cx=\"127\" cy=\"61\" r=\"2\"/><circle cx=\"121\" cy=\"86\" r=\"2\"/><circle cx=\"127\" cy=\"89\" r=\"2\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0
+              },
+              "": {
+                "list": [
+                  {
+                    "name": "씨앗을 가르는 물살",
+                    "summary": "씨앗은 오른쪽으로 흐르면서 두 굽이 뒤에서 위아래로 벌어졌다가 다시 제 흐름으로 돌아와요.",
+                    "mechanism": "`DriftSeed.advance()`가 호출하는 `splitFlow()`는 `seed.speed * dt`만큼 x를 전진시키고, `bends()`와 `channel()`로 계산한 중심선 높이의 변화량을 y에 더한다. 두 굽이 직후에는 `opening * fork`가 중심선 위아래의 씨앗을 바깥으로 밀고, 복원항 `-0.0042 * (offset - seed.lane)`은 각 씨앗을 원래의 상대 높이로 당긴다. 두 항을 합친 목표값을 `seed.turn`에 부드럽게 반영한다. Inspect는 시뮬레이션을 바꾸지 않고 현재 중심선과 실제 이동 방향을 나타내는 표본 화살표를 덧그린다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "물살 방향 보기",
+                      "shows": "흐름의 중심선과 씨앗의 이동 방향"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M8 51 C35 51 39 69 63 60 S97 26 119 38 S140 50 152 50\" fill=\"none\" stroke=\"#41677c\" stroke-dasharray=\"3 4\"/><g fill=\"none\" stroke=\"#9bf5e3\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 43l13 5m-4-6l4 6-7 1M18 58l13 6m-4-6l4 6-7 1M52 50l14-9m-7 0h7l-3 6M53 70l14 6m-4-6l4 6-7 1M94 30l14-9m-7 0h7l-3 6M94 51l14 5m-4-6l4 6-7 1M133 41l14 4m-5-5l5 5-7 2M133 55l14 3m-5-5l5 5-7 2\"/></g></svg>"
+                  },
+                  {
+                    "name": "씨앗이 태어나는 자리",
+                    "summary": "씨앗은 처음엔 물길 곳곳에 놓이고, 오른쪽으로 사라진 뒤에는 왼쪽에서 다시 두 띠를 중심으로 나타나요.",
+                    "mechanism": "`setup()`은 `drift`에 520개의 `DriftSeed`를 넣고 각 초기 x를 `LEFT`와 `RIGHT` 사이에서 고른다. `DriftSeed.advance()`에서 x가 `RIGHT`를 넘으면 `rebirth(LEFT - random(25))`를 호출해 같은 씨앗을 화면 왼쪽 바깥으로 옮긴다. `rebirth()`는 중심선 위아래의 두 정규분포와 넓은 균등분포를 섞어 `lane`을 정하고, `y = channel(x, waterTime) + lane`으로 시작 높이를 잡은 뒤 `clearWake()`로 이전 경로를 비운다. Inspect는 실제 재등장 좌표를 읽어 모으고, 화면 밖 x는 왼쪽 테두리에 투영해 들어오는 높이의 분포를 보여 준다.",
+                    "node_ids": [
+                      "drift",
+                      "drift_seed",
+                      "behavior_56a81dbnmj3",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "들어오는 씨앗 보기",
+                      "shows": "왼쪽에서 다시 나타나는 씨앗의 높이"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M26 14v72\" stroke=\"#41677c\" stroke-dasharray=\"3 4\"/><g fill=\"#a3f5e3\"><circle cx=\"19\" cy=\"35\" r=\"2\"/><circle cx=\"12\" cy=\"38\" r=\"1.5\"/><circle cx=\"21\" cy=\"41\" r=\"1.6\"/><circle cx=\"17\" cy=\"57\" r=\"2\"/><circle cx=\"11\" cy=\"61\" r=\"1.5\"/><circle cx=\"22\" cy=\"64\" r=\"1.8\"/><circle cx=\"15\" cy=\"77\" r=\"1.2\"/><circle cx=\"46\" cy=\"40\" r=\"1.4\"/><circle cx=\"61\" cy=\"36\" r=\"1.5\"/><circle cx=\"80\" cy=\"43\" r=\"1.4\"/><circle cx=\"110\" cy=\"38\" r=\"1.4\"/><circle cx=\"43\" cy=\"60\" r=\"1.5\"/><circle cx=\"67\" cy=\"64\" r=\"1.5\"/><circle cx=\"96\" cy=\"58\" r=\"1.4\"/><circle cx=\"126\" cy=\"64\" r=\"1.4\"/></g><path d=\"M29 49h24m-5-4l5 4-5 4\" fill=\"none\" stroke=\"#5bdfd0\" stroke-width=\"1.5\"/></svg>"
+                  },
+                  {
+                    "name": "씨앗의 잔상",
+                    "summary": "씨앗이 막 지나온 자리는 짧은 선으로 이어지고, 오래된 쪽부터 희미해져요.",
+                    "mechanism": "`recordWake()`는 씨앗마다 최근 좌표와 시각을 최대 `TAIL`(18)개까지 순환 버퍼에 기록한다. `DriftSeed.paint()`가 부르는 `paintWake()`는 이웃한 표본을 선분으로 잇고, 약 0.29초 동안 줄어드는 `fade`의 제곱을 선분의 알파값에 곱한다. `clearWake()`는 재등장할 때 버퍼를 초기화한다. Inspect는 원본 잔상을 그대로 두고 일부 씨앗의 기록점을 나이별 밝기로 표시한다.",
+                    "node_ids": [
+                      "wake",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "잔상 기록 보기",
+                      "shows": "잔상 위 기록점의 밝기 차이"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#5bdfd0\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M20 50q14 3 24-1M54 73q12 1 22-2M72 32q13 2 24-3\" opacity=\".18\"/><path d=\"M44 49q13-5 25-14M76 71q12-4 24-8M96 29q12-5 27-8\" opacity=\".55\"/></g><g fill=\"#a3f5e3\"><circle cx=\"69\" cy=\"35\" r=\"2.8\"/><circle cx=\"100\" cy=\"63\" r=\"2.8\"/><circle cx=\"123\" cy=\"21\" r=\"2.8\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0
+              }
+            },
+            "current": "0.0",
+            "base": {
+              "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+              "state": null
+            },
+            "built": {
+              "0": {
+                "explanation": "‘물살 방향 보기’는 작품을 바꾸지 않고, 움직이는 중심선 위에 씨앗이 방금 이동한 방향을 화살표로 보여 줍니다. 표본 씨앗에 마우스를 올리면 바깥으로 미는 힘과 원래 높이로 되돌리는 힘을 따로 볼 수 있어요. 굽이 뒤에서는 바깥으로 미는 힘이 두드러지고 그 뒤에서는 되돌리는 힘이 우세하다면, 흩어짐이 오래 남지 않는 이유를 확인할 수 있습니다.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  window.lensV3?.setTools([{id:'inspect', name:'물살 방향 보기', hint:'화살표에 마우스를 올려 씨앗을 벌리는 힘과 되돌리는 힘을 비교하세요.', node_ids:['behavior_56a81dbnmj3','drift_seed']}]);\n  if (window.lensV3) {\n    window.lensV3.capture = () => ({});\n    window.lensV3.restore = () => {};\n  }\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay && (window.lensV3.tool ?? 'inspect') === 'inspect') drawSplitInspect();\n}"
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": "function splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const out = 0.57 * opening * fork;\n  const back = -0.0042 * (offset - seed.lane);\n  const target = seed.speed * (out + back);\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n  const sample = splitSamples.get(seed);\n  if (sample) {\n    sample.t = waterTime;\n    sample.x = x;\n    sample.y = center + offset;\n    sample.vx = dx / dt;\n    sample.vy = (rise + seed.turn * dt) / dt;\n    sample.out = seed.speed * out;\n    sample.back = seed.speed * back;\n  }\n}"
+                  }
+                ],
+                "added_code": "// [behavior_56a81dbnmj3] 갈라지는 물살\nconst splitSamples = new WeakMap();\nfunction splitInspectArrow(x, y, dx, dy) {\n  if (Math.hypot(dx, dy) < 0.5) return;\n  const a = Math.atan2(dy, dx);\n  const h = Math.min(5, Math.hypot(dx, dy) * 0.6);\n  line(x,y,x+dx,y+dy);\n  for (const s of [-1,1]) line(x+dx,y+dy,x+dx-h*Math.cos(a+s*0.55),y+dy-h*Math.sin(a+s*0.55));\n}\nfunction drawSplitInspect() {\n  push();\n  textSize(13);\n  noFill();\n  stroke(96,157,178,195);\n  strokeWeight(1.2);\n  drawingContext.setLineDash([4,5]);\n  beginShape();\n  for (let x=0;x<=width;x+=4) vertex(x,channel(x,waterTime));\n  endShape();\n  drawingContext.setLineDash([]);\n  let hovered = null, nearest = 15;\n  for (let i=0;i<drift.length;i+=11) {\n    const seed = drift[i];\n    let p = splitSamples.get(seed);\n    if (!p) { splitSamples.set(seed, {}); continue; }\n    if (p.t !== waterTime || seed.x < 0 || seed.x > width || seed.y < 0 || seed.y > height) continue;\n    stroke(155,245,227,195);\n    splitInspectArrow(seed.x,seed.y,p.vx*9,p.vy*9);\n    const d = Math.min(dist(mouseX,mouseY,seed.x,seed.y),dist(mouseX,mouseY,seed.x+p.vx*4,seed.y+p.vy*4));\n    if (d < nearest) { nearest=d; hovered={seed,p}; }\n  }\n  noStroke();\n  fill(5,15,33,232); rect(14,14,465,hovered ? 80 : 55,8);\n  fill(159,204,221); text('갈라지는 물살 · 점선은 움직이는 중심선',25,36);\n  fill(155,245,227); text('물빛 씨앗 · 화살표는 방금 이동한 방향 (길이 확대)',25,56);\n  if (hovered) {\n    const {seed,p}=hovered;\n    const signed = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2);\n    fill(234,211,168);\n    text(`벌림 ${signed(p.out)}   /   복원 ${signed(p.back)}   (+ 아래, − 위)`,25,77);\n    noFill(); stroke(155,245,227); circle(seed.x,seed.y,11);\n    strokeWeight(2);\n    stroke(255,195,103); splitInspectArrow(seed.x-9,seed.y,0,p.out*22);\n    stroke(180,153,255); splitInspectArrow(seed.x+9,seed.y,0,p.back*22);\n    noStroke(); fill(255,195,103); text('벌림',seed.x-38,seed.y-13);\n    fill(180,153,255); text('복원',seed.x+10,seed.y-13);\n  }\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nconst splitSamples = new WeakMap();\nfunction splitInspectArrow(x, y, dx, dy) {\n  if (Math.hypot(dx, dy) < 0.5) return;\n  const a = Math.atan2(dy, dx);\n  const h = Math.min(5, Math.hypot(dx, dy) * 0.6);\n  line(x,y,x+dx,y+dy);\n  for (const s of [-1,1]) line(x+dx,y+dy,x+dx-h*Math.cos(a+s*0.55),y+dy-h*Math.sin(a+s*0.55));\n}\nfunction drawSplitInspect() {\n  push();\n  textSize(13);\n  noFill();\n  stroke(96,157,178,195);\n  strokeWeight(1.2);\n  drawingContext.setLineDash([4,5]);\n  beginShape();\n  for (let x=0;x<=width;x+=4) vertex(x,channel(x,waterTime));\n  endShape();\n  drawingContext.setLineDash([]);\n  let hovered = null, nearest = 15;\n  for (let i=0;i<drift.length;i+=11) {\n    const seed = drift[i];\n    let p = splitSamples.get(seed);\n    if (!p) { splitSamples.set(seed, {}); continue; }\n    if (p.t !== waterTime || seed.x < 0 || seed.x > width || seed.y < 0 || seed.y > height) continue;\n    stroke(155,245,227,195);\n    splitInspectArrow(seed.x,seed.y,p.vx*9,p.vy*9);\n    const d = Math.min(dist(mouseX,mouseY,seed.x,seed.y),dist(mouseX,mouseY,seed.x+p.vx*4,seed.y+p.vy*4));\n    if (d < nearest) { nearest=d; hovered={seed,p}; }\n  }\n  noStroke();\n  fill(5,15,33,232); rect(14,14,465,hovered ? 80 : 55,8);\n  fill(159,204,221); text('갈라지는 물살 · 점선은 움직이는 중심선',25,36);\n  fill(155,245,227); text('물빛 씨앗 · 화살표는 방금 이동한 방향 (길이 확대)',25,56);\n  if (hovered) {\n    const {seed,p}=hovered;\n    const signed = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2);\n    fill(234,211,168);\n    text(`벌림 ${signed(p.out)}   /   복원 ${signed(p.back)}   (+ 아래, − 위)`,25,77);\n    noFill(); stroke(155,245,227); circle(seed.x,seed.y,11);\n    strokeWeight(2);\n    stroke(255,195,103); splitInspectArrow(seed.x-9,seed.y,0,p.out*22);\n    stroke(180,153,255); splitInspectArrow(seed.x+9,seed.y,0,p.back*22);\n    noStroke(); fill(255,195,103); text('벌림',seed.x-38,seed.y-13);\n    fill(180,153,255); text('복원',seed.x+10,seed.y-13);\n  }\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  window.lensV3?.setTools([{id:'inspect', name:'물살 방향 보기', hint:'화살표에 마우스를 올려 씨앗을 벌리는 힘과 되돌리는 힘을 비교하세요.', node_ids:['behavior_56a81dbnmj3','drift_seed']}]);\n  if (window.lensV3) {\n    window.lensV3.capture = () => ({});\n    window.lensV3.restore = () => {};\n  }\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay && (window.lensV3.tool ?? 'inspect') === 'inspect') drawSplitInspect();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const out = 0.57 * opening * fork;\n  const back = -0.0042 * (offset - seed.lane);\n  const target = seed.speed * (out + back);\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n  const sample = splitSamples.get(seed);\n  if (sample) {\n    sample.t = waterTime;\n    sample.x = x;\n    sample.y = center + offset;\n    sample.vx = dx / dt;\n    sample.vy = (rise + seed.turn * dt) / dt;\n    sample.out = seed.speed * out;\n    sample.back = seed.speed * back;\n  }\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null
+              },
+              "0.0": {
+                "explanation": "이제 씨앗은 화면을 가로지르는 대신, 방울이 떨어진 자리에서 사방으로 퍼지고 천천히 휘어지며 사라져요. ‘퍼지는 자리’에서는 실제 발생점과 씨앗의 이동 방향을 볼 수 있고, ‘손바닥 펼치기’에서는 녹화 전에 자리·예상 반경·속도를 확인한 뒤 손을 펼쳐 새로운 물보라를 만들 수 있어요. 녹화를 마치면 그 자리와 세기가 이후 물보라에도 반복되고, 적용하기 전까지는 미리보기예요.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'손바닥 펼치기', hint:'녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({...p}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    const rows = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n    if (rows.length) burstPattern = rows;\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; if (burstTake) burstCancel(); });\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}"
+                  },
+                  {
+                    "target": "bends",
+                    "code": ""
+                  },
+                  {
+                    "target": "channel",
+                    "code": ""
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": ""
+                  },
+                  {
+                    "target": "DriftSeed",
+                    "code": "class DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}"
+                  }
+                ],
+                "added_code": "// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [], burstOrigins = [], burstNext = 0.79, burstIndex = 3;\nlet burstAim = null, burstTake = null;\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (!free.length) return;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; return;\n  }\n  if (d.phase === 'leave') { burstAim = null; return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],armed:false,fired:-Infinity}; }\n  const open = burstOpen(d.landmarks);\n  if (open === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const t = burstTake;\n  const ms = Number.isFinite(d.elapsedMs) && t ? d.elapsedMs : performance.now();\n  const prev = burstAim;\n  const rate = prev && ms>prev.ms && ms-prev.ms<250 ? max(0,(open-prev.open)*1000/max(16,ms-prev.ms)) : 0;\n  const aim = {x:burstRound(constrain(d.x,0,1)),y:burstRound(constrain(d.y,0,1)),open,ms,speed:burstRound(constrain(65 + 65*(open-0.9) + 15*rate,65,235))};\n  burstAim = aim;\n  if (!t || (d.phase !== 'move' && d.phase !== 'start')) return;\n  if (open < 1.24) { t.armed = true; t.low = open; t.lowMs = ms; }\n  if (t.armed && open > 1.55 && ms-t.fired >= 380 && t.rows.length<24) {\n    const pace = (open-t.low)*1000/max(60,ms-t.lowMs);\n    const p = {x:aim.x,y:aim.y,speed:burstRound(constrain(65+65*(open-.9)+15*max(rate,pace),65,235))};\n    aim.speed = p.speed;\n    t.rows.push(p); t.armed = false; t.fired = ms;\n    burstAt(p,0,t);\n  }\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 손을 오므렸다 펼치면 새 물보라' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) {\n    const {x,y,speed} = burstAim;\n    const px=x*width, py=y*height;\n    const r=7+speed*(1-exp(-burstDrag))/burstDrag;\n    noFill(); stroke(255,207,149,210);\n    drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n    line(px-8,py,px+8,py); line(px,py-8,px,py+8);\n    const tx=constrain(px+13,12,width-242), ty=constrain(py-40,68,height-56);\n    noStroke(); fill(5,15,33,235); rect(tx,ty,230,44,7);\n    fill(255,207,149); text('예상 반경 '+round(r)+'px · 첫 속도 최대 '+round(speed)+'px/s',tx+8,ty+17);\n    text(burstTake ? (burstTake.armed ? '펼치면 이 자리에 발생' : '다시 오므려 다음 방울 준비') : '점선: 1초 뒤 예상 범위 (물살 제외)',tx+8,ty+34);\n  }\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [], burstOrigins = [], burstNext = 0.79, burstIndex = 3;\nlet burstAim = null, burstTake = null;\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (!free.length) return;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; return;\n  }\n  if (d.phase === 'leave') { burstAim = null; return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],armed:false,fired:-Infinity}; }\n  const open = burstOpen(d.landmarks);\n  if (open === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const t = burstTake;\n  const ms = Number.isFinite(d.elapsedMs) && t ? d.elapsedMs : performance.now();\n  const prev = burstAim;\n  const rate = prev && ms>prev.ms && ms-prev.ms<250 ? max(0,(open-prev.open)*1000/max(16,ms-prev.ms)) : 0;\n  const aim = {x:burstRound(constrain(d.x,0,1)),y:burstRound(constrain(d.y,0,1)),open,ms,speed:burstRound(constrain(65 + 65*(open-0.9) + 15*rate,65,235))};\n  burstAim = aim;\n  if (!t || (d.phase !== 'move' && d.phase !== 'start')) return;\n  if (open < 1.24) { t.armed = true; t.low = open; t.lowMs = ms; }\n  if (t.armed && open > 1.55 && ms-t.fired >= 380 && t.rows.length<24) {\n    const pace = (open-t.low)*1000/max(60,ms-t.lowMs);\n    const p = {x:aim.x,y:aim.y,speed:burstRound(constrain(65+65*(open-.9)+15*max(rate,pace),65,235))};\n    aim.speed = p.speed;\n    t.rows.push(p); t.armed = false; t.fired = ms;\n    burstAt(p,0,t);\n  }\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 손을 오므렸다 펼치면 새 물보라' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) {\n    const {x,y,speed} = burstAim;\n    const px=x*width, py=y*height;\n    const r=7+speed*(1-exp(-burstDrag))/burstDrag;\n    noFill(); stroke(255,207,149,210);\n    drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n    line(px-8,py,px+8,py); line(px,py-8,px,py+8);\n    const tx=constrain(px+13,12,width-242), ty=constrain(py-40,68,height-56);\n    noStroke(); fill(5,15,33,235); rect(tx,ty,230,44,7);\n    fill(255,207,149); text('예상 반경 '+round(r)+'px · 첫 속도 최대 '+round(speed)+'px/s',tx+8,ty+17);\n    text(burstTake ? (burstTake.armed ? '펼치면 이 자리에 발생' : '다시 오므려 다음 방울 준비') : '점선: 1초 뒤 예상 범위 (물살 제외)',tx+8,ty+34);\n  }\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'손바닥 펼치기', hint:'녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({...p}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    const rows = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n    if (rows.length) burstPattern = rows;\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; if (burstTake) burstCancel(); });\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n\n\n\n\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}\n",
+                "startState": null,
+                "editOptions": {
+                  "id": "jx7mgcg883l",
+                  "vars": {
+                    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+                    "structure": {
+                      "title": "물결의 숨",
+                      "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+                      "entities": [
+                        {
+                          "id": "drift_seed",
+                          "name": "물빛 씨앗",
+                          "kind": "primitive",
+                          "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+                          "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+                          "members": []
+                        },
+                        {
+                          "id": "drift",
+                          "name": "씨앗 무리",
+                          "kind": "collection",
+                          "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+                          "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+                          "members": [
+                            "drift_seed"
+                          ]
+                        }
+                      ],
+                      "behaviors": [
+                        {
+                          "id": "wake",
+                          "name": "사라지는 물빛",
+                          "tags": [
+                            "temporal",
+                            "stylistic"
+                          ],
+                          "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+                          "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+                          "targets": [
+                            "drift_seed"
+                          ]
+                        },
+                        {
+                          "tags": [
+                            "temporal",
+                            "spatial"
+                          ],
+                          "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+                          "id": "behavior_56a81dbnmj3",
+                          "name": "갈라지는 물살",
+                          "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+                          "targets": [
+                            "drift"
+                          ]
+                        }
+                      ]
+                    },
+                    "concern": "흩어지게 해줘",
+                    "card": {
+                      "title": "흩어지게 해줘",
+                      "summary": "",
+                      "node_ids": [],
+                      "tools": [],
+                      "zoom": {
+                        "choices": [
+                          "씨앗을 가르는 물살",
+                          "물방울처럼 사방으로"
+                        ],
+                        "option": {
+                          "name": "물방울처럼 사방으로",
+                          "summary": "물이 한 방울씩 떨어지듯, 화면 곳곳에서 씨앗이 사방으로 퍼져요.",
+                          "mechanism": "Remove bends(), channel(), splitFlow(), lane restoration, and left-edge recycling. Replace them with repeating local emission events: each event releases a compact batch from its origin with velocities in all directions, then drag slows the seeds while a weak smooth 2D noise field curls their paths. Reuse faded seeds at later events instead of wrapping them. Start with three staggered events at different positions and ages, including one already spreading, so the opening frame shows both a fresh cluster and expanding sprays. Keep short wakes and clear them on reuse.",
+                          "node_ids": [
+                            "behavior_56a81dbnmj3",
+                            "drift",
+                            "drift_seed",
+                            "wake"
+                          ],
+                          "inspect": {
+                            "name": "퍼지는 자리",
+                            "shows": "방울이 떨어진 자리와 퍼지는 방향"
+                          },
+                          "tools": [
+                            {
+                              "name": "손바닥 펼치기",
+                              "interaction": "demonstration",
+                              "gesture": "흩어지게 할 곳으로 오므린 손을 가져가 펼쳐 보세요. 손을 편 자리마다 새 방울이 떨어지고, 더 넓고 빠르게 펼칠수록 씨앗이 더 멀리 퍼져요. 녹화 전에도 손이 가리키는 자리에 발생점과 예상 반경, 퍼지는 속도가 표시돼요.",
+                              "effect": "펼친 자리마다 새 물보라",
+                              "node_ids": [
+                                "behavior_56a81dbnmj3",
+                                "drift",
+                                "drift_seed"
+                              ]
+                            }
+                          ],
+                          "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g stroke=\"#52bdb6\" stroke-linecap=\"round\"><path d=\"M46 35l-21-13m22 10 1-18m5 21 19-15M44 40l-27 4m29 2L32 62m20-13 8 20m-4-25 24 8M110 65l-11-11m18 9 8-14m-5 20 22-2m-24 8 12 13m-19-12-9 12m5-17-18 5\"/></g><g fill=\"#b7ffeb\"><circle cx=\"50\" cy=\"40\" r=\"3\"/><circle cx=\"25\" cy=\"22\" r=\"2\"/><circle cx=\"48\" cy=\"14\" r=\"2\"/><circle cx=\"72\" cy=\"20\" r=\"2\"/><circle cx=\"17\" cy=\"44\" r=\"2\"/><circle cx=\"32\" cy=\"62\" r=\"2\"/><circle cx=\"60\" cy=\"69\" r=\"2\"/><circle cx=\"80\" cy=\"52\" r=\"2\"/><circle cx=\"114\" cy=\"70\" r=\"3\"/><circle cx=\"125\" cy=\"49\" r=\"2\"/><circle cx=\"142\" cy=\"67\" r=\"2\"/><circle cx=\"130\" cy=\"88\" r=\"2\"/><circle cx=\"102\" cy=\"88\" r=\"2\"/></g></svg>"
+                        }
+                      }
+                    },
+                    "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 발생점과 퍼지는 속도\nconst burstNodes = ['behavior_56a81dbnmj3','drift','drift_seed'];\nconst burstDefaults = [{x:.23,y:.31,speed:155},{x:.69,y:.63,speed:204},{x:.48,y:.46,speed:168},{x:.76,y:.23,speed:178},{x:.28,y:.74,speed:190},{x:.49,y:.2,speed:148}];\nconst burstDrag = 0.77;\nlet burstPattern = [], burstOrigins = [], burstNext = 0.79, burstIndex = 3;\nlet burstAim = null, burstTake = null;\nfunction burstAt(p, age = 0, take = null) {\n  const free = drift.filter(s => !s.live);\n  if (!free.length) return;\n  const o = {x:p.x*width,y:p.y*height,speed:p.speed,t:waterTime-age,take};\n  burstOrigins.push(o);\n  const n = min(86,free.length), rotation = random(TWO_PI);\n  for (let i=0;i<n;i++) {\n    const s = free[i];\n    s.rebirth(o,rotation + TWO_PI*(i+random())/n);\n    for (let a=0;a<age;) {\n      const step = min(1/60,age-a);\n      a += step;\n      s.advance(step,o.t+a,false);\n      if (a > age-0.29) {\n        recordWake(s);\n        s.pathTime[(s.head-1+TAIL)%TAIL] = o.t+a;\n      }\n    }\n  }\n}\nfunction burstRound(v) { return Math.round(v*1000)/1000; }\nfunction burstOpen(lm) {\n  if (!lm || ![0,5,9,13,17,8,12,16,20].every(i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y))) return null;\n  const gap = (a,b) => Math.hypot(lm[a].x-lm[b].x,lm[a].y-lm[b].y);\n  return (gap(0,8)+gap(0,12)+gap(0,16)+gap(0,20))/(4*Math.max(.015,gap(0,9),gap(5,17)));\n}\nfunction burstCancel() {\n  const take = burstTake;\n  burstTake = null;\n  if (!take) return;\n  for (const s of drift) if (s.live && s.origin.take === take) s.live = false;\n  burstOrigins = burstOrigins.filter(o => o.take !== take);\n}\nfunction burstHandEvent(e) {\n  const d = e.detail;\n  if (d?.toolId !== 'palm') return;\n  if (d.phase === 'cancel') { burstCancel(); burstAim = null; return; }\n  if (d.phase === 'end') {\n    if (burstTake?.rows.length) {\n      burstPattern = burstTake.rows.slice();\n      burstIndex = 0;\n      burstNext = waterTime + .84;\n      for (const o of burstOrigins) if (o.take === burstTake) o.take = null;\n    }\n    burstTake = null; burstAim = null; return;\n  }\n  if (d.phase === 'leave') { burstAim = null; return; }\n  if (window.lensV3?.tool !== 'palm') return;\n  if (d.phase === 'start') { burstCancel(); burstTake = {rows:[],armed:false,fired:-Infinity}; }\n  const open = burstOpen(d.landmarks);\n  if (open === null || !Number.isFinite(d.x) || !Number.isFinite(d.y)) return;\n  const t = burstTake;\n  const ms = Number.isFinite(d.elapsedMs) && t ? d.elapsedMs : performance.now();\n  const prev = burstAim;\n  const rate = prev && ms>prev.ms && ms-prev.ms<250 ? max(0,(open-prev.open)*1000/max(16,ms-prev.ms)) : 0;\n  const aim = {x:burstRound(constrain(d.x,0,1)),y:burstRound(constrain(d.y,0,1)),open,ms,speed:burstRound(constrain(65 + 65*(open-0.9) + 15*rate,65,235))};\n  burstAim = aim;\n  if (!t || (d.phase !== 'move' && d.phase !== 'start')) return;\n  if (open < 1.24) { t.armed = true; t.low = open; t.lowMs = ms; }\n  if (t.armed && open > 1.55 && ms-t.fired >= 380 && t.rows.length<24) {\n    const pace = (open-t.low)*1000/max(60,ms-t.lowMs);\n    const p = {x:aim.x,y:aim.y,speed:burstRound(constrain(65+65*(open-.9)+15*max(rate,pace),65,235))};\n    aim.speed = p.speed;\n    t.rows.push(p); t.armed = false; t.fired = ms;\n    burstAt(p,0,t);\n  }\n}\nfunction burstArrow(x,y,dx,dy) {\n  const length = Math.hypot(dx,dy);\n  if (length < 2) return;\n  const ux = dx/length, uy = dy/length, h = min(4,length*.38);\n  line(x,y,x+dx,y+dy);\n  line(x+dx,y+dy,x+dx-h*ux+h*.55*uy,y+dy-h*uy-h*.55*ux);\n  line(x+dx,y+dy,x+dx-h*ux-h*.55*uy,y+dy-h*uy+h*.55*ux);\n}\nfunction burstOverlay() {\n  const palm = window.lensV3?.tool === 'palm';\n  push();\n  strokeWeight(1); noFill();\n  for (const o of burstOrigins) {\n    stroke(255,199,135,o.take ? 235 : 153);\n    line(o.x-6,o.y,o.x+6,o.y); line(o.x,o.y-6,o.x,o.y+6);\n  }\n  if (!palm) {\n    for (let i=0;i<drift.length;i+=6) {\n      const s=drift[i]; if (!s.live) continue;\n      stroke(118,235,218,min(185,s.light));\n      burstArrow(s.x,s.y,s.vx*.15,s.vy*.15);\n    }\n  }\n  fill(5,15,33,230); noStroke(); rect(12,12,413,50,8);\n  fill(255,207,149); textSize(13); text('갈라지는 물살 · 십자: 실제 발생점',24,33);\n  fill(154,240,224); text(palm ? '물빛 씨앗 · 손을 오므렸다 펼치면 새 물보라' : '물빛 씨앗 · 화살표: 지금 속도로 0.15초 이동하는 거리와 방향',24,51);\n  if (palm && burstAim) {\n    const {x,y,speed} = burstAim;\n    const px=x*width, py=y*height;\n    const r=7+speed*(1-exp(-burstDrag))/burstDrag;\n    noFill(); stroke(255,207,149,210);\n    drawingContext.setLineDash([4,5]); circle(px,py,2*r); drawingContext.setLineDash([]);\n    line(px-8,py,px+8,py); line(px,py-8,px,py+8);\n    const tx=constrain(px+13,12,width-242), ty=constrain(py-40,68,height-56);\n    noStroke(); fill(5,15,33,235); rect(tx,ty,230,44,7);\n    fill(255,207,149); text('예상 반경 '+round(r)+'px · 첫 속도 최대 '+round(speed)+'px/s',tx+8,ty+17);\n    text(burstTake ? (burstTake.armed ? '펼치면 이 자리에 발생' : '다시 오므려 다음 방울 준비') : '점선: 1초 뒤 예상 범위 (물살 제외)',tx+8,ty+34);\n  }\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed());\n  burstAt(burstDefaults[0], 0.04);\n  burstAt(burstDefaults[1], 0.72);\n  burstAt(burstDefaults[2], 1.46);\n  const lens = window.lensV3;\n  if (!lens) return;\n  lens.setTools([\n    {id:'inspect', name:'퍼지는 자리', hint:'십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요.', node_ids:burstNodes.concat('wake')},\n    {id:'palm', name:'손바닥 펼치기', hint:'녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요.', interaction:'demonstration', node_ids:burstNodes}\n  ]);\n  lens.capture = () => ({sprays: burstPattern.map(p => ({...p}))});\n  lens.restore = s => {\n    if (!Array.isArray(s?.sprays)) return;\n    const rows = s.sprays.slice(0,24).filter(p => p && [p.x,p.y,p.speed].every(Number.isFinite)).map(p => ({x:constrain(p.x,0,1),y:constrain(p.y,0,1),speed:constrain(p.speed,65,235)}));\n    if (rows.length) burstPattern = rows;\n  };\n  window.addEventListener('lensv3:hand', burstHandEvent);\n  window.addEventListener('lensv3:tool', () => { burstAim = null; if (burstTake) burstCancel(); });\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / 1000, 0, 1/30);\n  waterTime += dt;\n  if (waterTime >= burstNext) {\n    const source = burstPattern.length ? burstPattern : burstDefaults;\n    burstAt(source[burstIndex++ % source.length]);\n    burstNext = waterTime + 0.84;\n  }\n  background(5, 15, 33);\n  for (const seed of drift) {\n    if (!seed.live) continue;\n    seed.advance(dt);\n    if (seed.live) seed.paint();\n  }\n  burstOrigins = burstOrigins.filter(o => waterTime - o.t < 2.85);\n  if (window.lensV3?.overlay) burstOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n\n\n\n\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor() {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.live = false;\n  }\n  rebirth(o, angle) {\n    this.live = true;\n    this.origin = o;\n    this.age = 0;\n    this.life = random(1.95, 2.85);\n    const r = random(0, 7), speed = o.speed * random(0.28, 1);\n    this.x = o.x + cos(angle)*r;\n    this.y = o.y + sin(angle)*r;\n    this.vx = cos(angle)*speed;\n    this.vy = sin(angle)*speed;\n    this.size = 1.1 + sq(random())*2;\n    this.glow = this.light = random(115,238);\n    clearWake(this);\n  }\n  advance(dt, t = waterTime, record = true) {\n    this.age += dt;\n    if (this.age >= this.life) { this.live = false; return; }\n    const x = this.x/160, y = this.y/160, z = 20+t*0.24, h = 0.04;\n    const ax = 115*(noise(x,y+h,z)-noise(x,y-h,z));\n    const ay = -115*(noise(x+h,y,z)-noise(x-h,y,z));\n    const drag = exp(-burstDrag*dt);\n    this.vx = this.vx*drag + ax*dt;\n    this.vy = this.vy*drag + ay*dt;\n    this.x += this.vx*dt;\n    this.y += this.vy*dt;\n    this.light = this.glow * pow(constrain((this.life-this.age)/0.82,0,1),1.5);\n    if (record) recordWake(this);\n  }\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163,245,227,this.light);\n    circle(this.x,this.y,this.size);\n  }\n}\n",
+                    "tools": [
+                      {
+                        "id": "inspect",
+                        "name": "퍼지는 자리",
+                        "hint": "십자는 실제 발생점, 화살표는 씨앗이 지금 움직이는 방향이에요."
+                      },
+                      {
+                        "id": "palm",
+                        "name": "손바닥 펼치기",
+                        "hint": "녹화 중 원하는 자리를 가리키며 손을 오므렸다 펼쳐 보세요."
+                      }
+                    ],
+                    "selected_tool": "손바닥 펼치기 (id: palm)",
+                    "state": "{\"sprays\":[{\"x\":0.71,\"y\":0.308,\"speed\":204.993},{\"x\":0.051,\"y\":0.687,\"speed\":137.401},{\"x\":0.44,\"y\":0.297,\"speed\":183.03},{\"x\":0.455,\"y\":0.304,\"speed\":152.631},{\"x\":0.428,\"y\":0.348,\"speed\":178.7},{\"x\":0.441,\"y\":0.335,\"speed\":164.162},{\"x\":0.445,\"y\":0.309,\"speed\":179.1}]}",
+                    "request": "지금 잘 안터지는데 폭죽이 오므렸다 피는거에 따라서",
+                    "annotation": "none",
+                    "_images": []
+                  },
+                  "options": [
+                    {
+                      "name": "오므렸다 펴면 팡",
+                      "summary": "가볍게 오므렸다 펴도, 펼친 만큼 터져요.",
+                      "change": "손바닥 펼치기에서 손마다 오므린 기준을 잡고, 짧게 평활한 벌림이 그 기준에서 충분히 늘면 한 번 터뜨린 뒤 다시 오므릴 때만 준비시키세요. 손 위치에 준비 링과 발사까지 남은 벌림을 표시하고, 실제로 더 크게 펼칠수록 첫 속도가 커지게 하되 빠른 연속 발사에도 씨앗이 모자라면 가장 희미한 씨앗을 재사용하고 기존 패턴은 Apply 전까지 보존하세요.",
+                      "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><circle cx=\"33\" cy=\"52\" r=\"11\" fill=\"none\" stroke=\"#ffcf95\" stroke-dasharray=\"3 3\"/><path d=\"M49 52h22m-5-4 5 4-5 4\" fill=\"none\" stroke=\"#ffcf95\"/><circle cx=\"108\" cy=\"52\" r=\"24\" fill=\"none\" stroke=\"#ffcf95\" opacity=\".65\"/><path d=\"M108 43V21m8 24 22-17m-18 25 28 3m-31 3 16 21m-27-17-5 23m-3-27L78 74m18-24-18-9\" stroke=\"#52bdb6\"/><g fill=\"#b7ffeb\"><circle cx=\"108\" cy=\"52\" r=\"3\"/><circle cx=\"108\" cy=\"21\" r=\"2\"/><circle cx=\"138\" cy=\"28\" r=\"2\"/><circle cx=\"148\" cy=\"56\" r=\"2\"/><circle cx=\"133\" cy=\"80\" r=\"2\"/><circle cx=\"101\" cy=\"86\" r=\"2\"/><circle cx=\"78\" cy=\"74\" r=\"2\"/></g></svg>"
+                    },
+                    {
+                      "name": "접었다 꽃피는 폭죽",
+                      "summary": "손을 펴는 만큼 퍼지고, 오므리면 다음 폭죽이 모여요.",
+                      "change": "손바닥 펼치기에서 상대적 벌림이 늘어나는 동안 한 자리에서 소량씩 씨앗을 사방으로 쏘고, 더 넓게 펼칠수록 새 씨앗을 더 빠르게 쏘세요. 잠시 멈추면 분사를 멈추고 다시 오므리면 다음 자리를 준비하도록 하며, 손 위치에 모이는 점과 실제 분사 단계를 표시하고 녹화한 분사 리듬은 Apply 전까지 임시 패턴으로 재생하세요.",
+                      "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#ffcf95\"><path d=\"M18 42q-10 8 0 16m16-16q10 8 0 16\"/><circle cx=\"70\" cy=\"50\" r=\"11\" stroke-dasharray=\"2 3\"/><circle cx=\"119\" cy=\"50\" r=\"25\" stroke-dasharray=\"2 4\"/></g><g fill=\"none\" stroke=\"#52bdb6\"><path d=\"M70 50l-11-8m11 8 8 11m41-11q11-14 11-28m-11 28q17-7 32-4m-32 4q16 9 19 21m-19-21q-1 17-10 27m10-27q-8-14-22-16\"/></g><g fill=\"#b7ffeb\"><circle cx=\"23\" cy=\"49\" r=\"2\"/><circle cx=\"28\" cy=\"53\" r=\"2\"/><circle cx=\"70\" cy=\"50\" r=\"2\"/><circle cx=\"130\" cy=\"22\" r=\"2\"/><circle cx=\"151\" cy=\"46\" r=\"2\"/><circle cx=\"138\" cy=\"71\" r=\"2\"/><circle cx=\"109\" cy=\"77\" r=\"2\"/><circle cx=\"97\" cy=\"34\" r=\"2\"/></g></svg>"
+                    }
+                  ],
+                  "suggested": 0,
+                  "picked": null
+                }
+              }
+            },
+            "source": "artwork",
+            "inspectionMode": "exploration"
+          }
+        }
+      },
+      "active": 0
+    }
+  }
+}

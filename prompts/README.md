@@ -15,8 +15,8 @@ Every prompt the app sends to the model lives in this folder. The server re-read
 | lens_build | Lens: user presses Generate lens on a card | `lens_build.system.md` | `lens_build.user.md` | `schemas/lens_build.schema.json` |
 | lens_zoom | Lens: user presses Zoom on a built lens (optionally with a query): the options of the coarsest level with thumbnails and descriptions, and the one recommended first; nothing is built yet. Runs again whenever the artist picks an option, to lay out the finer level under it (`path` = the choices so far; no options when nothing finer exists). When the query could mean several aspects it returns `aspects` (with thumbnails) and no options; the artist picks one and lens_zoom runs again with that aspect as the query | `lens_zoom.system.md` | `lens_zoom.user.md` | `schemas/lens_zoom.schema.json` |
 | lens_zoom_level | Lens: user picks a zoom option that is not built yet | `lens_zoom_level.system.md` | `lens_zoom_level.user.md` | `schemas/lens_zoom_level.schema.json` |
-| lens_debug | Lens: **Inspect** on the artwork or **Debug** in the zoom bar generates Cause cards. Picking a cause lays out its Fix cards (`path` contains the hypothesis). `source` is `artwork` or `lens`. | `lens_debug.system.md` | `lens_debug.user.md` | `schemas/lens_debug.schema.json` |
-| lens_debug_level | Lens: user picks a debug card not built yet: a hypothesis lens (inspection tools that show the cause at work) or a solution lens (the fix as a preview, with tools to understand and shape it) | `lens_debug_level.system.md` | `lens_debug_level.user.md` | `schemas/lens_zoom_level.schema.json` |
+| lens_debug | Lens: **Inspect** on the artwork or **Debug** in the zoom bar generates Target cards. Picking a Target lays out its Change cards (`path` contains the Target). `source` is `artwork` or `lens`. | `lens_debug.system.md` | `lens_debug.user.md` | `schemas/lens_debug.schema.json` |
+| lens_debug_level | Lens: user picks a debug card not built yet: a Target lens (inspection tools that show the Target at work) or a Change lens (the Change as a preview, with tools to understand and shape it) | `lens_debug_level.system.md` | `lens_debug_level.user.md` | `schemas/lens_zoom_level.schema.json` |
 | lens_edit_options | Lens: user writes how the tools should change and presses ✎ Edit tools (card lens or zoom level); lays out options, no program | `lens_edit_options.system.md` | `lens_edit_options.user.md` | `schemas/lens_edit_options.schema.json` |
 | lens_edit | Lens: user picks one of the edit options | `lens_edit.system.md` | `lens_edit.user.md` | `schemas/lens_edit.schema.json` |
 | lens_repair | Lens: the lens program fails and the user asks to fix it | `lens_repair.system.md` | `lens_repair.user.md` | `schemas/lens_repair.schema.json` |
@@ -31,7 +31,7 @@ Shared fragments, pulled in with `{{include:<file>}}`:
 - `lens-annotation.md`: how to read the artist's marks on the artwork or on the lens (lens_ideas, lens_build, lens_edit_options, lens_edit, lens_zoom, lens_zoom_level, lens_debug, lens_debug_level).
 - `lens-program.md`: the lens program contract (`window.lensV3`) and how to write a program as edits to a base program (lens_build, lens_zoom_level, lens_debug_level).
 - `lens-zoom.md`: what semantic zoom is: one aspect of one subject, a tree of choices from coarse to fine, levels differ only in grain of abstraction (lens_zoom, lens_zoom_level).
-- `lens-debug.md`: the Cause and Fix scaffold, its inspection overlays and manual tools (lens_debug, lens_debug_level).
+- `lens-debug.md`: the Target and Change scaffold, its inspection overlays and manual tools (lens_debug, lens_debug_level).
 - `lens-zoom-build.md`: how a zoom option is built from the program of the choice above (or the one zoomed from) and what the artist set in it (lens_zoom_level, lens_debug_level).
 
 Template variables (`{{name}}`) are filled by `server/api.js` with the values the browser sends:

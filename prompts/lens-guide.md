@@ -56,7 +56,7 @@ Switching tools must not change the generative logic or the runtime state, and m
 
 ## 6. Make structural alternatives manipulable
 
-Alternatives that do not exist in the program yet are explored in the same environment, not described in text. Show them as ghosts (dashed lines, translucent regions, ghost handles, provisional trajectories, temporary layers) distinguishable from existing logic, and let the artist manipulate them. Keep distinct: existing logic, candidate logic, previewed change, committed logic.
+Show structural alternatives as interactive previews. Use ghosts (dashed lines, translucent regions, ghost handles, provisional trajectories, temporary layers) when they help distinguish a candidate from existing logic. An Exploration Change can show its new system directly. Keep the distinction between previewed and committed changes clear.
 
 Each tool supports **reveal → manipulate → preview → commit**: selecting it reveals the logic; the artist manipulates the representation; the result of the changed logic shows in the actual artwork right away (where possible, run existing and candidate logic from the same state to show the difference, never a fake approximation); committing is the app's Apply, so nothing in the program is permanent until then.
 

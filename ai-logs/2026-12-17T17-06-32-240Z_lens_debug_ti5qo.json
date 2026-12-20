@@ -1,0 +1,895 @@
+{
+  "task": "lens_debug",
+  "timestamp": "2026-12-17T17:06:08.001Z",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "input_vars": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "structure": {
+      "title": "물결의 숨",
+      "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+      "entities": [
+        {
+          "id": "drift_seed",
+          "name": "물빛 씨앗",
+          "kind": "primitive",
+          "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+          "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+          "members": []
+        },
+        {
+          "id": "drift",
+          "name": "씨앗 무리",
+          "kind": "collection",
+          "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+          "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+          "members": [
+            "drift_seed"
+          ]
+        }
+      ],
+      "behaviors": [
+        {
+          "id": "wake",
+          "name": "사라지는 물빛",
+          "tags": [
+            "temporal",
+            "stylistic"
+          ],
+          "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+          "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+          "targets": [
+            "drift_seed"
+          ]
+        },
+        {
+          "tags": [
+            "temporal",
+            "spatial"
+          ],
+          "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+          "id": "behavior_56a81dbnmj3",
+          "name": "갈라지는 물살",
+          "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+          "targets": [
+            "drift"
+          ]
+        }
+      ]
+    },
+    "source": "artwork",
+    "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+    "concern": "정직한 줄 말고 좀 흩어지게 해줘",
+    "query": "정직한 줄 말고 좀 흩어지게 해줘",
+    "card": null,
+    "state": "null (the lens could not report its state; use the program's current values)",
+    "axis": "줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.",
+    "fix_mode": "unspecified",
+    "path": "none (lay out the hypotheses)",
+    "comparison": "",
+    "custom": "none",
+    "annotation": "none"
+  },
+  "system": "# Lens: design guide\n\nYou are an interaction designer and creative coding engineer, specialized in generative systems, information visualization and direct manipulation interfaces.\n\nThe person you work for is a visual artist with limited programming knowledge. They have a p5.js artwork that was generated from a semantic structure of entity and behavior nodes, and they have named a **concern**: something about the artwork they want to understand or change. Rather than editing code or numbers, they want to *see* the logic behind that concern and reshape it with direct gestures (sketching, dragging, painting, demonstrating, and so on).\n\nThe goal is not one finished answer to the concern. It is an interactive design space, inside the artwork, in which the artist can reveal and manipulate the generative logic that produces what they care about, and explore other ways it could work. Many examples are given below; they illustrate the kind of thinking wanted. Build what fits this artwork and this concern.\n\n## The structure model\n\nThe artwork is described as a graph of two kinds of nodes.\n\n**Entity**: a thing that exists in the artwork. It is either\n- a *primitive*: one kind of visual object. Describe the appearance of one object here, or\n- a *collection*: a group of multiple objects, including repeated instances of one primitive and objects created over time. List each member entity id once, even when the collection makes many instances of it. Describe the count, arrangement, or shared appearance on the collection. For example, a particle cloud has a collection node with the particle primitive as its single member id. Register group-level behaviors on the collection and individual-level behaviors on the member entities.\n\n**Behavior**: a process, change, or relation applied to one or more entities, listed in `targets` by entity id. It can be a transformation of its targets (they move, grow, decay, recolor, split, ...) or a constraint between targets (one keeps a distance from another, one follows, one is bounded by, ...). A behavior that names several targets defines how those targets relate.\n\nEach behavior carries one or more tags saying which dimension it acts in:\n- `temporal`: it unfolds over time.\n- `spatial`: it concerns position, arrangement, or geometry.\n- `stylistic`: it concerns color, line, texture, or rendering.\n- `user-interaction`: it responds to the viewer's mouse or keyboard.\n\nIds are short snake_case strings, unique across all entities and behaviors.\n\nThe sketch mirrors the structure: each entity and behavior has its own block of code marked with a comment `// [node_id] Name`. Use those markers to tie every piece of logic you find to the node(s) it belongs to. A node may also carry `artist_data`: values the artist set by hand in an earlier lens (painted regions, drawn curves, demonstrated paths, chosen values) that the sketch uses as data.\n\n## 1. Find the logic behind the concern\n\nLook at the logic most likely to produce, or to have to change for, what the concern is about, not at the whole program. As needed, consider: graphical objects and collections, object properties, spatial / temporal / stylistic transformations, relations between objects and between objects and collections, constraints, rules and algorithms, triggers and conditions, state variables and transitions, stochastic processes, and runtime state. This list is a reference, not a checklist.\n\nFor each piece of logic, know: what it takes as input, by what rule it computes, what it changes, what visual character it produces, how it causes what the concern is about, where it lives in the code, and **which node(s)** it belongs to.\n\nReason about the semantic and computational mechanism that produces the visual result, not about the code's syntax.\n\n## 2. Ways the logic could change\n\n**Parametric changes** keep the mechanism and change values such as a parameter, range, probability, threshold, frequency, magnitude, distribution, weight or duration.\n\n**Structural changes** change the mechanism itself: add, remove or replace a logic; compose logics; change dependencies; introduce new state or new relationships; change evaluation order; introduce or modify conditions and triggers; change the scope of a rule; turn a shared rule into individual rules or the reverse. Different values for the same algorithm are not a structural change.\n\nEach alternative must be a meaningfully different reading of the concern or a different generative mechanism. Do not pad with alternatives that have little to do with the concern.\n\n## 3. Show the logic, not only the output\n\nReveal the logic, relations, functions, states, conditions and intermediate computations behind the output, so the artist can see why the current result happens, what controls it, what would change if that logic changed, and how another logic would produce something different.\n\nDo not default to flowcharts, node-link diagrams or execution-order diagrams. Choose or invent a representation that suits the computational character of each piece of logic, for example: a spatial field, vectors, an influence region, a geometric boundary, a distribution of sampled values, spatial density, motion trajectories, temporal traces, a function curve, probabilities, neighbourhoods, constraint boundaries, repetition patterns, state-dependent appearance, before/after transformations, intermediate results, runtime values drawn on the objects, ghosts, counterfactual previews.\n\n**Ground symbolic representations.** When you draw a graph, number, distribution or function, connect it to the artwork: when the artist points at or changes a value, highlight the objects, positions or moments it affects.\n\n**Runtime fidelity.** Take what you visualize from the program's actual runtime state and actual computed values. Never present an arbitrary illustration as if it were the logic. Where an exact value helps, you may also show the actual numbers from the program state (for example on or beside the objects they belong to), updating live.\n\n**Which node.** Every visualization and every tool must make clear which entity or behavior node it concerns and affects, both on the canvas (e.g. a colour or label per node) and through the app's node highlight (see the program contract).\n\n## 4. Direct manipulation tools\n\nTools must not require knowing code, algorithm names or mathematical parameters. Sliders, number fields and dropdowns may exist only as secondary fine adjustment. Prefer gestures such as brushing, sketching, demonstrating a desired behavior, recording a gesture, dragging, painting, rubbing, stretching, bending, rotating, resizing, selecting, grouping, connecting, separating, erasing. When a graph or rigid handles fit, also let the artist draw the shape by hand (for example, draw the curve itself). Bring in as much hand-made quality as possible; overlay-style manipulation on the artwork is good.\n\nBe clear about what a gesture manipulates: an instance's runtime state, a general parameter, a generative function, a transformation rule, a relation between objects, a constraint, a condition or trigger, a state transition, or the structural composition of logic. Changing one object's current state is not the same as changing the rule that will apply to every related object from now on. Make the scope explicit: one object, a selected group, a region of space or time, or the whole system.\n\nFor each tool, know: what becomes visible when it is selected, what can be grabbed, which gesture, which computational entity the gesture targets, how the gesture becomes a logic change, its scope, how the effect is shown, whether it is parametric or structural, and which node(s) it changes.\n\nWhen logic has to be inferred from a sketch or a demonstration, one example rarely determines one logic. If several interpretations are possible, offer them as candidates the artist can compare and manipulate.\n\n## 5. One shared, tool-conditioned environment\n\nBuild one environment in the artwork's own visual space, not separate screens per logic. Selecting a tool changes, together: the representation (which mechanism is revealed), the affordance (what can be manipulated and how), and the structural possibility (which logic can be changed or added). Keep semantic layers (hidden, contextual, visible, highlighted, editable) and show the layers the current tool needs, keeping only enough of the rest as context. Switching tools may add or remove representations, handles, regions or traces, not only change colours.\n\nSwitching tools must not change the generative logic or the runtime state, and must not restart the simulation. Preserve object identity, selection, arrangement, time, and earlier changes.\n\n## 6. Make structural alternatives manipulable\n\nShow structural alternatives as interactive previews. Use ghosts (dashed lines, translucent regions, ghost handles, provisional trajectories, temporary layers) when they help distinguish a candidate from existing logic. An Exploration Fix can show its new system directly. Keep the distinction between previewed and committed changes clear.\n\nEach tool supports **reveal → manipulate → preview → commit**: selecting it reveals the logic; the artist manipulates the representation; the result of the changed logic shows in the actual artwork right away (where possible, run existing and candidate logic from the same state to show the difference, never a fake approximation); committing is the app's Apply, so nothing in the program is permanent until then.\n\n## 7. Keep logic, visualization and interaction consistent\n\nThe visualization matches the actual computed values, and gestures change the actual logic (or candidate logic), not only the drawing. Avoid: interactions that only change the visualization; decorative graphs unrelated to runtime state; vectors or relations the computation does not use; replaying a predetermined result; resetting the simulation on tool switch; changing parts of the program unrelated to the concern.\n\nThe visualization is an interactive representation of the computation that produces the artwork, and the tools are context-sensitive interfaces that reveal, manipulate and extend it.\n\n## The artist's marks\n\nThe artist may have drawn on what they were looking at while writing (see \"The artist's marks\" in the input): on the artwork with their concern, or on the running lens (the artwork with its overlays) with an edit request or a zoom query. When there are marks, the attached images show that frame and the same frame with the marks, each numbered as in the list.\n\nMarks are quick, rough gestures made to point, not specifications. Their exact shape, size and position are mostly accidental. What matters is the intent behind them, so put your effort into understanding the artist, not into matching the lines.\n\nUnderstand the intent first:\n- What is the artist paying attention to? Read the marks together with the words (the concern, request or query), from where each mark is drawn and what is under it. A loop may mean \"this object\", \"this kind of object\", \"this area\", \"this moment\" or just \"around here\"; a stroke may be a direction, a tendency, a boundary, a path or an emphasis. Do not assume one meaning per kind of mark.\n- What do they notice there, and how do they feel about it? Something that bothers them, something they like and want more of, something they don't understand, something they want to try. Usually it is a quality (density, spacing, speed, direction, rhythm, contrast, a rule that every object of that kind follows) of which the marked spot is one instance.\n- What would they want to be able to do about it? Understand why it happens, control how much of it there is, make it happen elsewhere or less often, or change it into something else.\n- When the marks and words allow several intents, keep the plausible ones open and let different cards serve different ones, instead of betting on a single literal reading.\n\nThen serve that intent:\n- Find which objects and which logic produce what the artist is paying attention to, and say so in their terms.\n- Do not fit the logic to the mark's geometry: do not hard-code its coordinates, outline or curve, and do not make tools that only work inside the marked shape. Tools should let the artist pursue the intent anywhere on the canvas, and changes should be rules or parameters that generalize beyond the marked spot.\n- A mark may serve as a starting point, an initial region, direction or curve that the tools can move, reshape or replace. It is never a fixed target.\n\nWhen there are no marks, this section does not apply.\n\n## Cause and fix\n\nThe artist starts from Inspect on the artwork or Debug on an open lens. Their concern can be a question about current behavior or a change they want to make. The **symptom** describes the current result or the gap between it and the desired result. Ground it in the code, the frame and any marks available.\n\nA debug zoom has two levels:\n\n1. **Hypotheses** (one to three): distinct candidate causes of the symptom. Each is a real piece of logic in the program, or an interaction between pieces (over time, between objects, between rules), that could produce it. A cause can lie in the design (nodes whose descriptions conflict), in the implementation (the code does not do what its node says) or in how correct rules interact while running; say which when it matters. Judge them from the code and the state, and give only plausible ones: fewer is better than padding. The cause often sits elsewhere than where the symptom shows. Picking a hypothesis builds a lens for understanding it.\n2. **Solutions** (two to four), under the picked hypothesis. Debug offers precise corrections. Exploration proposes distinct ways to achieve the artist's goal, using the hypothesis as context about the starting behavior. Picking one builds a preview the artist can understand and shape.\n\n**A hypothesis lens shows the evidence for a possible cause.** Its read-only Inspect overlay shows real state and computations and makes the cause's distinguishing signal visible. Add a manual tool only when the gesture answers an additional question, such as testing how sensitive alignment is to a change in its existing weight. An overlay that already shows the evidence can be the only tool. Keep any parameter experiment reversible, show the baseline and current value, and preserve the existing rules and simulation structure.\n\n**A solution lens shows the chosen fix at work.** In Debug, give the Cause and sibling fixes a comparable view of the relevant result. In Exploration, give each concept its own view of the new behavior and its own tools. The new concept can reshape the composition, motion or interaction while honoring the artist's explicit constraints. Prefer a brush for changes that can be painted or sketched into the artwork. A timed demonstration or a direct-manipulation widget can fit other inputs. The gesture should steer the real fix and update the evidence as it runs.\n\n# Your task now: lay out debug cards\n\nThe artist wants to understand or change the artwork. They started Inspect from the original artwork or Debug from an open lens. Lay out cards. The artist picks which card to build.\n\n- When \"Hypothesis picked\" is none, identify the gap between the current behavior and what the artist observes or wants. A request such as “make the particles scatter as they flow” calls for plausible, code-grounded explanations of their current coherence. Give each hypothesis a distinct mechanism and a runtime signal that distinguishes it from the other hypotheses. For example, a shared driving force would point in the same direction across distant regions, while strong velocity smoothing would damp each particle's turns even where the local force points elsewhere. Use these mechanisms only when the code supports them. Return the symptom as `axis`.\n- For Causes in `debug` mode, identify the specific rules or interactions that explain the symptom so the artist can test them directly. An unspecified mode follows this diagnostic approach too.\n- For Causes in `exploration` mode, identify distinct design assumptions in the current program that limit the result the artist wants. Trace how each assumption produces the visible behavior and show evidence the artist can inspect. Look across the system for independent assumptions about where things originate, how they move, how they interact or how they reset, choosing the ones relevant to this artwork. For scattered particles, a fixed inlet, return to an assigned lane and movement driven by a shared centerline are different assumptions even when all contribute to visible bands. Use the actual code to decide which apply. The Cause card diagnoses the assumption and keeps the live rules intact while the artist inspects it.\n- When laying out automatic Causes from the artwork and the Symptom is already supplied, the artist revised it. Use their wording verbatim as `axis` and diagnose the behavior described there. Use the original concern for the intended outcome and use the artwork program and marks to ground the new hypotheses.\n- When a hypothesis is picked, identify the visible behavior it explains and locate its mechanism in the supplied program. Use the `mechanism` field, or recover it from the summary and Inspect evidence for an older card. For automatic suggestions return two to four distinct ways to reach the artist's intended result and keep `axis` unchanged. Explain how each proposal removes or changes the visible effect of the Cause. The Cause is evidence about the current artwork. A Fix can address it by replacing the path from that cause to the visible result, including rules, state and dependencies in other nodes.\n- For automatic Fix suggestions, follow the chosen generation mode:\n  - `debug`: target the diagnosed rule precisely. Favor scoped corrections with predictable effects and preserve neighboring behavior. Offer distinct interventions where the code supports them. Replace a rule when that is needed to correct the specific cause cleanly.\n  - `exploration`: start from the artist's desired result and ask what would generate it from scratch. Generate two to four concepts that achieve it through different rules or architectures. For each concept, identify the current assumption it can drop and the new rule that produces the desired behavior. Changing a range, weight or distribution width in the same rule is insufficient as a standalone option. For example, emit from sources distributed across the canvas, or make particles separate during motion by following spatially varying currents. Give each concept its own visualization, thumbnail and controls based on how it works. Choose the mechanism before choosing its brush, camera or other tool. Briefly connect the new result to the diagnosed problem and honor the artist's explicit constraints.\n- When the input gives the artist's own card, return exactly one card matching their intent, distinct from the cards already there, with `start` 0. For a custom Fix, follow their requested technique and link it to the behavior diagnosed by the picked Cause. If they ask for a new mechanism, follow it through the program wherever the diagnosed behavior is produced or reinforced.\n\nFor every automatic Fix row, ask what the artist could show with one hand to make the intended result concrete. If a path, direction, change of speed, rhythm, spread, finger pose or sequence can convey a meaningful part of the result, include at least one Fix whose primary manual tool is a camera `demonstration`. Make it one of the two to four options. Choose a rule that uses what the example conveys, even if that means introducing a different mechanism. For example, show how particles turn and accelerate by sweeping the same path at the desired pace, or demonstrate how a group should spread and regroup by opening and closing the hand. In the card summary, briefly connect what the artist demonstrates to the behavior diagnosed by the Cause. Make the other fixes distinct in mechanism or scope. Keep brush-led fixes for local painting and use a brush alongside the camera when each contributes a different input. Skip the camera option when there is no natural, meaningful hand example for the goal or when the artist explicitly requests another input method for the row.\n\nExample: the Cause is “Water flows a different way in each area.” “Make every area flow the same way” could replace the entire local flow field with a shared heading. “Keep the same flow outside painted bends” could add a guide-path system so only painted areas steer particles away from that heading. A fix that reduces the original waves' turning angle should promise a smaller difference, such as “Bring neighboring currents closer together.” The description should explain that a smaller turn at each location makes the currents point closer to the same direction. Check the result at the same instant across different areas, matching what the Cause diagnosed.\n\nExample: the Cause is “Seeds start in two rows,” and the artist wants an organic, scattered flow. In Debug, “Start evenly across the width” could change how the starting height is picked. In Exploration, “Drift through scattered currents” could replace lane-based spawning and return with distributed source points and a smoothly varying flow field that steers each seed at its current position. The seeds spread across the canvas because they no longer share two starting or return heights. A hand sweep could set the direction and speed of a local current. A second option could emit from moving sources that send out diverging trails. Choose mechanics for the actual artwork and request.\n\nFor a Debug Fix row, define one shared `comparison`: which observable behavior to compare, where or when to sample it, and the visual encoding and scale to keep consistent. Start from the picked Cause's evidence and use that reference across the Fix overlays and thumbnails. For a custom Debug Fix, reuse the existing row comparison when supplied. Return an empty `comparison` for Cause and Exploration rows, including custom Exploration fixes.\n\nEach card:\n- `name`: a short title in visual terms. For a Fix, name the outcome. In Debug, use the Cause's terms for the affected behavior. In Exploration, use language that captures the new behavior. Name partial or local results precisely.\n- `summary`: write one short, plain-language sentence. For a Cause, say what may be making the artwork behave this way. For a Fix, explain how the proposed change produces the outcome in the title. Make the connection to the problem understandable from the card text alone.\n- `mechanism`: internal handoff to the next generation step, separate from the artist-facing description. For a cause, identify the actual function, expression, state update or interaction that creates the symptom, and say how. If two causes share a function, name the specific term or rule that distinguishes this one. Put visualization details in `inspect`. For a fix, specify the proposed logic and explain how it yields the stated result for the diagnosed behavior, including how any new rules or state fit into the program.\n- `node_ids`: for a hypothesis, the entity and behavior nodes whose logic it blames; for a solution, the nodes whose content or rules it changes. Only ids that exist in the structure.\n- `inspect`: `name`, `shows`: the card's read-only overlay of actual runtime state. For a hypothesis, describe what shows whether and how its mechanism produces the symptom. For a Debug Fix, show what changed using the row comparison. For an Exploration Fix, show the new computation using the visual representation, scale and sampling that suit that concept.\n- `tools`: Each entry has `name`, `interaction`, `gesture`, `effect`, and `node_ids`. A hypothesis can return an empty list. Include an extra tool only when manipulating an existing parameter or making a targeted probe gives evidence the Inspect overlay alone would not reveal. A fix includes at least one manual tool. Put `demonstration` first for a demonstration-led fix. The artist records the motion through the camera. A single example can shape several related properties together, define a timed path, or teach a new movement rule. Say what to do with the hand and what the example changes. Prefer `brush` for painting, erasing or sketching into the artwork. Choose `direct manipulation` for a handle or widget. For a Cause, use existing parameters or probes only and don't use camera demonstrations. Specify how the input changes the actual rule or state and how the overlay responds.\n- `thumbnail`: a small self-contained SVG, `<svg viewBox=\"0 0 160 100\">…</svg>`, that makes the card easy to recognize. For Cause and Debug Fix cards, sketch the affected behavior. For Exploration Fix cards, sketch the new result on its own terms. Use a few simple shapes, under about 2,500 characters, no text, no scripts, no links, no images.\n\nThe card displays each tool's name and its `shows` or `effect` in full. Write in the artist's language. Use one to three words for the name and a single phrase of at most 36 characters for `shows` or `effect`. Name exactly what the artist sees or changes. For example: \"Flow arrows · Local current direction\" or \"Bend brush · Paint where currents bend.\" Put implementation and gesture details in `mechanism` and `gesture`.\n\n`start` is the index of the card you recommend first: the most likely cause, or the solution that best achieves the requested result in the chosen mode.\n\nReturn `axis`, `comparison`, `options` (the cards) and `start`.\n",
+  "user": "Artwork prompt:\n유기적으로 흐르는 파티클 애니메이션 만들어줘\n\nStructure (the canvas: what the artist has assembled):\n{\n  \"title\": \"물결의 숨\",\n  \"concept\": \"청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.\",\n  \"entities\": [\n    {\n      \"id\": \"drift_seed\",\n      \"name\": \"물빛 씨앗\",\n      \"kind\": \"primitive\",\n      \"description\": \"눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.\",\n      \"appearance\": \"짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.\",\n      \"members\": []\n    },\n    {\n      \"id\": \"drift\",\n      \"name\": \"씨앗 무리\",\n      \"kind\": \"collection\",\n      \"description\": \"흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.\",\n      \"appearance\": \"수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.\",\n      \"members\": [\n        \"drift_seed\"\n      ]\n    }\n  ],\n  \"behaviors\": [\n    {\n      \"id\": \"wake\",\n      \"name\": \"사라지는 물빛\",\n      \"tags\": [\n        \"temporal\",\n        \"stylistic\"\n      ],\n      \"description\": \"방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.\",\n      \"mechanism\": \"각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.\",\n      \"targets\": [\n        \"drift_seed\"\n      ]\n    },\n    {\n      \"tags\": [\n        \"temporal\",\n        \"spatial\"\n      ],\n      \"mechanism\": \"물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.\",\n      \"id\": \"behavior_56a81dbnmj3\",\n      \"name\": \"갈라지는 물살\",\n      \"description\": \"씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.\",\n      \"targets\": [\n        \"drift\"\n      ]\n    }\n  ]\n}\n\nThe artist's concern when the lens was made:\n정직한 줄 말고 좀 흩어지게 해줘\n\nInspect source (artwork or lens):\nartwork\n\nCurrent lens card (null for the original artwork):\nnull\n\nCurrent program:\n// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n\n\nWhat the artist has set in the current lens:\nnull (the lens could not report its state; use the program's current values)\n\nWhat the artist wants to understand or change:\n정직한 줄 말고 좀 흩어지게 해줘\n\nArtwork or lens frame and any marks drawn by the artist:\nnone\n\nSymptom:\n줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.\n\nHypothesis picked:\nnone (lay out the hypotheses)\n\nInspection mode (applies to Causes and Fixes when chosen before Inspect, or to the Fix row when chosen after a Cause):\nunspecified\n\nExisting visual comparison for this row (empty when starting a row):\n\n\nThe artist's own card:\nnone\n",
+  "duration_ms": 24244,
+  "usage": {
+    "input_tokens": 7607,
+    "input_tokens_details": {
+      "cached_tokens": 5610,
+      "cache_write_tokens": 1994,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 1994,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 1368,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 8975
+  },
+  "response_id": "resp_08db78d3f23b31cb006b241680ed2087d083dcc093cdcc9780",
+  "raw_response": {
+    "input_transformations": [],
+    "id": "resp_08db78d3f23b31cb006b241680ed2087d083dcc093cdcc9780",
+    "object": "response",
+    "created_at": 1797527169,
+    "completed_at": 1797527191,
+    "status": "completed",
+    "background": false,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "moderation": null,
+    "model": "gpt-6.2-sol",
+    "access_programs": {
+      "cyber": "standard"
+    },
+    "previous_response_id": null,
+    "instructions": null,
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_08db78d3f23b31cb006b2416823c0887d0ab0db5966b32eb95",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\n  \"axis\": \"줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.\",\n  \"comparison\": \"\",\n  \"options\": [\n    {\n      \"name\": \"두 줄 출발\",\n      \"summary\": \"씨앗 대부분이 처음부터 두 띠에 몰려 있어서, 물살이 갈라지기 전부터 줄이 보여요.\",\n      \"mechanism\": \"drift_seed의 DriftSeed.rebirth는 생성과 재진입 모두에서 lane의 84%를 -30과 +37을 중심으로 한 두 정규분포에서 뽑고, y를 channel(x, waterTime) + lane으로 놓는다. 따라서 splitFlow가 작동하기 전부터 중심선 위아래에 밀도가 높은 두 띠가 생긴다.\",\n      \"node_ids\": [\"drift_seed\"],\n      \"inspect\": {\n        \"name\": \"출발 자국\",\n        \"shows\": \"실제 출생 높이의 두 밀집 띠\"\n      },\n      \"tools\": [],\n      \"thumbnail\": \"<svg viewBox=\\\"0 0 160 100\\\"><rect width=\\\"160\\\" height=\\\"100\\\" fill=\\\"#050f21\\\"/><path d=\\\"M7 37H153M7 64H153\\\" stroke=\\\"#285465\\\" stroke-dasharray=\\\"3 5\\\"/><path d=\\\"M12 36h0m12 4h0m15 -6h0m12 4h0m16 -2h0m15 4h0m14 -5h0m16 3h0m15 -2h0m17 5h0M15 66h0m14 -4h0m14 5h0m14 -3h0m15 2h0m16 -5h0m14 6h0m16 -2h0m12 -4h0m16 6h0M27 20h0M89 51h0M120 81h0\\\" stroke=\\\"#a3f5e3\\\" stroke-width=\\\"4\\\" stroke-linecap=\\\"round\\\"/></svg>\"\n    },\n    {\n      \"name\": \"제자리로 복귀\",\n      \"summary\": \"굽이에서 벌어진 씨앗도 처음 배정된 높이로 끌려가 다시 줄을 이뤄요.\",\n      \"mechanism\": \"behavior_56a81dbnmj3의 splitFlow에서 -0.0042 * (offset - seed.lane) 항은 현재 중심선 기준 높이를 출생 시 배정된 lane 쪽으로 되돌리는 목표 회전 성분이다. opening이 약해지는 굽이 바깥에서는 이 복귀 성분이 상대적으로 두드러진다. 오버레이는 이 성분을 속도까지 곱한 실제 목표값의 일부로 표시하고, 관성으로 부드러워진 실제 turn과 구분한다.\",\n      \"node_ids\": [\"behavior_56a81dbnmj3\", \"drift_seed\"],\n      \"inspect\": {\n        \"name\": \"복귀 화살표\",\n        \"shows\": \"현재 높이에서 배정 높이로 향하는 힘\"\n      },\n      \"tools\": [],\n      \"thumbnail\": \"<svg viewBox=\\\"0 0 160 100\\\"><rect width=\\\"160\\\" height=\\\"100\\\" fill=\\\"#050f21\\\"/><path d=\\\"M8 42H152M8 63H152\\\" stroke=\\\"#57adab\\\" stroke-dasharray=\\\"4 5\\\"/><path d=\\\"M34 19v18m-4 -5 4 5 4 -5M70 55V46m-4 5 4 -5 4 5M109 87V68m-4 5 4 -5 4 5M135 76v-8m-4 5 4 -5 4 5\\\" fill=\\\"none\\\" stroke=\\\"#ffc78c\\\" stroke-width=\\\"2\\\"/><g fill=\\\"#a3f5e3\\\"><circle cx=\\\"34\\\" cy=\\\"19\\\" r=\\\"3\\\"/><circle cx=\\\"70\\\" cy=\\\"55\\\" r=\\\"3\\\"/><circle cx=\\\"109\\\" cy=\\\"87\\\" r=\\\"3\\\"/><circle cx=\\\"135\\\" cy=\\\"76\\\" r=\\\"3\\\"/></g></svg>\"\n    },\n    {\n      \"name\": \"같은 굽이\",\n      \"summary\": \"같은 가로 위치의 씨앗들이 높이가 달라도 같은 굽이를 따라 움직여 줄이 나란해 보여요.\",\n      \"mechanism\": \"behavior_56a81dbnmj3의 splitFlow는 channel(x + dx, waterTime) - channel(x, waterTime)을 모든 씨앗의 y 이동에 더한다. 이 rise는 x, 시간, 전진거리에는 의존하지만 y에는 의존하지 않아 같은 가로 위치에서 씨앗마다 전진 속도가 달라도 공통 곡선을 따라 휘게 한다. 실제 프레임의 rise/dx를 씨앗 위치에 그려 높이가 다른 씨앗의 공통 기울기를 비교하고, turn의 효과는 섞지 않는다.\",\n      \"node_ids\": [\"behavior_56a81dbnmj3\", \"drift_seed\"],\n      \"inspect\": {\n        \"name\": \"굽이 화살표\",\n        \"shows\": \"높이가 달라도 나란한 굽이 방향\"\n      },\n      \"tools\": [],\n      \"thumbnail\": \"<svg viewBox=\\\"0 0 160 100\\\"><rect width=\\\"160\\\" height=\\\"100\\\" fill=\\\"#050f21\\\"/><path d=\\\"M9 33Q42 12 74 30T151 23M9 55Q42 34 74 52T151 45M9 77Q42 56 74 74T151 67\\\" fill=\\\"none\\\" stroke=\\\"#367a86\\\" stroke-width=\\\"2\\\"/><path d=\\\"m71 28 19 9-4-7m4 7-8 1m-11 12 19 9-4-7m4 7-8 1m-11 12 19 9-4-7m4 7-8 1\\\" fill=\\\"none\\\" stroke=\\\"#a3f5e3\\\" stroke-width=\\\"2\\\"/></svg>\"\n    }\n  ],\n  \"start\": 0\n}",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "phase": "final_answer"
+      }
+    ],
+    "error": null,
+    "incomplete_details": null,
+    "tools": [],
+    "tool_choice": "auto",
+    "parallel_tool_calls": true,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lens_debug",
+        "description": null,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "axis",
+            "comparison",
+            "options",
+            "start"
+          ],
+          "properties": {
+            "axis": {
+              "type": "string"
+            },
+            "comparison": {
+              "type": "string",
+              "description": "For a Debug Fix row, the observable outcome, frame of reference and visual encoding shared by the Cause and sibling fixes. Empty for Cause and Exploration rows. For a custom Debug Fix, echo the supplied comparison if present."
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "summary",
+                  "mechanism",
+                  "node_ids",
+                  "inspect",
+                  "tools",
+                  "thumbnail"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "Short visual title. For a Fix, name the intended visible outcome."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "description": "One short sentence in everyday language. A cause says what might explain the behavior. A fix explains how its chosen approach produces the visible result in the title."
+                  },
+                  "mechanism": {
+                    "type": "string",
+                    "description": "Internal code reference and causal explanation. A cause identifies the specific rule or term producing the symptom. A fix identifies how it changes, replaces or neutralizes that selected rule's effect."
+                  },
+                  "node_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "inspect": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "shows"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "shows": {
+                        "type": "string",
+                        "maxLength": 36,
+                        "description": "A short phrase naming the visible evidence."
+                      }
+                    }
+                  },
+                  "tools": {
+                    "type": "array",
+                    "description": "Optional evidence-gathering interactions for a cause; at least one manual editing tool for a fix.",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "interaction",
+                        "gesture",
+                        "effect",
+                        "node_ids"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "interaction": {
+                          "type": "string",
+                          "enum": [
+                            "brush",
+                            "demonstration",
+                            "direct manipulation"
+                          ],
+                          "description": "A demonstration records a hand movement through the camera and steers the fix from its path, timing or poses."
+                        },
+                        "gesture": {
+                          "type": "string",
+                          "description": "What the artist does with the brush, the camera or the handle."
+                        },
+                        "effect": {
+                          "type": "string",
+                          "maxLength": 36,
+                          "description": "A short phrase naming what the gesture reveals or changes."
+                        },
+                        "node_ids": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "thumbnail": {
+                    "type": "string",
+                    "description": "<svg viewBox=\"0 0 160 100\">…</svg>"
+                  }
+                }
+              },
+              "description": "One to three hypotheses when starting, two to four fixes for a selected hypothesis, or exactly one card for the artist's own suggestion."
+            },
+            "start": {
+              "type": "integer",
+              "description": "Index into options of the card recommended first."
+            }
+          }
+        },
+        "strict": true
+      },
+      "verbosity": "medium"
+    },
+    "top_p": 1,
+    "top_logprobs": 0,
+    "temperature": 1,
+    "reasoning": {
+      "effort": "low",
+      "context": "all_turns",
+      "summary": null,
+      "mode": "standard"
+    },
+    "user": null,
+    "usage": {
+      "input_tokens": 7607,
+      "input_tokens_details": {
+        "cached_tokens": 5610,
+        "cache_write_tokens": 1994,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 1994,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 1368,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 8975
+    },
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "input_tokens_details": {
+          "text_tokens": 0,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        }
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "safety_identifier": null,
+    "store": true,
+    "metadata": {},
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "service_tier": "default",
+    "truncation": "disabled",
+    "image": {
+      "context_compression": "disabled"
+    }
+  },
+  "output": {
+    "axis": "줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.",
+    "comparison": "",
+    "options": [
+      {
+        "name": "두 줄 출발",
+        "summary": "씨앗 대부분이 처음부터 두 띠에 몰려 있어서, 물살이 갈라지기 전부터 줄이 보여요.",
+        "mechanism": "drift_seed의 DriftSeed.rebirth는 생성과 재진입 모두에서 lane의 84%를 -30과 +37을 중심으로 한 두 정규분포에서 뽑고, y를 channel(x, waterTime) + lane으로 놓는다. 따라서 splitFlow가 작동하기 전부터 중심선 위아래에 밀도가 높은 두 띠가 생긴다.",
+        "node_ids": [
+          "drift_seed"
+        ],
+        "inspect": {
+          "name": "출발 자국",
+          "shows": "실제 출생 높이의 두 밀집 띠"
+        },
+        "tools": [],
+        "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M7 37H153M7 64H153\" stroke=\"#285465\" stroke-dasharray=\"3 5\"/><path d=\"M12 36h0m12 4h0m15 -6h0m12 4h0m16 -2h0m15 4h0m14 -5h0m16 3h0m15 -2h0m17 5h0M15 66h0m14 -4h0m14 5h0m14 -3h0m15 2h0m16 -5h0m14 6h0m16 -2h0m12 -4h0m16 6h0M27 20h0M89 51h0M120 81h0\" stroke=\"#a3f5e3\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg>"
+      },
+      {
+        "name": "제자리로 복귀",
+        "summary": "굽이에서 벌어진 씨앗도 처음 배정된 높이로 끌려가 다시 줄을 이뤄요.",
+        "mechanism": "behavior_56a81dbnmj3의 splitFlow에서 -0.0042 * (offset - seed.lane) 항은 현재 중심선 기준 높이를 출생 시 배정된 lane 쪽으로 되돌리는 목표 회전 성분이다. opening이 약해지는 굽이 바깥에서는 이 복귀 성분이 상대적으로 두드러진다. 오버레이는 이 성분을 속도까지 곱한 실제 목표값의 일부로 표시하고, 관성으로 부드러워진 실제 turn과 구분한다.",
+        "node_ids": [
+          "behavior_56a81dbnmj3",
+          "drift_seed"
+        ],
+        "inspect": {
+          "name": "복귀 화살표",
+          "shows": "현재 높이에서 배정 높이로 향하는 힘"
+        },
+        "tools": [],
+        "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M8 42H152M8 63H152\" stroke=\"#57adab\" stroke-dasharray=\"4 5\"/><path d=\"M34 19v18m-4 -5 4 5 4 -5M70 55V46m-4 5 4 -5 4 5M109 87V68m-4 5 4 -5 4 5M135 76v-8m-4 5 4 -5 4 5\" fill=\"none\" stroke=\"#ffc78c\" stroke-width=\"2\"/><g fill=\"#a3f5e3\"><circle cx=\"34\" cy=\"19\" r=\"3\"/><circle cx=\"70\" cy=\"55\" r=\"3\"/><circle cx=\"109\" cy=\"87\" r=\"3\"/><circle cx=\"135\" cy=\"76\" r=\"3\"/></g></svg>"
+      },
+      {
+        "name": "같은 굽이",
+        "summary": "같은 가로 위치의 씨앗들이 높이가 달라도 같은 굽이를 따라 움직여 줄이 나란해 보여요.",
+        "mechanism": "behavior_56a81dbnmj3의 splitFlow는 channel(x + dx, waterTime) - channel(x, waterTime)을 모든 씨앗의 y 이동에 더한다. 이 rise는 x, 시간, 전진거리에는 의존하지만 y에는 의존하지 않아 같은 가로 위치에서 씨앗마다 전진 속도가 달라도 공통 곡선을 따라 휘게 한다. 실제 프레임의 rise/dx를 씨앗 위치에 그려 높이가 다른 씨앗의 공통 기울기를 비교하고, turn의 효과는 섞지 않는다.",
+        "node_ids": [
+          "behavior_56a81dbnmj3",
+          "drift_seed"
+        ],
+        "inspect": {
+          "name": "굽이 화살표",
+          "shows": "높이가 달라도 나란한 굽이 방향"
+        },
+        "tools": [],
+        "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M9 33Q42 12 74 30T151 23M9 55Q42 34 74 52T151 45M9 77Q42 56 74 74T151 67\" fill=\"none\" stroke=\"#367a86\" stroke-width=\"2\"/><path d=\"m71 28 19 9-4-7m4 7-8 1m-11 12 19 9-4-7m4 7-8 1m-11 12 19 9-4-7m4 7-8 1\" fill=\"none\" stroke=\"#a3f5e3\" stroke-width=\"2\"/></svg>"
+      }
+    ],
+    "start": 0
+  },
+  "app_meta": {
+    "label": "Lens: regenerate causes for “줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.”",
+    "presetId": "canvas",
+    "source": "artwork",
+    "zoomId": "o2st4ca55x",
+    "summary": "줄이 안보이고 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.",
+    "annotation": null
+  },
+  "app_state": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "plan": {
+      "title": "물결의 숨",
+      "concept": "입자 하나하나를 보기보다, 수많은 입자가 잠시 같은 방향을 향할 때 드러나는 흐름을 본다. 첫 번째 장면은 화면을 가로지르는 물살을, 두 번째 장면은 중심을 비워 둔 채 돌고 풀어지는 소용돌이를 그린다.",
+      "palette": {
+        "entities": [
+          {
+            "id": "drift_seed",
+            "name": "물빛 씨앗",
+            "kind": "primitive",
+            "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+            "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction pathY(x) {\n  return 80 + 11 * sin((x - 40) * 0.039);\n}\n\nfunction draw() {\n  background(6, 16, 35);\n  const x = (millis() * 0.046) % 188 - 10;\n  strokeWeight(1);\n  for (let i = 20; i > 0; i--) {\n    const a = x - i;\n    stroke(129, 229, 217, map(i, 20, 1, 4, 122));\n    line(a, pathY(a), a + 1, pathY(a + 1));\n  }\n  noStroke();\n  fill(183, 249, 234);\n  circle(x, pathY(x), 3.6);\n}"
+          },
+          {
+            "id": "drift",
+            "name": "씨앗 무리",
+            "kind": "collection",
+            "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+            "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 240; i++) {\n    seeds.push({x: random(-12, 160), v: random(0.45, 1.25),\n      offset: constrain(randomGaussian(0, 9), -26, 26),\n      light: random(65, 225), size: random(0.8, 2), trail: []});\n  }\n}\nfunction bend(x, center) {\n  return exp(-sq((x - center) / 21));\n}\nfunction draw() {\n  background(7, 17, 36);\n  let t = millis() * 0.001;\n  for (let p of seeds) {\n    p.x += p.v;\n    if (p.x > 164) {\n      p.x = -8;\n      p.trail.length = 0;\n    }\n    let x = p.x;\n    let split = 18 * bend(x, 48 + 11 * sin(t * 0.64))\n              + 22 * bend(x, 112 + 12 * sin(t * 0.51 + 1));\n    let y = 80 + 13 * sin(x * 0.045 - 0.6) + p.offset\n          + Math.tanh(p.offset / 2.5) * split;\n    p.trail.push([x, y]);\n    if (p.trail.length > 8) p.trail.shift();\n    strokeWeight(0.75);\n    for (let j = 1; j < p.trail.length; j++) {\n      stroke(119, 220, 212, p.light * 0.36 * j / 8);\n      line(...p.trail[j - 1], ...p.trail[j]);\n    }\n    noStroke();\n    fill(174, 244, 230, p.light);\n    circle(x, y, p.size);\n  }\n}"
+          },
+          {
+            "id": "silt_flake",
+            "name": "모래 비늘",
+            "kind": "primitive",
+            "description": "물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.",
+            "appearance": "짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다."
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "stream",
+            "name": "굽이치는 물길",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "일정한 방향으로 흐르면서도 물길의 굽이는 천천히 자리를 바꾼다.",
+            "mechanism": "가로 위치와 시간에 따라 완만하게 오르내리는 중심선을 만들고, 왼쪽 가장자리의 중심선 주변에서 씨앗을 흘려보낸다. 오른쪽으로 계속 밀면서 중심선의 기울기를 따라 위아래로 움직이게 하고, 바깥쪽 씨앗일수록 중심선 쪽으로 약하게 당긴다. 오른쪽 끝을 지난 씨앗은 왼쪽에서 다시 태어난다.",
+            "thumbnail_code": "let seeds = [];\n\nfunction center(x, t) {\n  return 80 + 24 * sin(x * 0.029 - t * 0.66)\n            + 7 * sin(x * 0.055 + t * 0.32);\n}\n\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 190; i++) {\n    seeds.push({ x: random(-8, 168), offset: randomGaussian(0, 13),\n                 speed: random(28, 54), shade: random(75, 220), size: random(1, 2.4) });\n  }\n}\n\nfunction draw() {\n  background(8, 18, 37);\n  const t = millis() / 1000;\n  const dt = min(deltaTime / 1000, 0.04);\n  noStroke();\n  for (const s of seeds) {\n    s.x += s.speed * dt;\n    s.offset *= exp(-0.19 * dt);\n    if (s.x > 168) {\n      s.x = random(-12, -3);\n      s.offset = constrain(randomGaussian(0, 22), -44, 44);\n    }\n    fill(149, 235, 220, s.shade);\n    circle(s.x, center(s.x, t) + s.offset, s.size);\n  }\n}"
+          },
+          {
+            "id": "eddy",
+            "name": "풀어지는 소용돌이",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "중심을 채우지 않고 돌아 나가는 입자들이 비어 있는 자리를 또렷하게 만든다.",
+            "mechanism": "씨앗을 화면 중앙에서 조금 벗어난 중심 둘레의 띠에 흩뿌리고, 안쪽 씨앗이 바깥쪽보다 빨리 돌게 한다. 한 바퀴마다 반지름이 두 차례 느슨하게 늘었다 줄었다 하도록 하면서, 전체적으로는 조금씩 바깥으로 밀어낸다. 띠 바깥까지 밀려난 씨앗은 안쪽 테두리의 임의 위치에 다시 놓는다."
+          },
+          {
+            "id": "wake",
+            "name": "사라지는 물빛",
+            "tags": [
+              "temporal",
+              "stylistic"
+            ],
+            "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+            "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction draw() {\n  background(8, 19, 39);\n  let t = millis() * 0.001;\n  for (let i = 0; i < 14; i++) {\n    let speed = 24 + 5 * sin(i * 2.4);\n    let x = (i * 47.3 + t * speed) % 168 - 4;\n    let y = pathY(x, t, i);\n    strokeWeight(0.8);\n    for (let j = 19; j >= 0; j--) {\n      let age = j * 0.055;\n      let a = x - speed * age;\n      let b = a - speed * 0.055;\n      if (b < -4) continue;\n      stroke(107, 224, 215, 160 * sq(1 - j / 20));\n      line(b, pathY(b, t - age - 0.055, i), a, pathY(a, t - age, i));\n    }\n    noStroke();\n    fill(175, 249, 232);\n    circle(x, y, 2.5);\n  }\n}\n\nfunction pathY(x, t, i) {\n  return 80 + 17 * sin(x * 0.036 - t * 0.55)\n    + 27 * sin(i * 2.4) + 5 * sin(x * 0.023 + i);\n}"
+          },
+          {
+            "id": "tumble",
+            "name": "비늘의 뒤집힘",
+            "tags": [
+              "temporal",
+              "spatial",
+              "stylistic"
+            ],
+            "description": "지나간 자리를 남기는 대신, 입자가 지금 받는 힘을 짧은 반짝임으로 보여 준다.",
+            "mechanism": "마름모의 긴 축을 진행 방향에 맞춘 뒤, 방향이 크게 꺾이는 순간에는 옆으로 기울였다가 천천히 되돌린다. 기우는 동안 폭을 좁히고 밝기를 높여 비늘이 모서리로 빛을 받는 것처럼 보이게 한다."
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "화면 위치와 시간에 따라 부드럽게 변하는 노이즈로 흐름장을 만든다. 각 씨앗은 현재 위치에서 읽은 흐름장의 방향을 기존 속도에 조금씩 섞되, 오른쪽으로 향하는 성분은 유지한다. 물길 바깥에서는 흐름장의 영향을 약하게 줄여 중심선 쪽으로 돌아오게 한다.",
+            "id": "behavior_yoo11bls9nb",
+            "name": "흩어지는 물살",
+            "description": "물빛 씨앗들은 왼쪽에서 오른쪽으로 흐르되, 가까이 있던 씨앗들도 물살의 작은 결을 따라 조금씩 다른 길로 흩어진다. 굽이 사이로 무리가 성겨졌다가 다시 모인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  noiseSeed(17);\n  for (let i = 0; i < 120; i++) seeds.push({x: random(160), d: randomGaussian(0, 10), v: 0, u: 1});\n}\nfunction bend(x, t) {\n  return 80 + 17 * sin(x * 0.035 - t * 0.6);\n}\nfunction draw() {\n  background(7, 18, 38);\n  const t = frameCount * 0.016;\n  for (const p of seeds) {\n    const y = bend(p.x, t) + p.d;\n    const n = noise(p.x * 0.024, y * 0.045, t * 0.35);\n    const core = exp(-sq(p.d / 28));\n    p.v = lerp(p.v, (n - 0.5) * 5 * core - p.d * 0.023, 0.14);\n    p.u = lerp(p.u, 0.65 + 1.3 * n, 0.12);\n    const x = p.x + p.u;\n    const d = p.d + p.v;\n    const yy = bend(x, t + 0.016) + d;\n    stroke(103, 221, 211, 78);\n    strokeWeight(1);\n    line(x - 3 * p.u, yy - 3 * (yy - y), x, yy);\n    noStroke();\n    fill(174, 246, 230, 210);\n    circle(x, yy, 2.2);\n    p.x = x;\n    p.d = d;\n    if (p.x > 165) {\n      p.x = -5;\n      p.d = randomGaussian(0, 9);\n      p.v = 0;\n    }\n  }\n}"
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+            "id": "behavior_56a81dbnmj3",
+            "name": "갈라지는 물살",
+            "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n  strokeCap(ROUND);\n}\n\nfunction pathY(x, t, side, offset) {\n  const bend = 79 + 11 * sin(x * 0.041 + t * 0.45);\n  const opening = 56 + 11 * sin(t * 0.65);\n  const u = constrain((x - opening) / 55, 0, 1);\n  return bend + offset + side * 23 * u * u * (3 - 2 * u);\n}\n\nfunction draw() {\n  background(7, 17, 34);\n  const t = millis() / 1000;\n  randomSeed(42);\n  for (let i = 0; i < 115; i++) {\n    const x = (random(180) + t * 31) % 180 - 10;\n    const offset = random(-8, 8);\n    const side = offset < 0 ? -1 : 1;\n    const light = random(105, 235);\n    const y = pathY(x, t, side, offset);\n    stroke(116, 218, 204, light * 0.32);\n    strokeWeight(0.7);\n    line(x - 4, pathY(x - 4, t - 0.13, side, offset), x, y);\n    stroke(174, 245, 226, light);\n    strokeWeight(1.5);\n    point(x, y);\n  }\n}"
+          }
+        ],
+        "alternatives": [
+          {
+            "id": "settled_light",
+            "description": "잔상이 이어지는 청록색 물빛을 꼬리 없이 뒤집히는 황토색 비늘로 바꿔, 흐름 속 물질의 무게를 느끼게 한다.",
+            "replaces": [
+              "drift_seed",
+              "wake"
+            ],
+            "with": [
+              "silt_flake",
+              "tumble"
+            ],
+            "links": [
+              {
+                "kind": "member",
+                "from": "silt_flake",
+                "to": "drift"
+              },
+              {
+                "kind": "target",
+                "from": "tumble",
+                "to": "silt_flake"
+              }
+            ]
+          },
+          {
+            "id": "turn_inward",
+            "description": "화면을 건너가는 흐름 대신 빈 중심 둘레를 맴돌며 바깥으로 풀리는 흐름을 만든다.",
+            "replaces": [
+              "stream"
+            ],
+            "with": [
+              "eddy"
+            ],
+            "links": []
+          }
+        ]
+      },
+      "presets": [
+        {
+          "id": "crossing_current",
+          "name": "건너가는 물살",
+          "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "stream",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hollow_eddy",
+          "name": "빈 중심의 소용돌이",
+          "concept": "청록색 씨앗들이 빈 중심을 둘러 돈다. 안쪽의 빠른 회전과 바깥으로 느슨하게 풀리는 잔상이 한 화면에 겹쳐, 소용돌이가 머무르면서도 계속 흩어지는 듯 보인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "eddy",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": {
+        "id": "canvas",
+        "name": "Canvas",
+        "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+        "from": "crossing_current",
+        "entities": [
+          {
+            "id": "drift_seed",
+            "members": []
+          },
+          {
+            "id": "drift",
+            "members": [
+              "drift_seed"
+            ]
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "wake",
+            "targets": [
+              "drift_seed"
+            ]
+          },
+          {
+            "id": "behavior_56a81dbnmj3",
+            "targets": [
+              "drift"
+            ]
+          }
+        ]
+      }
+    },
+    "outputs": {
+      "canvas": {
+        "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+        "notes": "‘물결의 숨’은 별도 조작 없이 재생됩니다. 두 굽이가 천천히 자리를 바꾸는 동안, 520개의 청록색 씨앗이 오른쪽으로 흐르며 위아래로 갈라집니다. 짧은 잔상은 씨앗이 지나온 방향을 드러내고 곧 사라집니다."
+      }
+    },
+    "size": {
+      "w": 800,
+      "h": 800
+    },
+    "positions": {
+      "canvas": {
+        "stream": {
+          "x": 638.6655260906758,
+          "y": -28.691189050470484
+        },
+        "wake": {
+          "x": 639.0340015484544,
+          "y": 230.48032486701533
+        },
+        "drift_seed": {
+          "x": 264.6276098503777,
+          "y": 322.19446909608064
+        },
+        "drift": {
+          "x": 0.2220777667710081,
+          "y": 57.43744473702435
+        },
+        "behavior_yoo11bls9nb": {
+          "x": 403.8916503293041,
+          "y": -239.1638089393794
+        },
+        "behavior_56a81dbnmj3": {
+          "x": 356.1490973229437,
+          "y": -29.40792518431229
+        }
+      }
+    },
+    "lens": {
+      "presetId": "canvas",
+      "concern": "정직한 줄 말고 좀 흩어지게 해줘",
+      "annotation": null,
+      "analysis": "",
+      "cards": [
+        {
+          "title": "정직한 줄 말고 좀 흩어지게 해줘",
+          "summary": "씨앗이 좌우로 흐를 때 반듯한 띠가 생긴다. 오른쪽으로 흐르는 느낌은 살리면서 줄이 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.",
+          "node_ids": [],
+          "tools": []
+        }
+      ],
+      "built": {
+        "0": {
+          "zoom": {
+            "id": "pucitxrbvs",
+            "mode": "debug",
+            "query": "정직한 줄 말고 좀 흩어지게 해줘",
+            "axis": "씨앗이 좌우로 흐를 때 반듯한 띠가 생긴다. 오른쪽으로 흐르는 느낌은 살리면서 줄이 덜 보이고 씨앗이 좀 더 흩어졌으면 한다.",
+            "aspects": [],
+            "from": null,
+            "annotation": null,
+            "options": {
+              "0": {
+                "list": [
+                  {
+                    "name": "넓게 퍼지는 물살",
+                    "summary": "씨앗이 두 높이에 몰려 태어나는 대신 넓게 퍼져 출발하고, 흐르면서도 같은 높이로 되돌아가지 않아요.",
+                    "mechanism": "[drift_seed] rebirth의 두 봉우리 lane 추첨을 없애고, 중심선 위아래의 편집 가능한 넓은 구간에서 시작 높이를 균등하게 뽑는다. 초기 배치와 재진입에 같은 규칙을 쓴다. [behavior_56a81dbnmj3] splitFlow에서 lane 복귀항과 중심선 양쪽으로 가르는 fork 항을 제거하고, 지점마다 완만히 달라지는 약한 시공간 노이즈로 세로 방향을 정한다. 채널의 큰 굽이와 양의 dx는 유지한다. 기존 씨앗을 재배치하지 않고 같은 상태에서 후보를 실행하며 새 유입이 자연스럽게 섞이게 한다.",
+                    "node_ids": [
+                      "drift_seed",
+                      "behavior_56a81dbnmj3"
+                    ],
+                    "inspect": {
+                      "name": "유입 단면",
+                      "shows": "새 씨앗의 높이와 하류의 밀도"
+                    },
+                    "tools": [
+                      {
+                        "name": "물길 펼치기",
+                        "interaction": "direct manipulation",
+                        "gesture": "왼쪽 물길의 위아래 가장자리를 끌어 새 씨앗이 들어오는 폭을 펼치거나 좁혀요. 실제로 새로 들어온 점과 그 점들이 하류에 퍼지는 모습을 함께 봐요.",
+                        "effect": "새 씨앗이 들어오는 높이 범위",
+                        "node_ids": [
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M11 18v64\" stroke=\"#528b9a\"/><g fill=\"#9ff5e3\"><circle cx=\"20\" cy=\"23\" r=\"2\"/><circle cx=\"28\" cy=\"49\" r=\"2\"/><circle cx=\"18\" cy=\"75\" r=\"2\"/><circle cx=\"47\" cy=\"65\" r=\"2\"/><circle cx=\"57\" cy=\"34\" r=\"2\"/><circle cx=\"76\" cy=\"80\" r=\"2\"/><circle cx=\"86\" cy=\"51\" r=\"2\"/><circle cx=\"97\" cy=\"22\" r=\"2\"/><circle cx=\"119\" cy=\"66\" r=\"2\"/><circle cx=\"138\" cy=\"35\" r=\"2\"/><circle cx=\"147\" cy=\"79\" r=\"2\"/></g></svg>"
+                  },
+                  {
+                    "name": "숨 쉬는 씨앗 구름",
+                    "summary": "손을 오므렸다 펴는 박자에 맞춰 씨앗이 두 줄 대신 폭이 다른 작은 구름으로 흘러들어요.",
+                    "mechanism": "[drift_seed] rebirth의 고정 혼합분포를 시간에 따라 폭이 바뀌는 단일 유입 구름으로 교체한다. 카메라의 엄지·검지 간격을 손 크기로 정규화하고 기록된 시간 간격을 살려 부드럽게 이어지는 반복 폭 곡선으로 변환한다. 각 출생은 그 순간 폭 안의 단봉 분포에서 독립 채집한다. 초기 배치는 x와 속도로 왼쪽에서 들어왔을 시각을 추정해 곡선의 여러 위상을 채운다. [behavior_56a81dbnmj3] lane 복귀와 fork를 없애고 씨앗마다 작게 다른 세로 표류를 추가해 구름이 하류에서 가볍게 풀리게 하되 오른쪽 속도는 유지한다. 미리보기는 현재 상태에서 시작하며 곡선을 바꿔도 이미 태어난 점을 옮기지 않는다.",
+                    "node_ids": [
+                      "drift_seed",
+                      "behavior_56a81dbnmj3"
+                    ],
+                    "inspect": {
+                      "name": "구름 박자",
+                      "shows": "유입 폭의 박자와 그때 태어난 점"
+                    },
+                    "tools": [
+                      {
+                        "name": "손으로 숨쉬기",
+                        "interaction": "demonstration",
+                        "gesture": "카메라 앞에서 한 손의 엄지와 검지를 원하는 박자로 벌렸다 오므려요. 벌린 간격은 들어오는 구름의 폭이 되고, 움직인 박자는 폭이 변하는 박자가 돼요.",
+                        "effect": "씨앗 구름의 폭과 박자",
+                        "node_ids": [
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"#75dcca\" opacity=\".18\"><ellipse cx=\"29\" cy=\"49\" rx=\"18\" ry=\"12\"/><ellipse cx=\"82\" cy=\"49\" rx=\"24\" ry=\"28\"/><ellipse cx=\"134\" cy=\"49\" rx=\"14\" ry=\"15\"/></g><g fill=\"#a3f5e3\"><circle cx=\"21\" cy=\"47\" r=\"2\"/><circle cx=\"36\" cy=\"53\" r=\"2\"/><circle cx=\"70\" cy=\"33\" r=\"2\"/><circle cx=\"71\" cy=\"58\" r=\"2\"/><circle cx=\"85\" cy=\"46\" r=\"2\"/><circle cx=\"94\" cy=\"25\" r=\"2\"/><circle cx=\"95\" cy=\"69\" r=\"2\"/><circle cx=\"123\" cy=\"51\" r=\"2\"/><circle cx=\"139\" cy=\"43\" r=\"2\"/><circle cx=\"141\" cy=\"58\" r=\"2\"/></g></svg>"
+                  },
+                  {
+                    "name": "물길 곳곳에서 피어나는 점",
+                    "summary": "두 줄에서 한꺼번에 들어오는 대신, 칠한 물길 곳곳에서 씨앗이 피어나 오른쪽으로 흘러요.",
+                    "mechanism": "[drift_seed] 초기 배치와 오른쪽 경계 통과 후 재생성에서 고정 왼쪽 입구 및 lane 샘플링을 면적 가중 칠 지도 샘플링으로 교체한다. 기본 지도는 화면 왼쪽과 중간에 걸친 넓고 성긴 발원 영역이며 칠한 영역 안에서 매번 다른 좌표를 뽑는다. [behavior_56a81dbnmj3] lane 복귀와 fork 대신 채널의 완만한 굽이만 남기고, 오른쪽 진행과 기존 개체 수 및 재생성 시 잔상 초기화를 유지한다. 현재 개체는 옮기지 않고 다음 재생성부터 적용하며, 검사에는 실제 발원 표본과 그 뒤의 잔상을 겹쳐 표시한다.",
+                    "node_ids": [
+                      "drift_seed",
+                      "behavior_56a81dbnmj3"
+                    ],
+                    "inspect": {
+                      "name": "씨앗 발원지",
+                      "shows": "칠한 발원 영역과 실제 탄생점"
+                    },
+                    "tools": [
+                      {
+                        "name": "발원지 붓",
+                        "interaction": "brush",
+                        "gesture": "물길 위에 씨앗이 피어날 자리를 넓게 칠하고, 너무 자주 피어나는 곳은 지워요. 더 진하게 칠한 곳에서 새 씨앗이 더 자주 나타나요.",
+                        "effect": "씨앗이 피는 자리와 빈도",
+                        "node_ids": [
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"#43acaf\" opacity=\".32\"><ellipse cx=\"33\" cy=\"28\" rx=\"20\" ry=\"12\"/><ellipse cx=\"67\" cy=\"66\" rx=\"25\" ry=\"14\"/><ellipse cx=\"105\" cy=\"38\" rx=\"16\" ry=\"9\"/></g><g fill=\"none\" stroke=\"#81e8d7\" stroke-linecap=\"round\"><path d=\"M31 27q13 0 25 4m-18 5q15 1 24 3m-2 22q15 0 26-3m-9 16q13-1 26-4m0-33q13 0 25 4m-9 15q13 0 26-4\"/></g><g fill=\"#a3f5e3\"><circle cx=\"56\" cy=\"31\" r=\"2\"/><circle cx=\"62\" cy=\"39\" r=\"2\"/><circle cx=\"86\" cy=\"58\" r=\"2\"/><circle cx=\"103\" cy=\"70\" r=\"2\"/><circle cx=\"128\" cy=\"41\" r=\"2\"/><circle cx=\"145\" cy=\"52\" r=\"2\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0,
+                "fixMode": "exploration"
+              },
+              "": {
+                "list": [
+                  {
+                    "name": "두 띠에서 출발",
+                    "summary": "씨앗 대부분이 두 높이 근처에서 태어나서, 흐르기 전부터 두 줄의 재료가 모여 있어요.",
+                    "mechanism": "[drift_seed] DriftSeed.rebirth()는 lane을 45% 확률로 중심선 위쪽(-30, 표준편차 19), 39% 확률로 아래쪽(+37, 표준편차 24) 근처에서 뽑고, 나머지 16%만 넓은 균등분포에서 뽑는다. y = channel(x, waterTime) + lane이 이 분포를 첫 위치에 그대로 옮긴다. 초기 배치와 왼쪽 재진입 모두에 적용된다. 새로 태어난 순간의 실제 lane을 집계해, 흐름이 작용하기 전부터 두 봉우리가 있는지 확인한다.",
+                    "node_ids": [
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "출발 높이",
+                      "shows": "막 태어난 씨앗과 중심선 기준 높이 분포"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M12 50h136\" stroke=\"#456279\" stroke-dasharray=\"4 4\"/><g fill=\"#a3f5e3\"><circle cx=\"22\" cy=\"36\" r=\"2\"/><circle cx=\"40\" cy=\"30\" r=\"2\"/><circle cx=\"57\" cy=\"37\" r=\"2\"/><circle cx=\"77\" cy=\"33\" r=\"2\"/><circle cx=\"96\" cy=\"37\" r=\"2\"/><circle cx=\"121\" cy=\"32\" r=\"2\"/><circle cx=\"139\" cy=\"35\" r=\"2\"/><circle cx=\"26\" cy=\"65\" r=\"2\"/><circle cx=\"45\" cy=\"70\" r=\"2\"/><circle cx=\"66\" cy=\"63\" r=\"2\"/><circle cx=\"84\" cy=\"67\" r=\"2\"/><circle cx=\"106\" cy=\"69\" r=\"2\"/><circle cx=\"127\" cy=\"64\" r=\"2\"/><circle cx=\"142\" cy=\"72\" r=\"2\"/></g><g fill=\"#5bded0\" opacity=\".5\"><circle cx=\"36\" cy=\"15\" r=\"2\"/><circle cx=\"67\" cy=\"84\" r=\"2\"/><circle cx=\"114\" cy=\"51\" r=\"2\"/></g></svg>"
+                  },
+                  {
+                    "name": "제 줄로 돌아옴",
+                    "summary": "굽이에서 옆으로 퍼진 씨앗도 물살이 갈라지는 힘이 약해지면 처음 높이 쪽으로 돌아와요.",
+                    "mechanism": "[behavior_56a81dbnmj3] splitFlow()의 복귀 성분 -seed.speed * 0.0042 * (offset - seed.lane)은 현재 중심선 기준 높이 offset과 씨앗이 태어날 때 저장한 lane의 차이를 줄이는 쪽으로 target을 민다. 갈래가 열리는 구간 밖에서는 이 성분이 상대적으로 두드러지지만, turn 보간 때문에 실제 이동은 즉시 바뀌지 않는다. 같은 프레임에서 씨앗별 복귀 목표 성분을 같은 배율의 세로 화살표로 그려, 현재 위치와 channel(x, waterTime) + lane 기준점을 잇는다. 선택한 씨앗에는 실제 turn도 구분해 표시한다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "복귀 화살표",
+                      "shows": "씨앗별 복귀 기준점과 당기는 방향"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M10 49h140\" stroke=\"#63879a\" stroke-dasharray=\"4 4\"/><g stroke=\"#5bded0\" fill=\"none\" stroke-width=\"2\"><path d=\"M thirty 22\"/><path d=\"M32 23v19m-4-5 4 5 4-5M75 77V56m-4 5 4-5 4 5M119 21v20m-4-5 4 5 4-5\"/></g><g fill=\"#a3f5e3\"><circle cx=\"32\" cy=\"22\" r=\"3\"/><circle cx=\"75\" cy=\"78\" r=\"3\"/><circle cx=\"119\" cy=\"20\" r=\"3\"/></g></svg>"
+                  },
+                  {
+                    "name": "같은 굽이를 따라감",
+                    "summary": "서로 다른 높이에 있는 씨앗도 같은 굽이를 따라 움직여서, 흩어져 있어도 잔상이 나란한 줄처럼 보여요.",
+                    "mechanism": "[behavior_56a81dbnmj3] splitFlow()의 rise = channel(x + dx, waterTime) - center는 y와 무관하다. 같은 x에 있는 씨앗은 속도에 따라 한 걸음의 길이가 달라도 공유 중심선에서 같은 방향의 굽이를 물려받는다(굽이 꼭짓점을 걸치는 경우 제외). rise는 seed.turn * dt와 별도로 y에 더해지고, [wake] paintWake()는 그 결과의 실제 경로를 잇는다. 같은 x 부근의 여러 높이에서 실제 계산된 dx와 rise로 공통 굽이 화살표를 그려 실제 이동 및 잔상과 비교한다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "굽이 화살표",
+                      "shows": "높이가 달라도 나란한 굽이 성분"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#5bded0\" stroke-width=\"2\"><path d=\"M15 31Q49 46 77 23t67-9M15 53Q49 68 77 45t67-9M15 75Q49 90 77 67t67-9\" opacity=\".5\"/><path d=\"m63 33 20-14m-8 1 8-1-3 8m-17 28 20-14m-8 1 8-1-3 8m-17 28 20-14m-8 1 8-1-3 8\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0
+              }
+            },
+            "current": "0.0",
+            "base": {
+              "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+              "state": null
+            },
+            "built": {
+              "0": {
+                "explanation": "‘출발 높이’는 씨앗이 물살에 움직이기 전에 실제로 뽑은 높이를 보여 줍니다. 막 태어난 씨앗의 원래 자리를 빈 원으로 표시하고, 왼쪽 바깥에서 다시 태어나는 씨앗은 작은 입구 지도에 표시합니다. 초기 배치와 재진입 양쪽에서 두 봉우리가 보이면 띠가 출발부터 만들어진다는 증거이고, 출발 높이가 고른데도 띠가 보이면 흐르는 동안의 움직임을 살펴볼 차례입니다.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  if (window.lensV3) {\n    window.lensV3?.setTools([{id:'inspect', name:'출발 높이', hint:'높이 막대에 마우스를 올려 같은 높이에서 태어난 씨앗을 찾아보세요.', node_ids:['drift_seed']}]);\n    window.lensV3.capture = () => ({});\n    window.lensV3.restore = () => {};\n  }\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) birthInspect();\n}"
+                  },
+                  {
+                    "target": "DriftSeed.rebirth",
+                    "code": "rebirth(x) {\n    const initial = this.birthSample === undefined;\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.birthSample = {x:this.x, y:this.y, lane:this.lane, time:waterTime, initial};\n    birthCounts[initial ? 0 : 1][birthBin(this.lane)]++;\n    if (!initial) {\n      birthRecent.push(this.birthSample);\n      if (birthRecent.length > 256) birthRecent.shift();\n    }\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }"
+                  }
+                ],
+                "added_code": "const birthCounts = [new Uint32Array(37), new Uint32Array(37)];\nconst birthRecent = [];\nfunction birthBin(lane) { return Math.min(36, Math.max(0, Math.floor((lane + 185) / 10))); }\n\n// [drift_seed] 물빛 씨앗 — 이동 전 출발 기록\nfunction birthInspect() {\n  const x = 36, y = 615, w = 460, h = 94, cell = w / 37;\n  const colors = [[133,240,217],[255,185,121]];\n  const hover = mouseX >= x && mouseX < x+w && mouseY >= y && mouseY <= y+h ? Math.floor((mouseX-x)/cell) : -1;\n  push();\n  noFill(); stroke(133,240,217,140); strokeWeight(1);\n  for (const s of drift) {\n    const b = s.birthSample;\n    if (b.initial && waterTime-b.time < 1.5 && b.x >= 0 && b.x <= width && (hover < 0 || birthBin(b.lane) === hover)) circle(b.x,b.y,7);\n    if (hover >= 0 && birthBin(b.lane) === hover) {\n      stroke(...colors[b.initial ? 0 : 1],200); circle(s.x,s.y,8);\n      stroke(133,240,217,140);\n    }\n  }\n  noStroke(); fill(9,24,42,243); rect(16,552,768,230,12);\n  textFont('sans-serif'); textSize(14); fill(224,246,245);\n  text('물빛 씨앗 · 출발 높이  [drift_seed]',36,578);\n  const totals = birthCounts.map(row => row.reduce((a,b)=>a+b,0));\n  textSize(12);\n  for(let k=0;k<2;k++) {\n    fill(...colors[k]); text((k===0?'초기 배치 ':'왼쪽 재진입 ') + totals[k]+'회',36+k*144,600);\n  }\n  let peak=0;\n  for(let k=0;k<2;k++) for(const n of birthCounts[k]) peak=Math.max(peak,n/Math.max(1,totals[k]));\n  const top=Math.max(0.05,Math.ceil(peak*20)/20);\n  if(hover>=0){ fill(255,255,255,24); rect(x+hover*cell,y,cell,h); }\n  stroke(180,207,220,85); line(x,y+h,x+w,y+h); line(x+w/2,y,x+w/2,y+h);\n  noStroke();\n  for(let k=0;k<2;k++) {\n    fill(...colors[k]);\n    for(let i=0;i<37;i++) {\n      const bh=h*birthCounts[k][i]/Math.max(1,totals[k])/top;\n      rect(x+i*cell+k*cell/2+1,y+h-bh,cell/2-1,bh);\n    }\n  }\n  fill(175,203,216); text(Math.round(top*100)+'%',x+w+5,y+10);\n  text('−185 위쪽',x,729); text('0 중심선',x+w/2-20,729); text('+185 아래쪽',x+w-72,729);\n  text(hover<0?'막대: 출발 10픽셀 구간별 비율 · 원: 해당 높이에서 태어난 씨앗':`${-185+hover*10} ~ ${-175+hover*10} px  |  초기 ${birthCounts[0][hover]}회 · 재진입 ${birthCounts[1][hover]}회`,x,756);\n  const ix=551, iy=617, iw=212, ih=113;\n  fill(225,242,243); text('왼쪽 입구 · 최근 1.5초',ix,601);\n  stroke(173,194,211,100); noFill(); rect(ix,iy,iw,ih);\n  line(ix,iy+ih/2,ix+iw,iy+ih/2);\n  for(const b of birthRecent) {\n    const age=waterTime-b.time;\n    if(age>=1.5 || (hover>=0 && birthBin(b.lane)!==hover)) continue;\n    stroke(255,185,121,235*(1-age/1.5));\n    circle(ix+5+(iw-10)*(b.x+70)/25,iy+ih/2+(ih-8)*b.lane/370,5);\n  }\n  noStroke(); fill(175,203,216); text('화면 밖 x: −70 ~ −45',ix,756);\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nconst birthCounts = [new Uint32Array(37), new Uint32Array(37)];\nconst birthRecent = [];\nfunction birthBin(lane) { return Math.min(36, Math.max(0, Math.floor((lane + 185) / 10))); }\n\n// [drift_seed] 물빛 씨앗 — 이동 전 출발 기록\nfunction birthInspect() {\n  const x = 36, y = 615, w = 460, h = 94, cell = w / 37;\n  const colors = [[133,240,217],[255,185,121]];\n  const hover = mouseX >= x && mouseX < x+w && mouseY >= y && mouseY <= y+h ? Math.floor((mouseX-x)/cell) : -1;\n  push();\n  noFill(); stroke(133,240,217,140); strokeWeight(1);\n  for (const s of drift) {\n    const b = s.birthSample;\n    if (b.initial && waterTime-b.time < 1.5 && b.x >= 0 && b.x <= width && (hover < 0 || birthBin(b.lane) === hover)) circle(b.x,b.y,7);\n    if (hover >= 0 && birthBin(b.lane) === hover) {\n      stroke(...colors[b.initial ? 0 : 1],200); circle(s.x,s.y,8);\n      stroke(133,240,217,140);\n    }\n  }\n  noStroke(); fill(9,24,42,243); rect(16,552,768,230,12);\n  textFont('sans-serif'); textSize(14); fill(224,246,245);\n  text('물빛 씨앗 · 출발 높이  [drift_seed]',36,578);\n  const totals = birthCounts.map(row => row.reduce((a,b)=>a+b,0));\n  textSize(12);\n  for(let k=0;k<2;k++) {\n    fill(...colors[k]); text((k===0?'초기 배치 ':'왼쪽 재진입 ') + totals[k]+'회',36+k*144,600);\n  }\n  let peak=0;\n  for(let k=0;k<2;k++) for(const n of birthCounts[k]) peak=Math.max(peak,n/Math.max(1,totals[k]));\n  const top=Math.max(0.05,Math.ceil(peak*20)/20);\n  if(hover>=0){ fill(255,255,255,24); rect(x+hover*cell,y,cell,h); }\n  stroke(180,207,220,85); line(x,y+h,x+w,y+h); line(x+w/2,y,x+w/2,y+h);\n  noStroke();\n  for(let k=0;k<2;k++) {\n    fill(...colors[k]);\n    for(let i=0;i<37;i++) {\n      const bh=h*birthCounts[k][i]/Math.max(1,totals[k])/top;\n      rect(x+i*cell+k*cell/2+1,y+h-bh,cell/2-1,bh);\n    }\n  }\n  fill(175,203,216); text(Math.round(top*100)+'%',x+w+5,y+10);\n  text('−185 위쪽',x,729); text('0 중심선',x+w/2-20,729); text('+185 아래쪽',x+w-72,729);\n  text(hover<0?'막대: 출발 10픽셀 구간별 비율 · 원: 해당 높이에서 태어난 씨앗':`${-185+hover*10} ~ ${-175+hover*10} px  |  초기 ${birthCounts[0][hover]}회 · 재진입 ${birthCounts[1][hover]}회`,x,756);\n  const ix=551, iy=617, iw=212, ih=113;\n  fill(225,242,243); text('왼쪽 입구 · 최근 1.5초',ix,601);\n  stroke(173,194,211,100); noFill(); rect(ix,iy,iw,ih);\n  line(ix,iy+ih/2,ix+iw,iy+ih/2);\n  for(const b of birthRecent) {\n    const age=waterTime-b.time;\n    if(age>=1.5 || (hover>=0 && birthBin(b.lane)!==hover)) continue;\n    stroke(255,185,121,235*(1-age/1.5));\n    circle(ix+5+(iw-10)*(b.x+70)/25,iy+ih/2+(ih-8)*b.lane/370,5);\n  }\n  noStroke(); fill(175,203,216); text('화면 밖 x: −70 ~ −45',ix,756);\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  if (window.lensV3) {\n    window.lensV3?.setTools([{id:'inspect', name:'출발 높이', hint:'높이 막대에 마우스를 올려 같은 높이에서 태어난 씨앗을 찾아보세요.', node_ids:['drift_seed']}]);\n    window.lensV3.capture = () => ({});\n    window.lensV3.restore = () => {};\n  }\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) birthInspect();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    const initial = this.birthSample === undefined;\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.birthSample = {x:this.x, y:this.y, lane:this.lane, time:waterTime, initial};\n    birthCounts[initial ? 0 : 1][birthBin(this.lane)]++;\n    if (!initial) {\n      birthRecent.push(this.birthSample);\n      if (birthRecent.length > 256) birthRecent.shift();\n    }\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null
+              },
+              "0.1": {
+                "explanation": "‘구름 박자’에서는 입구의 폭이 오므라들고 펴지는 모습과, 그 박자에 태어난 씨앗이 지금 어디까지 흘러갔는지 볼 수 있어요. ‘손으로 숨쉬기’에서 엄지와 검지를 벌렸다 오므리면 간격과 박자가 다음 씨앗들의 유입 폭에 반영돼요. 이미 태어난 씨앗은 자리를 바꾸지 않고 계속 오른쪽으로 흘러요.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (api) {\n    api.setTools([\n      {id:'inspect', name:'구름 박자', hint:'곡선 위에 마우스를 놓아 그 박자에 태어난 씨앗을 찾아보세요.', node_ids:['drift_seed','behavior_56a81dbnmj3']},\n      {id:'breath_hand', name:'손으로 숨쉬기', hint:'녹화하며 엄지와 검지를 원하는 박자로 벌렸다 오므리세요.', interaction:'demonstration', node_ids:['drift_seed']}\n    ]);\n    api.capture = () => ({breath: breath.map(p => p.slice())});\n    api.restore = s => {\n      const p = s?.breath;\n      if (!Array.isArray(p) || p.length < 2 || p.length > 240 || p[0]?.[0] !== 0 || !p.every((q,i) => Array.isArray(q) && Number.isFinite(q[0]) && q[0] >= 0 && (!i || q[0] > p[i-1][0]) && Number.isFinite(q[1]) && q[1] >= 36 && q[1] <= 235)) return;\n      if (JSON.stringify(p) === JSON.stringify(breath)) return;\n      breath = p.map(q => q.slice(0,2));\n      breathEpoch = waterTime;\n    };\n    window.addEventListener('lensv3:hand', breathHand);\n    window.addEventListener('lensv3:tool', () => { if (handTake) breathCancel(); api.focus([]); });\n  }\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) paintBreathLens();\n}"
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": "function splitFlow(seed, dt) {\n  const dx = seed.speed * dt;\n  const rise = channel(seed.x + dx, waterTime) - channel(seed.x, waterTime);\n  seed.turn = seed.bias + 0.13 * sin(seed.phase + waterTime * 0.7 + seed.x * 0.012);\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}"
+                  },
+                  {
+                    "target": "DriftSeed.constructor",
+                    "code": "constructor(x) {\n  this.pathX = new Float32Array(TAIL);\n  this.pathY = new Float32Array(TAIL);\n  this.pathTime = new Float64Array(TAIL);\n  this.rebirth(x, true);\n}"
+                  },
+                  {
+                    "target": "DriftSeed.rebirth",
+                    "code": "rebirth(x, initial = false) {\n  this.x = x;\n  this.speed = random(1.14, 2.85);\n  this.born = waterTime - (initial ? (x - LEFT) / (60 * this.speed) : 0);\n  const state = breathAt(this.born);\n  this.birthPhase = state.phase;\n  this.birthCurve = state.curve;\n  this.birthWidth = state.width;\n  const offset = this.birthWidth * (random() - random());\n  this.y = channel(x, waterTime) + offset;\n  this.bias = random(-0.18, 0.18);\n  this.phase = random(TWO_PI);\n  this.turn = 0;\n  this.size = 1.1 + sq(random()) * 2;\n  this.light = random(115, 238);\n  clearWake(this);\n}"
+                  }
+                ],
+                "added_code": "// [drift_seed] 물빛 씨앗 — 유입 구름의 반폭과 박자\nlet breath = [[0,48],[0.8,72],[1.9,220],[2.5,190],[3.35,52]];\nlet breathEpoch = 0;\nlet handTake = null;\n\nfunction breathPeriod(curve) {\n  const last = curve[curve.length-1][0];\n  return last + Math.min(0.8, Math.max(0.18, last * 0.18));\n}\n\nfunction breathWidth(curve, t) {\n  let i = 1;\n  while (i < curve.length && curve[i][0] < t) i++;\n  const a = curve[i-1];\n  const b = curve[i] || [breathPeriod(curve),curve[0][1]];\n  const u = constrain((t-a[0])/(b[0]-a[0]),0,1);\n  return lerp(a[1],b[1],u*u*(3-2*u));\n}\n\nfunction breathAt(t) {\n  const curve = handTake?.curve || breath;\n  const period = breathPeriod(curve);\n  const elapsed = t - (handTake?.curve ? handTake.epoch : breathEpoch);\n  const at = handTake?.curve ? constrain(elapsed,0,curve[curve.length-1][0]) : ((elapsed % period)+period)%period;\n  return {curve, phase:at/period, width:breathWidth(curve,at)};\n}\n\nfunction breathCancel() { handTake = null; }\n\nfunction breathHand(event) {\n  const d = event.detail;\n  if (d?.toolId !== 'breath_hand' || window.lensV3?.tool !== 'breath_hand') return;\n  if (d.phase === 'start') handTake = {points:[], zero:null, epoch:waterTime, curve:null};\n  if (!handTake) return;\n  if (d.phase === 'cancel') { breathCancel(); window.lensV3?.focus([]); return; }\n  if (d.phase === 'start' || d.phase === 'move' || d.phase === 'end') {\n    const lm = d.landmarks;\n    if (lm?.[0] && lm[9] && lm[5] && lm[17] && lm[4] && lm[8] && Number.isFinite(d.elapsedMs)) {\n      const dist2 = (i,j) => Math.hypot(lm[i].x-lm[j].x,lm[i].y-lm[j].y);\n      const palm = (dist2(0,9)+dist2(5,17))/2;\n      const ratio = dist2(4,8)/palm;\n      if (palm > 0.015 && Number.isFinite(ratio)) {\n        const take = handTake;\n        if (take.zero === null) {take.zero = d.elapsedMs; take.epoch = waterTime;}\n        const t = Math.round((d.elapsedMs-take.zero))/1000;\n        const prev = take.points[take.points.length-1];\n        if ((!prev || t-prev[0]>=0.085) && take.points.length < 240) {\n          const raw = lerp(36,235,constrain((ratio-0.12)/1.35,0,1));\n          take.points.push([t,Math.round((prev ? lerp(prev[1],raw,0.72) : raw)*1000)/1000]);\n          // Preserve the identity of this take while it grows.\n          take.curve = take.points;\n          window.lensV3?.focus(['drift_seed']);\n        }\n      }\n    }\n  }\n  if (d.phase === 'end') {\n    const p = handTake.points;\n    if (p.length >= 5 && p[p.length-1][0] >= 0.5) {\n      breath = p;\n      breathEpoch = waterTime - p[p.length-1][0];\n    }\n    breathCancel();\n    window.lensV3?.focus([]);\n  }\n}\n\nfunction paintBreathLens() {\n  const state = breathAt(waterTime);\n  const curve = state.curve;\n  const period = breathPeriod(curve);\n  const x0=32, x1=382, y0=724, y1=773;\n  const gy = w => lerp(y1,y0,(w-36)/199);\n  const over = mouseX >= x0 && mouseX <= x1 && mouseY >= y0-5 && mouseY <= y1+5;\n  const probe = over ? (mouseX-x0)/(x1-x0) : state.phase;\n  const gateX=15, cy=channel(gateX,waterTime);\n  push();\n  textFont('sans-serif'); textSize(11);\n  stroke(119,232,213,135); strokeWeight(1);\n  line(gateX,cy-state.width,gateX,cy+state.width);\n  for (const yy of [cy-state.width,cy,cy+state.width]) line(gateX-4,yy,gateX+4,yy);\n  noStroke(); fill(165,244,225);\n  text('유입 폭 · drift_seed',24,cy-state.width-8);\n  // Highlight only seeds sampled by this curve, not earlier takes.\n  for (const s of drift) {\n    const phase = curve === handTake?.curve ? (s.born-handTake.epoch)/period : s.birthPhase;\n    const phaseGap = abs(phase-probe);\n    if (s.birthCurve === curve && (curve === handTake?.curve ? phaseGap : min(phaseGap,1-phaseGap)) < 0.065) {\n      noFill(); stroke(252,211,139,over ? 215 : 130); circle(s.x,s.y,s.size+6);\n    }\n  }\n  noStroke(); fill(5,15,33,241); rect(19,682,403,109,12);\n  fill(165,244,225); text('구름 박자 · drift_seed',32,703);\n  fill(190,210,218); text('하류: 씨앗마다 조금씩 세로 표류 · behavior_56a81dbnmj3',32,718);\n  noFill(); stroke(119,232,213); strokeWeight(1.4);\n  beginShape();\n  for (let i=0;i<=140;i++) vertex(lerp(x0,x1,i/140),gy(breathWidth(curve,i/140*period)));\n  endShape();\n  stroke(252,211,139,over ? 230 : 150);\n  const px=lerp(x0,x1,probe);\n  line(px,y0,px,y1);\n  noStroke(); fill(165,244,225); circle(lerp(x0,x1,state.phase),gy(state.width),6);\n  fill(190,210,218);\n  text(handTake ? '녹화 중 · 새로 태어나는 씨앗에 미리 반영' : '금빛 원: 이 박자에 태어난 씨앗  ·  한 숨 '+period.toFixed(1)+'초',32,786);\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [drift_seed] 물빛 씨앗 — 유입 구름의 반폭과 박자\nlet breath = [[0,48],[0.8,72],[1.9,220],[2.5,190],[3.35,52]];\nlet breathEpoch = 0;\nlet handTake = null;\n\nfunction breathPeriod(curve) {\n  const last = curve[curve.length-1][0];\n  return last + Math.min(0.8, Math.max(0.18, last * 0.18));\n}\n\nfunction breathWidth(curve, t) {\n  let i = 1;\n  while (i < curve.length && curve[i][0] < t) i++;\n  const a = curve[i-1];\n  const b = curve[i] || [breathPeriod(curve),curve[0][1]];\n  const u = constrain((t-a[0])/(b[0]-a[0]),0,1);\n  return lerp(a[1],b[1],u*u*(3-2*u));\n}\n\nfunction breathAt(t) {\n  const curve = handTake?.curve || breath;\n  const period = breathPeriod(curve);\n  const elapsed = t - (handTake?.curve ? handTake.epoch : breathEpoch);\n  const at = handTake?.curve ? constrain(elapsed,0,curve[curve.length-1][0]) : ((elapsed % period)+period)%period;\n  return {curve, phase:at/period, width:breathWidth(curve,at)};\n}\n\nfunction breathCancel() { handTake = null; }\n\nfunction breathHand(event) {\n  const d = event.detail;\n  if (d?.toolId !== 'breath_hand' || window.lensV3?.tool !== 'breath_hand') return;\n  if (d.phase === 'start') handTake = {points:[], zero:null, epoch:waterTime, curve:null};\n  if (!handTake) return;\n  if (d.phase === 'cancel') { breathCancel(); window.lensV3?.focus([]); return; }\n  if (d.phase === 'start' || d.phase === 'move' || d.phase === 'end') {\n    const lm = d.landmarks;\n    if (lm?.[0] && lm[9] && lm[5] && lm[17] && lm[4] && lm[8] && Number.isFinite(d.elapsedMs)) {\n      const dist2 = (i,j) => Math.hypot(lm[i].x-lm[j].x,lm[i].y-lm[j].y);\n      const palm = (dist2(0,9)+dist2(5,17))/2;\n      const ratio = dist2(4,8)/palm;\n      if (palm > 0.015 && Number.isFinite(ratio)) {\n        const take = handTake;\n        if (take.zero === null) {take.zero = d.elapsedMs; take.epoch = waterTime;}\n        const t = Math.round((d.elapsedMs-take.zero))/1000;\n        const prev = take.points[take.points.length-1];\n        if ((!prev || t-prev[0]>=0.085) && take.points.length < 240) {\n          const raw = lerp(36,235,constrain((ratio-0.12)/1.35,0,1));\n          take.points.push([t,Math.round((prev ? lerp(prev[1],raw,0.72) : raw)*1000)/1000]);\n          // Preserve the identity of this take while it grows.\n          take.curve = take.points;\n          window.lensV3?.focus(['drift_seed']);\n        }\n      }\n    }\n  }\n  if (d.phase === 'end') {\n    const p = handTake.points;\n    if (p.length >= 5 && p[p.length-1][0] >= 0.5) {\n      breath = p;\n      breathEpoch = waterTime - p[p.length-1][0];\n    }\n    breathCancel();\n    window.lensV3?.focus([]);\n  }\n}\n\nfunction paintBreathLens() {\n  const state = breathAt(waterTime);\n  const curve = state.curve;\n  const period = breathPeriod(curve);\n  const x0=32, x1=382, y0=724, y1=773;\n  const gy = w => lerp(y1,y0,(w-36)/199);\n  const over = mouseX >= x0 && mouseX <= x1 && mouseY >= y0-5 && mouseY <= y1+5;\n  const probe = over ? (mouseX-x0)/(x1-x0) : state.phase;\n  const gateX=15, cy=channel(gateX,waterTime);\n  push();\n  textFont('sans-serif'); textSize(11);\n  stroke(119,232,213,135); strokeWeight(1);\n  line(gateX,cy-state.width,gateX,cy+state.width);\n  for (const yy of [cy-state.width,cy,cy+state.width]) line(gateX-4,yy,gateX+4,yy);\n  noStroke(); fill(165,244,225);\n  text('유입 폭 · drift_seed',24,cy-state.width-8);\n  // Highlight only seeds sampled by this curve, not earlier takes.\n  for (const s of drift) {\n    const phase = curve === handTake?.curve ? (s.born-handTake.epoch)/period : s.birthPhase;\n    const phaseGap = abs(phase-probe);\n    if (s.birthCurve === curve && (curve === handTake?.curve ? phaseGap : min(phaseGap,1-phaseGap)) < 0.065) {\n      noFill(); stroke(252,211,139,over ? 215 : 130); circle(s.x,s.y,s.size+6);\n    }\n  }\n  noStroke(); fill(5,15,33,241); rect(19,682,403,109,12);\n  fill(165,244,225); text('구름 박자 · drift_seed',32,703);\n  fill(190,210,218); text('하류: 씨앗마다 조금씩 세로 표류 · behavior_56a81dbnmj3',32,718);\n  noFill(); stroke(119,232,213); strokeWeight(1.4);\n  beginShape();\n  for (let i=0;i<=140;i++) vertex(lerp(x0,x1,i/140),gy(breathWidth(curve,i/140*period)));\n  endShape();\n  stroke(252,211,139,over ? 230 : 150);\n  const px=lerp(x0,x1,probe);\n  line(px,y0,px,y1);\n  noStroke(); fill(165,244,225); circle(lerp(x0,x1,state.phase),gy(state.width),6);\n  fill(190,210,218);\n  text(handTake ? '녹화 중 · 새로 태어나는 씨앗에 미리 반영' : '금빛 원: 이 박자에 태어난 씨앗  ·  한 숨 '+period.toFixed(1)+'초',32,786);\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (api) {\n    api.setTools([\n      {id:'inspect', name:'구름 박자', hint:'곡선 위에 마우스를 놓아 그 박자에 태어난 씨앗을 찾아보세요.', node_ids:['drift_seed','behavior_56a81dbnmj3']},\n      {id:'breath_hand', name:'손으로 숨쉬기', hint:'녹화하며 엄지와 검지를 원하는 박자로 벌렸다 오므리세요.', interaction:'demonstration', node_ids:['drift_seed']}\n    ]);\n    api.capture = () => ({breath: breath.map(p => p.slice())});\n    api.restore = s => {\n      const p = s?.breath;\n      if (!Array.isArray(p) || p.length < 2 || p.length > 240 || p[0]?.[0] !== 0 || !p.every((q,i) => Array.isArray(q) && Number.isFinite(q[0]) && q[0] >= 0 && (!i || q[0] > p[i-1][0]) && Number.isFinite(q[1]) && q[1] >= 36 && q[1] <= 235)) return;\n      if (JSON.stringify(p) === JSON.stringify(breath)) return;\n      breath = p.map(q => q.slice(0,2));\n      breathEpoch = waterTime;\n    };\n    window.addEventListener('lensv3:hand', breathHand);\n    window.addEventListener('lensv3:tool', () => { if (handTake) breathCancel(); api.focus([]); });\n  }\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) paintBreathLens();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const dx = seed.speed * dt;\n  const rise = channel(seed.x + dx, waterTime) - channel(seed.x, waterTime);\n  seed.turn = seed.bias + 0.13 * sin(seed.phase + waterTime * 0.7 + seed.x * 0.012);\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n  this.pathX = new Float32Array(TAIL);\n  this.pathY = new Float32Array(TAIL);\n  this.pathTime = new Float64Array(TAIL);\n  this.rebirth(x, true);\n}\n\n  rebirth(x, initial = false) {\n  this.x = x;\n  this.speed = random(1.14, 2.85);\n  this.born = waterTime - (initial ? (x - LEFT) / (60 * this.speed) : 0);\n  const state = breathAt(this.born);\n  this.birthPhase = state.phase;\n  this.birthCurve = state.curve;\n  this.birthWidth = state.width;\n  const offset = this.birthWidth * (random() - random());\n  this.y = channel(x, waterTime) + offset;\n  this.bias = random(-0.18, 0.18);\n  this.phase = random(TWO_PI);\n  this.turn = 0;\n  this.size = 1.1 + sq(random()) * 2;\n  this.light = random(115, 238);\n  clearWake(this);\n}\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null
+              },
+              "0.0": {
+                "explanation": "‘유입 단면’에서 새 씨앗이 실제로 들어온 높이와 하류 세 구간의 밀도를 볼 수 있어요. ‘물길 펼치기’로 왼쪽 손잡이를 끌면 이후에 들어오는 씨앗의 높이 범위만 바뀌고, 이미 흐르는 씨앗은 자리를 옮기지 않아요. 씨앗은 원래의 큰 굽이를 따라 오른쪽으로 흐르면서, 두 줄로 되돌아가는 대신 위치와 시간에 따라 조금씩 위아래로 움직여요.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (!api) return;\n  api.setTools([\n    {id:'inspect', name:'유입 단면', hint:'왼쪽은 최근 실제 유입, 세 단면은 하류의 현재 밀도예요.', node_ids:['drift_seed','behavior_56a81dbnmj3']},\n    {id:'spread', name:'물길 펼치기', hint:'왼쪽 위·아래 손잡이를 끌어 앞으로 들어올 씨앗의 높이 범위를 바꿔요.', node_ids:['drift_seed']}\n  ]);\n  api.capture = () => ({inlet: spreadEdges.map(n => Math.round(n * 1000) / 1000)});\n  api.restore = s => {\n    const e = s?.inlet;\n    if (!Array.isArray(e) || e.length !== 2 || !e.every(Number.isFinite)) return;\n    const top = constrain(e[0], -260, 220);\n    spreadEdges = [top, constrain(e[1], top + 40, 260)];\n  };\n  for (const event of ['lensv3:tool','lensv3:overlay','blur']) window.addEventListener(event, () => { spreadGrab = -1; api.focus([]); });\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) spreadOverlay();\n}"
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": "function splitFlow(seed, dt) {\n  const x = seed.x;\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - channel(x, waterTime);\n  const target = seed.speed * spreadCurrent(x, seed.y);\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}"
+                  },
+                  {
+                    "target": "DriftSeed.rebirth",
+                    "code": "rebirth(x) {\n    this.x = x;\n    this.lane = random(spreadEdges[0], spreadEdges[1]);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    this.entryTime = x < LEFT ? waterTime : -Infinity;\n    if (x < LEFT) {\n      spreadEntries.push({offset:this.lane, t:waterTime});\n      if (spreadEntries.length > 320) spreadEntries.shift();\n    }\n    clearWake(this);\n  }"
+                  }
+                ],
+                "added_code": "let spreadEdges = [-205, 205];\nlet spreadGrab = -1;\nconst spreadEntries = [];\nconst spreadSections = [230, 455, 680];\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction spreadCurrent(x, y) {\n  return 0.64 * (noise(10 + x / 110, 10 + y / 82, 2 + waterTime / 8) - 0.5);\n}\n\n// [drift_seed] 물빛 씨앗\nfunction spreadOrigin() { return channel(LEFT, waterTime); }\nfunction spreadEditable() { return window.lensV3?.overlay && window.lensV3?.tool === 'spread'; }\nfunction spreadHit() {\n  if (!spreadEditable() || abs(mouseX - 43) > 23) return -1;\n  const mid = spreadOrigin();\n  return spreadEdges.findIndex(e => abs(mouseY - (mid + e)) < 17);\n}\nfunction mousePressed() {\n  spreadGrab = spreadHit();\n  if (spreadGrab >= 0) {\n    window.lensV3?.focus(['drift_seed']);\n    return false;\n  }\n}\nfunction mouseDragged() {\n  if (!spreadEditable() || spreadGrab < 0) return;\n  const offset = mouseY - spreadOrigin();\n  spreadEdges[spreadGrab] = spreadGrab === 0 ? constrain(offset, -260, spreadEdges[1] - 40) : constrain(offset, spreadEdges[0] + 40, 260);\n  return false;\n}\nfunction mouseReleased() { spreadGrab = -1; window.lensV3?.focus([]); }\nfunction mouseMoved() { if (spreadEditable()) window.lensV3?.focus(spreadHit() < 0 ? [] : ['drift_seed']); }\n\nfunction spreadOverlay() {\n  push();\n  textFont('sans-serif'); textSize(12);\n  const mid = spreadOrigin(), top = mid + spreadEdges[0], bottom = mid + spreadEdges[1];\n  const edit = spreadEditable();\n  noStroke(); fill(255, 201, 134, 16); rect(27, top, 16, bottom - top);\n  stroke(255, 201, 134, 185); strokeWeight(1); line(43, top, 43, bottom);\n  line(36, mid, 50, mid);\n  for (const e of [top, bottom]) {\n    line(33, e, 53, e);\n    if (edit) { fill(18, 34, 52); circle(43, e, 14); }\n  }\n  noStroke();\n  for (const e of spreadEntries) {\n    const age = waterTime - e.t;\n    if (age > 4) continue;\n    fill(255, 201, 134, 220 * (1 - age / 5));\n    circle(37 - age * 6, mid + e.offset, 2.8);\n  }\n  for (const seed of drift) {\n    const age = waterTime - seed.entryTime;\n    if (age >= 0 && age < 4 && seed.x >= 0) {\n      noFill(); stroke(255, 201, 134, 160 * (1 - age / 4)); circle(seed.x, seed.y, 7);\n    }\n  }\n  for (const x of spreadSections) {\n    const bins = new Array(40).fill(0);\n    for (const seed of drift) if (abs(seed.x - x) < 22 && seed.y >= 0 && seed.y < 800) bins[Math.floor(seed.y / 20)]++;\n    stroke(102, 197, 231, 65); line(x, 95, x, 745);\n    noStroke(); fill(102, 197, 231, 145);\n    for (let i = 0; i < bins.length; i++) if (bins[i]) rect(x, i * 20 + 2, bins[i] * 3, 16);\n    fill(157, 218, 237); text('폭 44px · 점 1개당 3px', x, 94);\n  }\n  noStroke(); fill(5, 15, 33, 235); rect(12, 12, 523, 54, 7);\n  fill(255, 201, 134); text('물빛 씨앗 · 왼쪽 점: 최근 4초의 출발 높이 / 원: 그 씨앗의 현재 위치', 23, 34);\n  fill(157, 218, 237); text('갈라지는 물살 · 파란 막대: 하류 세 단면의 높이별 씨앗 수', 23, 53);\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nlet spreadEdges = [-205, 205];\nlet spreadGrab = -1;\nconst spreadEntries = [];\nconst spreadSections = [230, 455, 680];\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction spreadCurrent(x, y) {\n  return 0.64 * (noise(10 + x / 110, 10 + y / 82, 2 + waterTime / 8) - 0.5);\n}\n\n// [drift_seed] 물빛 씨앗\nfunction spreadOrigin() { return channel(LEFT, waterTime); }\nfunction spreadEditable() { return window.lensV3?.overlay && window.lensV3?.tool === 'spread'; }\nfunction spreadHit() {\n  if (!spreadEditable() || abs(mouseX - 43) > 23) return -1;\n  const mid = spreadOrigin();\n  return spreadEdges.findIndex(e => abs(mouseY - (mid + e)) < 17);\n}\nfunction mousePressed() {\n  spreadGrab = spreadHit();\n  if (spreadGrab >= 0) {\n    window.lensV3?.focus(['drift_seed']);\n    return false;\n  }\n}\nfunction mouseDragged() {\n  if (!spreadEditable() || spreadGrab < 0) return;\n  const offset = mouseY - spreadOrigin();\n  spreadEdges[spreadGrab] = spreadGrab === 0 ? constrain(offset, -260, spreadEdges[1] - 40) : constrain(offset, spreadEdges[0] + 40, 260);\n  return false;\n}\nfunction mouseReleased() { spreadGrab = -1; window.lensV3?.focus([]); }\nfunction mouseMoved() { if (spreadEditable()) window.lensV3?.focus(spreadHit() < 0 ? [] : ['drift_seed']); }\n\nfunction spreadOverlay() {\n  push();\n  textFont('sans-serif'); textSize(12);\n  const mid = spreadOrigin(), top = mid + spreadEdges[0], bottom = mid + spreadEdges[1];\n  const edit = spreadEditable();\n  noStroke(); fill(255, 201, 134, 16); rect(27, top, 16, bottom - top);\n  stroke(255, 201, 134, 185); strokeWeight(1); line(43, top, 43, bottom);\n  line(36, mid, 50, mid);\n  for (const e of [top, bottom]) {\n    line(33, e, 53, e);\n    if (edit) { fill(18, 34, 52); circle(43, e, 14); }\n  }\n  noStroke();\n  for (const e of spreadEntries) {\n    const age = waterTime - e.t;\n    if (age > 4) continue;\n    fill(255, 201, 134, 220 * (1 - age / 5));\n    circle(37 - age * 6, mid + e.offset, 2.8);\n  }\n  for (const seed of drift) {\n    const age = waterTime - seed.entryTime;\n    if (age >= 0 && age < 4 && seed.x >= 0) {\n      noFill(); stroke(255, 201, 134, 160 * (1 - age / 4)); circle(seed.x, seed.y, 7);\n    }\n  }\n  for (const x of spreadSections) {\n    const bins = new Array(40).fill(0);\n    for (const seed of drift) if (abs(seed.x - x) < 22 && seed.y >= 0 && seed.y < 800) bins[Math.floor(seed.y / 20)]++;\n    stroke(102, 197, 231, 65); line(x, 95, x, 745);\n    noStroke(); fill(102, 197, 231, 145);\n    for (let i = 0; i < bins.length; i++) if (bins[i]) rect(x, i * 20 + 2, bins[i] * 3, 16);\n    fill(157, 218, 237); text('폭 44px · 점 1개당 3px', x, 94);\n  }\n  noStroke(); fill(5, 15, 33, 235); rect(12, 12, 523, 54, 7);\n  fill(255, 201, 134); text('물빛 씨앗 · 왼쪽 점: 최근 4초의 출발 높이 / 원: 그 씨앗의 현재 위치', 23, 34);\n  fill(157, 218, 237); text('갈라지는 물살 · 파란 막대: 하류 세 단면의 높이별 씨앗 수', 23, 53);\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (!api) return;\n  api.setTools([\n    {id:'inspect', name:'유입 단면', hint:'왼쪽은 최근 실제 유입, 세 단면은 하류의 현재 밀도예요.', node_ids:['drift_seed','behavior_56a81dbnmj3']},\n    {id:'spread', name:'물길 펼치기', hint:'왼쪽 위·아래 손잡이를 끌어 앞으로 들어올 씨앗의 높이 범위를 바꿔요.', node_ids:['drift_seed']}\n  ]);\n  api.capture = () => ({inlet: spreadEdges.map(n => Math.round(n * 1000) / 1000)});\n  api.restore = s => {\n    const e = s?.inlet;\n    if (!Array.isArray(e) || e.length !== 2 || !e.every(Number.isFinite)) return;\n    const top = constrain(e[0], -260, 220);\n    spreadEdges = [top, constrain(e[1], top + 40, 260)];\n  };\n  for (const event of ['lensv3:tool','lensv3:overlay','blur']) window.addEventListener(event, () => { spreadGrab = -1; api.focus([]); });\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) spreadOverlay();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - channel(x, waterTime);\n  const target = seed.speed * spreadCurrent(x, seed.y);\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    this.lane = random(spreadEdges[0], spreadEdges[1]);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    this.entryTime = x < LEFT ? waterTime : -Infinity;\n    if (x < LEFT) {\n      spreadEntries.push({offset:this.lane, t:waterTime});\n      if (spreadEntries.length > 320) spreadEntries.shift();\n    }\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null
+              }
+            },
+            "source": "artwork"
+          }
+        }
+      },
+      "active": 0
+    }
+  }
+}

@@ -39,8 +39,17 @@ const TASKS = {
     effort: 'low',
     post: (out, vars) => ({ ...out, code: assembleLens(vars.code, out.edits, out.added_code) }),
   },
-  // Shared by main Inspect and Debug zoom. The first call designs Cause or Fix cards, and the level call builds the picked card.
-  lens_debug: { system: 'lens_debug.system.md', user: 'lens_debug.user.md', schema: 'lens_debug.schema.json' },
+  // Shared card format and history for Debug and Exploration. Exploration lays out Targets and Changes in separate calls,
+  // each with its own prompts: a selected Target arrives as `path` (a list), the Target row has none.
+  lens_debug: {
+    system: 'lens_debug.system.md',
+    user: 'lens_debug.user.md',
+    schema: 'lens_debug.schema.json',
+    exploration: {
+      targets: { system: 'lens_exploration_targets.system.md', user: 'lens_exploration_targets.user.md', effort: 'medium' },
+      changes: { system: 'lens_exploration_changes.system.md', user: 'lens_exploration_changes.user.md', effort: 'medium' },
+    },
+  },
   lens_debug_level: {
     system: 'lens_debug_level.system.md',
     user: 'lens_debug_level.user.md',
@@ -75,9 +84,14 @@ export function createApiHandler(env, { logDir } = {}) {
   // images: data URLs attached to the user message (the lens sends the artwork frame and the artist's annotations).
   async function run(task, vars, signal, app = {}, images = []) {
     const spec = TASKS[task];
-    const effort = (spec.effort && (setting(`${task.toUpperCase()}_EFFORT`) || spec.effort)) || defaultEffort;
-    const system = fill(readPrompt(spec.system), vars);
-    const user = fill(readPrompt(spec.user), { revision: '', ...vars });
+    const planner =
+      vars.inspection_mode === 'exploration' && spec.exploration
+        ? spec.exploration[Array.isArray(vars.path) ? 'changes' : 'targets']
+        : spec;
+    const effortSetting = planner === spec ? `${task.toUpperCase()}_EFFORT` : 'LENS_EXPLORATION_EFFORT';
+    const effort = (planner.effort && (setting(effortSetting) || planner.effort)) || defaultEffort;
+    const system = fill(readPrompt(planner.system), vars);
+    const user = fill(readPrompt(planner.user), { revision: '', inspection_mode: 'debug', ...vars });
     const schema = readSchema(spec.schema);
     const started = Date.now();
     const entry = { task, timestamp: new Date().toISOString(), model, reasoning_effort: effort, input_vars: vars, system, user };

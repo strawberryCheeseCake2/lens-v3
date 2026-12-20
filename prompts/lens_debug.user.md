@@ -25,11 +25,11 @@ What the artist wants to understand or change:
 Artwork or lens frame and any marks drawn by the artist:
 {{annotation}}
 
-Symptom:
-{{axis}}
-
-Hypothesis picked:
+Target picked:
 {{path}}
+
+Inspection mode (chosen before Inspect; applies to both Targets and Changes):
+{{inspection_mode}}
 
 Existing visual comparison for this row (empty when starting a row):
 {{comparison}}

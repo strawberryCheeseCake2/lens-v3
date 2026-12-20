@@ -22,13 +22,13 @@ What the artist has set so far:
 Artwork or lens frame and any marks drawn by the artist:
 {{annotation}}
 
-Symptom:
-{{axis}}
-
-Hypothesis picked (empty when the card to build is a hypothesis):
+Target picked (empty when the card to build is a Target):
 {{path}}
 
-Visual comparison shared by the fixes in this row:
+Inspection mode:
+{{inspection_mode}}
+
+Visual comparison shared by the Changes in this row:
 {{comparison}}
 
 Other cards at this level:

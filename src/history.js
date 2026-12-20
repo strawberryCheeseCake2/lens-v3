@@ -105,7 +105,7 @@ function fromSnapshot(entry) {
       const known = new Set([...(entry.input_vars.structure?.entities || []), ...(entry.input_vars.structure?.behaviors || [])].map((m) => m.id));
       if (entry.task === 'lens_debug' && meta.source === 'artwork') {
         const annotation = meta.annotation ? { ...meta.annotation, images: entry.input_images || [] } : null;
-        state.lens = newInspectionSession(CANVAS, entry.input_vars.concern, entry.output, { code: entry.input_vars.code, knownIds: known, annotation, id: meta.zoomId });
+        state.lens = newInspectionSession(CANVAS, entry.input_vars.concern, entry.output, { code: entry.input_vars.code, knownIds: known, annotation, id: meta.zoomId, inspectionMode: meta.inspectionMode });
         break;
       }
       if (!state.lens?.built?.[meta.index]) break;
@@ -119,7 +119,8 @@ function fromSnapshot(entry) {
       }
       if (meta.parent != null) {
         const parent = meta.parent;
-        state.lens = { ...updateBuilt(state.lens, meta.index, (b) => updateZoom(b, meta.zoomId, (z) => ({ ...z, current: z.current ?? parent, options: { ...z.options, [parent]: zoomLevel(entry.output, ids) } }))), active: meta.index };
+        const level = zoomLevel(entry.output, ids);
+        state.lens = { ...updateBuilt(state.lens, meta.index, (b) => updateZoom(b, meta.zoomId, (z) => ({ ...z, current: z.current ?? parent, options: { ...z.options, [parent]: level } }))), active: meta.index };
         break;
       }
       // The marks drawn on the lens with the query: their description in the vars, their images in the log entry.
