@@ -231,8 +231,8 @@ export default function HandDemonstration({ toolId, active, onSelect, inputRef, 
       {cameraOn && (
         <div className="lens-hand-body">
           <div className="lens-hand-preview">
-            <video ref={videoRef} muted playsInline aria-label="Mirrored camera preview" />
-            <canvas ref={overlayRef} aria-hidden="true" />
+            <video ref={videoRef} muted playsInline aria-hidden="true" />
+            <canvas ref={overlayRef} role="img" aria-label="Tracked hand pose" />
           </div>
           <div className="lens-hand-controls">
             <span className={detected ? 'lens-hand-detected' : 'muted'} role="status">

@@ -355,6 +355,8 @@ main.lens-mode .graph { flex: 0 0 34%; }
 .lens-hand-preview video, .lens-hand-preview canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1);
 }
+/* The raw camera feed stays hidden: it only feeds the tracker; the overlay shows the pose alone. */
+.lens-hand-preview video { opacity: 0; pointer-events: none; }
 .lens-hand-detected { color: #08745c; }
 .lens-hand-record.recording { background: #d93a3a; border-color: #d93a3a; color: #fff; animation: lens-rec 1.2s ease-in-out infinite; }
 @keyframes lens-rec { 50% { background: #a82424; border-color: #a82424; } }
