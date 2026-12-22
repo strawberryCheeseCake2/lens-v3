@@ -1,0 +1,1088 @@
+{
+  "task": "thumbnail",
+  "timestamp": "2026-12-22T07:25:06.467Z",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "medium",
+  "input_vars": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "structure": {
+      "title": "물결의 숨",
+      "concept": "입자 하나하나를 보기보다, 수많은 입자가 잠시 같은 방향을 향할 때 드러나는 흐름을 본다. 첫 번째 장면은 화면을 가로지르는 물살을, 두 번째 장면은 중심을 비워 둔 채 돌고 풀어지는 소용돌이를 그린다.",
+      "palette": {
+        "entities": [
+          {
+            "id": "drift_seed",
+            "name": "물빛 씨앗",
+            "kind": "primitive",
+            "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+            "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다."
+          },
+          {
+            "id": "drift",
+            "name": "씨앗 무리",
+            "kind": "collection",
+            "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+            "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다."
+          },
+          {
+            "id": "silt_flake",
+            "name": "모래 비늘",
+            "kind": "primitive",
+            "description": "물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.",
+            "appearance": "짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다."
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "stream",
+            "name": "굽이치는 물길",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "일정한 방향으로 흐르면서도 물길의 굽이는 천천히 자리를 바꾼다.",
+            "mechanism": "가로 위치와 시간에 따라 완만하게 오르내리는 중심선을 만들고, 왼쪽 가장자리의 중심선 주변에서 씨앗을 흘려보낸다. 오른쪽으로 계속 밀면서 중심선의 기울기를 따라 위아래로 움직이게 하고, 바깥쪽 씨앗일수록 중심선 쪽으로 약하게 당긴다. 오른쪽 끝을 지난 씨앗은 왼쪽에서 다시 태어난다."
+          },
+          {
+            "id": "eddy",
+            "name": "풀어지는 소용돌이",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "중심을 채우지 않고 돌아 나가는 입자들이 비어 있는 자리를 또렷하게 만든다.",
+            "mechanism": "씨앗을 화면 중앙에서 조금 벗어난 중심 둘레의 띠에 흩뿌리고, 안쪽 씨앗이 바깥쪽보다 빨리 돌게 한다. 한 바퀴마다 반지름이 두 차례 느슨하게 늘었다 줄었다 하도록 하면서, 전체적으로는 조금씩 바깥으로 밀어낸다. 띠 바깥까지 밀려난 씨앗은 안쪽 테두리의 임의 위치에 다시 놓는다."
+          },
+          {
+            "id": "wake",
+            "name": "사라지는 물빛",
+            "tags": [
+              "temporal",
+              "stylistic"
+            ],
+            "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+            "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다."
+          },
+          {
+            "id": "tumble",
+            "name": "비늘의 뒤집힘",
+            "tags": [
+              "temporal",
+              "spatial",
+              "stylistic"
+            ],
+            "description": "지나간 자리를 남기는 대신, 입자가 지금 받는 힘을 짧은 반짝임으로 보여 준다.",
+            "mechanism": "마름모의 긴 축을 진행 방향에 맞춘 뒤, 방향이 크게 꺾이는 순간에는 옆으로 기울였다가 천천히 되돌린다. 기우는 동안 폭을 좁히고 밝기를 높여 비늘이 모서리로 빛을 받는 것처럼 보이게 한다."
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "화면 위치와 시간에 따라 부드럽게 변하는 노이즈로 흐름장을 만든다. 각 씨앗은 현재 위치에서 읽은 흐름장의 방향을 기존 속도에 조금씩 섞되, 오른쪽으로 향하는 성분은 유지한다. 물길 바깥에서는 흐름장의 영향을 약하게 줄여 중심선 쪽으로 돌아오게 한다.",
+            "id": "behavior_yoo11bls9nb",
+            "name": "흩어지는 물살",
+            "description": "물빛 씨앗들은 왼쪽에서 오른쪽으로 흐르되, 가까이 있던 씨앗들도 물살의 작은 결을 따라 조금씩 다른 길로 흩어진다. 굽이 사이로 무리가 성겨졌다가 다시 모인다."
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+            "id": "behavior_56a81dbnmj3",
+            "name": "갈라지는 물살",
+            "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다."
+          }
+        ],
+        "alternatives": [
+          {
+            "id": "settled_light",
+            "description": "잔상이 이어지는 청록색 물빛을 꼬리 없이 뒤집히는 황토색 비늘로 바꿔, 흐름 속 물질의 무게를 느끼게 한다.",
+            "replaces": [
+              "drift_seed",
+              "wake"
+            ],
+            "with": [
+              "silt_flake",
+              "tumble"
+            ],
+            "links": [
+              {
+                "kind": "member",
+                "from": "silt_flake",
+                "to": "drift"
+              },
+              {
+                "kind": "target",
+                "from": "tumble",
+                "to": "silt_flake"
+              }
+            ]
+          },
+          {
+            "id": "turn_inward",
+            "description": "화면을 건너가는 흐름 대신 빈 중심 둘레를 맴돌며 바깥으로 풀리는 흐름을 만든다.",
+            "replaces": [
+              "stream"
+            ],
+            "with": [
+              "eddy"
+            ],
+            "links": []
+          }
+        ]
+      },
+      "presets": [
+        {
+          "id": "crossing_current",
+          "name": "건너가는 물살",
+          "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "stream",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hollow_eddy",
+          "name": "빈 중심의 소용돌이",
+          "concept": "청록색 씨앗들이 빈 중심을 둘러 돈다. 안쪽의 빠른 회전과 바깥으로 느슨하게 풀리는 잔상이 한 화면에 겹쳐, 소용돌이가 머무르면서도 계속 흩어지는 듯 보인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "eddy",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": {
+        "id": "canvas",
+        "name": "Canvas",
+        "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+        "from": "crossing_current",
+        "entities": [
+          {
+            "id": "drift_seed",
+            "members": []
+          },
+          {
+            "id": "drift",
+            "members": [
+              "drift_seed"
+            ]
+          },
+          {
+            "id": "silt_flake",
+            "members": []
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "wake",
+            "targets": [
+              "drift_seed"
+            ]
+          }
+        ]
+      }
+    },
+    "node": {
+      "id": "silt_flake",
+      "name": "모래 비늘",
+      "kind": "primitive",
+      "description": "물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.",
+      "appearance": "짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다."
+    },
+    "node_type": "entity"
+  },
+  "system": "You draw thumbnails for the materials of a procedural artwork's design. The design has been made already; you depict one material of it.\n\n## The structure model\n\nThe artwork is described as a graph of two kinds of nodes.\n\n**Entity**: a thing that exists in the artwork. It is either\n- a *primitive*: one kind of visual object. Describe the appearance of one object here, or\n- a *collection*: a group of multiple objects, including repeated instances of one primitive and objects created over time. List each member entity id once, even when the collection makes many instances of it. Describe the count, arrangement, or shared appearance on the collection. For example, a particle cloud has a collection node with the particle primitive as its single member id. Register group-level behaviors on the collection and individual-level behaviors on the member entities.\n\n**Behavior**: a process, change, or relation applied to one or more entities, listed in `targets` by entity id. It can be a transformation of its targets (they move, grow, decay, recolor, split, ...) or a constraint between targets (one keeps a distance from another, one follows, one is bounded by, ...). A behavior that names several targets defines how those targets relate.\n\nEach behavior carries one or more tags saying which dimension it acts in:\n- `temporal`: it unfolds over time.\n- `spatial`: it concerns position, arrangement, or geometry.\n- `stylistic`: it concerns color, line, texture, or rendering.\n- `user-interaction`: it responds to the viewer's mouse or keyboard.\n\nIds are short snake_case strings, unique across all entities and behaviors.\n\n## Palette and presets\n\nThe design has two layers.\n\n**Palette**: every material (entity or behavior) designed for this artwork, plus the alternatives between them. A material's content in the palette is its default; materials carry no links, because links belong to presets.\n\n**Alternatives**: each alternative says that the materials in `replaces` can be replaced by the materials in `with`, and `description` says what that change does to the piece. Either side may hold any number of entities and behaviors, mixed: one material for one, several for one, an entity for a behavior, and so on. An alternative with an empty `replaces` is an addition: its `with` materials can be added to a preset without removing anything. `links` lists the links to make when the alternative is applied (`target`: behavior `from` acts on entity `to`; `member`: entity `from` belongs to collection `to`); they may point at materials outside the alternative and are made wherever both ends are in the preset. With empty `links`, the links of the replaced materials are carried over to the incoming materials of the same type.\n\n**Preset**: one complete, coherent artwork structure built from the palette. It lists the entities it uses (with each collection's `members`) and the behaviors it uses (with each behavior's `targets`). Links in a preset only point at entities in that same preset. A preset only assembles materials: their content is always the palette's. The artist loads a preset onto the canvas as a starting point and works on the canvas from there.\n\n## Thumbnail sketches\n\nEvery node carries `thumbnail_code`: a tiny, self-contained p5.js 1.11 sketch in global mode that shows what the node is at a glance, like an icon that moves.\n\n- Define `setup()` and call `createCanvas(160, 160)` in it. Define `draw()` if the thumbnail moves.\n- No external assets, no DOM elements, no `loadX` calls, no libraries other than p5.\n- Keep it simple and readable: roughly 10 to 40 lines.\n- An entity thumbnail draws the thing itself, as it will look in the artwork, isolated on a plain background.\n- Animate a collection thumbnail in `draw()` whenever a `temporal` behavior targets the collection itself or any member at any nesting depth. Show the behavior's actual effect on its targets over time in the collection's composition. For example, animate the whole cloud breathing when the behavior targets the cloud, and animate the individual particles flickering when it targets the particle member. When both apply, combine the group and member effects in the same preview. If a behavior needs input to show the effect, simulate the input.\n- A behavior thumbnail shows the change it causes, acting on simple stand-ins for its targets. If the behavior is temporal, animate it. If it responds to the user, simulate the input (for example a cursor that moves on its own) so the response is visible without anyone touching it.\n- Use colors that belong to this artwork, so the thumbnails read as parts of one piece.\n- Return code only, as a string: no Markdown fences, no `<script>` tags.\n\nDepict the material exactly as its current description says, even when that description differs from what its name suggests: the user may have edited it.\n\nFor a collection, use `collection_motion` on the requested node as the source of its current temporal rules and membership. If it is null, no temporal behavior applies to this collection in the selected assembly. Use the full design for the collection's appearance and member types.\n",
+  "user": "Artwork prompt:\n유기적으로 흐르는 파티클 애니메이션 만들어줘\n\nFull design, palette and presets (for context and palette of colors):\n{\n  \"title\": \"물결의 숨\",\n  \"concept\": \"입자 하나하나를 보기보다, 수많은 입자가 잠시 같은 방향을 향할 때 드러나는 흐름을 본다. 첫 번째 장면은 화면을 가로지르는 물살을, 두 번째 장면은 중심을 비워 둔 채 돌고 풀어지는 소용돌이를 그린다.\",\n  \"palette\": {\n    \"entities\": [\n      {\n        \"id\": \"drift_seed\",\n        \"name\": \"물빛 씨앗\",\n        \"kind\": \"primitive\",\n        \"description\": \"눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.\",\n        \"appearance\": \"짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.\"\n      },\n      {\n        \"id\": \"drift\",\n        \"name\": \"씨앗 무리\",\n        \"kind\": \"collection\",\n        \"description\": \"흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.\",\n        \"appearance\": \"수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.\"\n      },\n      {\n        \"id\": \"silt_flake\",\n        \"name\": \"모래 비늘\",\n        \"kind\": \"primitive\",\n        \"description\": \"물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.\",\n        \"appearance\": \"짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다.\"\n      }\n    ],\n    \"behaviors\": [\n      {\n        \"id\": \"stream\",\n        \"name\": \"굽이치는 물길\",\n        \"tags\": [\n          \"temporal\",\n          \"spatial\"\n        ],\n        \"description\": \"일정한 방향으로 흐르면서도 물길의 굽이는 천천히 자리를 바꾼다.\",\n        \"mechanism\": \"가로 위치와 시간에 따라 완만하게 오르내리는 중심선을 만들고, 왼쪽 가장자리의 중심선 주변에서 씨앗을 흘려보낸다. 오른쪽으로 계속 밀면서 중심선의 기울기를 따라 위아래로 움직이게 하고, 바깥쪽 씨앗일수록 중심선 쪽으로 약하게 당긴다. 오른쪽 끝을 지난 씨앗은 왼쪽에서 다시 태어난다.\"\n      },\n      {\n        \"id\": \"eddy\",\n        \"name\": \"풀어지는 소용돌이\",\n        \"tags\": [\n          \"temporal\",\n          \"spatial\"\n        ],\n        \"description\": \"중심을 채우지 않고 돌아 나가는 입자들이 비어 있는 자리를 또렷하게 만든다.\",\n        \"mechanism\": \"씨앗을 화면 중앙에서 조금 벗어난 중심 둘레의 띠에 흩뿌리고, 안쪽 씨앗이 바깥쪽보다 빨리 돌게 한다. 한 바퀴마다 반지름이 두 차례 느슨하게 늘었다 줄었다 하도록 하면서, 전체적으로는 조금씩 바깥으로 밀어낸다. 띠 바깥까지 밀려난 씨앗은 안쪽 테두리의 임의 위치에 다시 놓는다.\"\n      },\n      {\n        \"id\": \"wake\",\n        \"name\": \"사라지는 물빛\",\n        \"tags\": [\n          \"temporal\",\n          \"stylistic\"\n        ],\n        \"description\": \"방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.\",\n        \"mechanism\": \"각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.\"\n      },\n      {\n        \"id\": \"tumble\",\n        \"name\": \"비늘의 뒤집힘\",\n        \"tags\": [\n          \"temporal\",\n          \"spatial\",\n          \"stylistic\"\n        ],\n        \"description\": \"지나간 자리를 남기는 대신, 입자가 지금 받는 힘을 짧은 반짝임으로 보여 준다.\",\n        \"mechanism\": \"마름모의 긴 축을 진행 방향에 맞춘 뒤, 방향이 크게 꺾이는 순간에는 옆으로 기울였다가 천천히 되돌린다. 기우는 동안 폭을 좁히고 밝기를 높여 비늘이 모서리로 빛을 받는 것처럼 보이게 한다.\"\n      },\n      {\n        \"tags\": [\n          \"temporal\",\n          \"spatial\"\n        ],\n        \"mechanism\": \"화면 위치와 시간에 따라 부드럽게 변하는 노이즈로 흐름장을 만든다. 각 씨앗은 현재 위치에서 읽은 흐름장의 방향을 기존 속도에 조금씩 섞되, 오른쪽으로 향하는 성분은 유지한다. 물길 바깥에서는 흐름장의 영향을 약하게 줄여 중심선 쪽으로 돌아오게 한다.\",\n        \"id\": \"behavior_yoo11bls9nb\",\n        \"name\": \"흩어지는 물살\",\n        \"description\": \"물빛 씨앗들은 왼쪽에서 오른쪽으로 흐르되, 가까이 있던 씨앗들도 물살의 작은 결을 따라 조금씩 다른 길로 흩어진다. 굽이 사이로 무리가 성겨졌다가 다시 모인다.\"\n      },\n      {\n        \"tags\": [\n          \"temporal\",\n          \"spatial\"\n        ],\n        \"mechanism\": \"물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.\",\n        \"id\": \"behavior_56a81dbnmj3\",\n        \"name\": \"갈라지는 물살\",\n        \"description\": \"씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.\"\n      }\n    ],\n    \"alternatives\": [\n      {\n        \"id\": \"settled_light\",\n        \"description\": \"잔상이 이어지는 청록색 물빛을 꼬리 없이 뒤집히는 황토색 비늘로 바꿔, 흐름 속 물질의 무게를 느끼게 한다.\",\n        \"replaces\": [\n          \"drift_seed\",\n          \"wake\"\n        ],\n        \"with\": [\n          \"silt_flake\",\n          \"tumble\"\n        ],\n        \"links\": [\n          {\n            \"kind\": \"member\",\n            \"from\": \"silt_flake\",\n            \"to\": \"drift\"\n          },\n          {\n            \"kind\": \"target\",\n            \"from\": \"tumble\",\n            \"to\": \"silt_flake\"\n          }\n        ]\n      },\n      {\n        \"id\": \"turn_inward\",\n        \"description\": \"화면을 건너가는 흐름 대신 빈 중심 둘레를 맴돌며 바깥으로 풀리는 흐름을 만든다.\",\n        \"replaces\": [\n          \"stream\"\n        ],\n        \"with\": [\n          \"eddy\"\n        ],\n        \"links\": []\n      }\n    ]\n  },\n  \"presets\": [\n    {\n      \"id\": \"crossing_current\",\n      \"name\": \"건너가는 물살\",\n      \"concept\": \"청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.\",\n      \"entities\": [\n        {\n          \"id\": \"drift_seed\",\n          \"members\": []\n        },\n        {\n          \"id\": \"drift\",\n          \"members\": [\n            \"drift_seed\"\n          ]\n        }\n      ],\n      \"behaviors\": [\n        {\n          \"id\": \"stream\",\n          \"targets\": [\n            \"drift\"\n          ]\n        },\n        {\n          \"id\": \"wake\",\n          \"targets\": [\n            \"drift_seed\"\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"hollow_eddy\",\n      \"name\": \"빈 중심의 소용돌이\",\n      \"concept\": \"청록색 씨앗들이 빈 중심을 둘러 돈다. 안쪽의 빠른 회전과 바깥으로 느슨하게 풀리는 잔상이 한 화면에 겹쳐, 소용돌이가 머무르면서도 계속 흩어지는 듯 보인다.\",\n      \"entities\": [\n        {\n          \"id\": \"drift_seed\",\n          \"members\": []\n        },\n        {\n          \"id\": \"drift\",\n          \"members\": [\n            \"drift_seed\"\n          ]\n        }\n      ],\n      \"behaviors\": [\n        {\n          \"id\": \"eddy\",\n          \"targets\": [\n            \"drift\"\n          ]\n        },\n        {\n          \"id\": \"wake\",\n          \"targets\": [\n            \"drift_seed\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"canvas\": {\n    \"id\": \"canvas\",\n    \"name\": \"Canvas\",\n    \"concept\": \"청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.\",\n    \"from\": \"crossing_current\",\n    \"entities\": [\n      {\n        \"id\": \"drift_seed\",\n        \"members\": []\n      },\n      {\n        \"id\": \"drift\",\n        \"members\": [\n          \"drift_seed\"\n        ]\n      },\n      {\n        \"id\": \"silt_flake\",\n        \"members\": []\n      }\n    ],\n    \"behaviors\": [\n      {\n        \"id\": \"wake\",\n        \"targets\": [\n          \"drift_seed\"\n        ]\n      }\n    ]\n  }\n}\n\nDraw the thumbnail for this entity:\n{\n  \"id\": \"silt_flake\",\n  \"name\": \"모래 비늘\",\n  \"kind\": \"primitive\",\n  \"description\": \"물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.\",\n  \"appearance\": \"짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다.\"\n}\n",
+  "duration_ms": 6044,
+  "usage": {
+    "input_tokens": 3545,
+    "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3542,
+      "cache_write_tokens_details": {
+        "ttl_30m_tokens": 3542,
+        "ttl_12h_tokens": 0
+      }
+    },
+    "output_tokens": 217,
+    "output_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "total_tokens": 3762
+  },
+  "response_id": "resp_0518a5ce5368f158006b2a25d4514087d0b9edb0e2bea474fc",
+  "raw_response": {
+    "input_transformations": [],
+    "id": "resp_0518a5ce5368f158006b2a25d4514087d0b9edb0e2bea474fc",
+    "object": "response",
+    "created_at": 1797924309,
+    "completed_at": 1797924312,
+    "status": "completed",
+    "background": false,
+    "frequency_penalty": 0,
+    "presence_penalty": 0,
+    "moderation": null,
+    "model": "gpt-6.2-sol",
+    "access_programs": {
+      "cyber": "standard"
+    },
+    "previous_response_id": null,
+    "instructions": null,
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_0518a5ce5368f158006b2a25d5910487d08aa9ddaf4e49da32",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"thumbnail_code\":\"function setup() {\\n  createCanvas(160, 160);\\n  noLoop();\\n  background('#071426');\\n  noStroke();\\n  translate(80, 80);\\n  rotate(PI / 7);\\n\\n  // Translucent layers soften the rim and warm the center.\\n  for (let i = 0; i < 18; i++) {\\n    const t = i / 17;\\n    const w = lerp(8, 0.8, t);\\n    const h = lerp(13, 1.3, t);\\n    fill(lerp(172, 255, t), lerp(112, 217, t), lerp(43, 141, t), lerp(12, 52, t));\\n    quad(0, -h, w, 0, 0, h, -w, 0);\\n  }\\n}\"}",
+            "annotations": [],
+            "logprobs": []
+          }
+        ],
+        "phase": "final_answer"
+      }
+    ],
+    "error": null,
+    "incomplete_details": null,
+    "tools": [],
+    "tool_choice": "auto",
+    "parallel_tool_calls": true,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "thumbnail",
+        "description": null,
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thumbnail_code"
+          ],
+          "properties": {
+            "thumbnail_code": {
+              "type": "string"
+            }
+          }
+        },
+        "strict": true
+      },
+      "verbosity": "medium"
+    },
+    "top_p": 1,
+    "top_logprobs": 0,
+    "temperature": 1,
+    "reasoning": {
+      "effort": "medium",
+      "context": "all_turns",
+      "summary": null,
+      "mode": "standard"
+    },
+    "user": null,
+    "usage": {
+      "input_tokens": 3545,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 3542,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 3542,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 217,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 3762
+    },
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "input_tokens_details": {
+          "text_tokens": 0,
+          "image_tokens": 0
+        },
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        }
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "safety_identifier": null,
+    "store": true,
+    "metadata": {},
+    "max_output_tokens": null,
+    "max_tool_calls": null,
+    "service_tier": "default",
+    "truncation": "disabled",
+    "image": {
+      "context_compression": "disabled"
+    }
+  },
+  "output": {
+    "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n  noLoop();\n  background('#071426');\n  noStroke();\n  translate(80, 80);\n  rotate(PI / 7);\n\n  // Translucent layers soften the rim and warm the center.\n  for (let i = 0; i < 18; i++) {\n    const t = i / 17;\n    const w = lerp(8, 0.8, t);\n    const h = lerp(13, 1.3, t);\n    fill(lerp(172, 255, t), lerp(112, 217, t), lerp(43, 141, t), lerp(12, 52, t));\n    quad(0, -h, w, 0, 0, h, -w, 0);\n  }\n}"
+  },
+  "app_meta": {
+    "label": "Thumbnail: 모래 비늘",
+    "id": "silt_flake"
+  },
+  "app_state": {
+    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+    "plan": {
+      "title": "물결의 숨",
+      "concept": "입자 하나하나를 보기보다, 수많은 입자가 잠시 같은 방향을 향할 때 드러나는 흐름을 본다. 첫 번째 장면은 화면을 가로지르는 물살을, 두 번째 장면은 중심을 비워 둔 채 돌고 풀어지는 소용돌이를 그린다.",
+      "palette": {
+        "entities": [
+          {
+            "id": "drift_seed",
+            "name": "물빛 씨앗",
+            "kind": "primitive",
+            "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+            "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction pathY(x) {\n  return 80 + 11 * sin((x - 40) * 0.039);\n}\n\nfunction draw() {\n  background(6, 16, 35);\n  const x = (millis() * 0.046) % 188 - 10;\n  strokeWeight(1);\n  for (let i = 20; i > 0; i--) {\n    const a = x - i;\n    stroke(129, 229, 217, map(i, 20, 1, 4, 122));\n    line(a, pathY(a), a + 1, pathY(a + 1));\n  }\n  noStroke();\n  fill(183, 249, 234);\n  circle(x, pathY(x), 3.6);\n}"
+          },
+          {
+            "id": "drift",
+            "name": "씨앗 무리",
+            "kind": "collection",
+            "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+            "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 240; i++) {\n    seeds.push({x: random(-12, 160), v: random(0.45, 1.25),\n      offset: constrain(randomGaussian(0, 9), -26, 26),\n      light: random(65, 225), size: random(0.8, 2), trail: []});\n  }\n}\nfunction bend(x, center) {\n  return exp(-sq((x - center) / 21));\n}\nfunction draw() {\n  background(7, 17, 36);\n  let t = millis() * 0.001;\n  for (let p of seeds) {\n    p.x += p.v;\n    if (p.x > 164) {\n      p.x = -8;\n      p.trail.length = 0;\n    }\n    let x = p.x;\n    let split = 18 * bend(x, 48 + 11 * sin(t * 0.64))\n              + 22 * bend(x, 112 + 12 * sin(t * 0.51 + 1));\n    let y = 80 + 13 * sin(x * 0.045 - 0.6) + p.offset\n          + Math.tanh(p.offset / 2.5) * split;\n    p.trail.push([x, y]);\n    if (p.trail.length > 8) p.trail.shift();\n    strokeWeight(0.75);\n    for (let j = 1; j < p.trail.length; j++) {\n      stroke(119, 220, 212, p.light * 0.36 * j / 8);\n      line(...p.trail[j - 1], ...p.trail[j]);\n    }\n    noStroke();\n    fill(174, 244, 230, p.light);\n    circle(x, y, p.size);\n  }\n}"
+          },
+          {
+            "id": "silt_flake",
+            "name": "모래 비늘",
+            "kind": "primitive",
+            "description": "물살을 빛의 선이 아니라 뒤집히는 작은 퇴적물로 보여 준다.",
+            "appearance": "짙은 남색 바탕 위의 작은 황토색 마름모 하나. 중심은 밝고 가장자리는 흐리며, 꼬리는 없다."
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "stream",
+            "name": "굽이치는 물길",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "일정한 방향으로 흐르면서도 물길의 굽이는 천천히 자리를 바꾼다.",
+            "mechanism": "가로 위치와 시간에 따라 완만하게 오르내리는 중심선을 만들고, 왼쪽 가장자리의 중심선 주변에서 씨앗을 흘려보낸다. 오른쪽으로 계속 밀면서 중심선의 기울기를 따라 위아래로 움직이게 하고, 바깥쪽 씨앗일수록 중심선 쪽으로 약하게 당긴다. 오른쪽 끝을 지난 씨앗은 왼쪽에서 다시 태어난다.",
+            "thumbnail_code": "let seeds = [];\n\nfunction center(x, t) {\n  return 80 + 24 * sin(x * 0.029 - t * 0.66)\n            + 7 * sin(x * 0.055 + t * 0.32);\n}\n\nfunction setup() {\n  createCanvas(160, 160);\n  for (let i = 0; i < 190; i++) {\n    seeds.push({ x: random(-8, 168), offset: randomGaussian(0, 13),\n                 speed: random(28, 54), shade: random(75, 220), size: random(1, 2.4) });\n  }\n}\n\nfunction draw() {\n  background(8, 18, 37);\n  const t = millis() / 1000;\n  const dt = min(deltaTime / 1000, 0.04);\n  noStroke();\n  for (const s of seeds) {\n    s.x += s.speed * dt;\n    s.offset *= exp(-0.19 * dt);\n    if (s.x > 168) {\n      s.x = random(-12, -3);\n      s.offset = constrain(randomGaussian(0, 22), -44, 44);\n    }\n    fill(149, 235, 220, s.shade);\n    circle(s.x, center(s.x, t) + s.offset, s.size);\n  }\n}"
+          },
+          {
+            "id": "eddy",
+            "name": "풀어지는 소용돌이",
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "description": "중심을 채우지 않고 돌아 나가는 입자들이 비어 있는 자리를 또렷하게 만든다.",
+            "mechanism": "씨앗을 화면 중앙에서 조금 벗어난 중심 둘레의 띠에 흩뿌리고, 안쪽 씨앗이 바깥쪽보다 빨리 돌게 한다. 한 바퀴마다 반지름이 두 차례 느슨하게 늘었다 줄었다 하도록 하면서, 전체적으로는 조금씩 바깥으로 밀어낸다. 띠 바깥까지 밀려난 씨앗은 안쪽 테두리의 임의 위치에 다시 놓는다."
+          },
+          {
+            "id": "wake",
+            "name": "사라지는 물빛",
+            "tags": [
+              "temporal",
+              "stylistic"
+            ],
+            "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+            "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n}\n\nfunction draw() {\n  background(8, 19, 39);\n  let t = millis() * 0.001;\n  for (let i = 0; i < 14; i++) {\n    let speed = 24 + 5 * sin(i * 2.4);\n    let x = (i * 47.3 + t * speed) % 168 - 4;\n    let y = pathY(x, t, i);\n    strokeWeight(0.8);\n    for (let j = 19; j >= 0; j--) {\n      let age = j * 0.055;\n      let a = x - speed * age;\n      let b = a - speed * 0.055;\n      if (b < -4) continue;\n      stroke(107, 224, 215, 160 * sq(1 - j / 20));\n      line(b, pathY(b, t - age - 0.055, i), a, pathY(a, t - age, i));\n    }\n    noStroke();\n    fill(175, 249, 232);\n    circle(x, y, 2.5);\n  }\n}\n\nfunction pathY(x, t, i) {\n  return 80 + 17 * sin(x * 0.036 - t * 0.55)\n    + 27 * sin(i * 2.4) + 5 * sin(x * 0.023 + i);\n}"
+          },
+          {
+            "id": "tumble",
+            "name": "비늘의 뒤집힘",
+            "tags": [
+              "temporal",
+              "spatial",
+              "stylistic"
+            ],
+            "description": "지나간 자리를 남기는 대신, 입자가 지금 받는 힘을 짧은 반짝임으로 보여 준다.",
+            "mechanism": "마름모의 긴 축을 진행 방향에 맞춘 뒤, 방향이 크게 꺾이는 순간에는 옆으로 기울였다가 천천히 되돌린다. 기우는 동안 폭을 좁히고 밝기를 높여 비늘이 모서리로 빛을 받는 것처럼 보이게 한다."
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "화면 위치와 시간에 따라 부드럽게 변하는 노이즈로 흐름장을 만든다. 각 씨앗은 현재 위치에서 읽은 흐름장의 방향을 기존 속도에 조금씩 섞되, 오른쪽으로 향하는 성분은 유지한다. 물길 바깥에서는 흐름장의 영향을 약하게 줄여 중심선 쪽으로 돌아오게 한다.",
+            "id": "behavior_yoo11bls9nb",
+            "name": "흩어지는 물살",
+            "description": "물빛 씨앗들은 왼쪽에서 오른쪽으로 흐르되, 가까이 있던 씨앗들도 물살의 작은 결을 따라 조금씩 다른 길로 흩어진다. 굽이 사이로 무리가 성겨졌다가 다시 모인다.",
+            "thumbnail_code": "let seeds = [];\nfunction setup() {\n  createCanvas(160, 160);\n  noiseSeed(17);\n  for (let i = 0; i < 120; i++) seeds.push({x: random(160), d: randomGaussian(0, 10), v: 0, u: 1});\n}\nfunction bend(x, t) {\n  return 80 + 17 * sin(x * 0.035 - t * 0.6);\n}\nfunction draw() {\n  background(7, 18, 38);\n  const t = frameCount * 0.016;\n  for (const p of seeds) {\n    const y = bend(p.x, t) + p.d;\n    const n = noise(p.x * 0.024, y * 0.045, t * 0.35);\n    const core = exp(-sq(p.d / 28));\n    p.v = lerp(p.v, (n - 0.5) * 5 * core - p.d * 0.023, 0.14);\n    p.u = lerp(p.u, 0.65 + 1.3 * n, 0.12);\n    const x = p.x + p.u;\n    const d = p.d + p.v;\n    const yy = bend(x, t + 0.016) + d;\n    stroke(103, 221, 211, 78);\n    strokeWeight(1);\n    line(x - 3 * p.u, yy - 3 * (yy - y), x, yy);\n    noStroke();\n    fill(174, 246, 230, 210);\n    circle(x, yy, 2.2);\n    p.x = x;\n    p.d = d;\n    if (p.x > 165) {\n      p.x = -5;\n      p.d = randomGaussian(0, 9);\n      p.v = 0;\n    }\n  }\n}"
+          },
+          {
+            "tags": [
+              "temporal",
+              "spatial"
+            ],
+            "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+            "id": "behavior_56a81dbnmj3",
+            "name": "갈라지는 물살",
+            "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+            "thumbnail_code": "function setup() {\n  createCanvas(160, 160);\n  strokeCap(ROUND);\n}\n\nfunction pathY(x, t, side, offset) {\n  const bend = 79 + 11 * sin(x * 0.041 + t * 0.45);\n  const opening = 56 + 11 * sin(t * 0.65);\n  const u = constrain((x - opening) / 55, 0, 1);\n  return bend + offset + side * 23 * u * u * (3 - 2 * u);\n}\n\nfunction draw() {\n  background(7, 17, 34);\n  const t = millis() / 1000;\n  randomSeed(42);\n  for (let i = 0; i < 115; i++) {\n    const x = (random(180) + t * 31) % 180 - 10;\n    const offset = random(-8, 8);\n    const side = offset < 0 ? -1 : 1;\n    const light = random(105, 235);\n    const y = pathY(x, t, side, offset);\n    stroke(116, 218, 204, light * 0.32);\n    strokeWeight(0.7);\n    line(x - 4, pathY(x - 4, t - 0.13, side, offset), x, y);\n    stroke(174, 245, 226, light);\n    strokeWeight(1.5);\n    point(x, y);\n  }\n}"
+          }
+        ],
+        "alternatives": [
+          {
+            "id": "settled_light",
+            "description": "잔상이 이어지는 청록색 물빛을 꼬리 없이 뒤집히는 황토색 비늘로 바꿔, 흐름 속 물질의 무게를 느끼게 한다.",
+            "replaces": [
+              "drift_seed",
+              "wake"
+            ],
+            "with": [
+              "silt_flake",
+              "tumble"
+            ],
+            "links": [
+              {
+                "kind": "member",
+                "from": "silt_flake",
+                "to": "drift"
+              },
+              {
+                "kind": "target",
+                "from": "tumble",
+                "to": "silt_flake"
+              }
+            ]
+          },
+          {
+            "id": "turn_inward",
+            "description": "화면을 건너가는 흐름 대신 빈 중심 둘레를 맴돌며 바깥으로 풀리는 흐름을 만든다.",
+            "replaces": [
+              "stream"
+            ],
+            "with": [
+              "eddy"
+            ],
+            "links": []
+          }
+        ]
+      },
+      "presets": [
+        {
+          "id": "crossing_current",
+          "name": "건너가는 물살",
+          "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "stream",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hollow_eddy",
+          "name": "빈 중심의 소용돌이",
+          "concept": "청록색 씨앗들이 빈 중심을 둘러 돈다. 안쪽의 빠른 회전과 바깥으로 느슨하게 풀리는 잔상이 한 화면에 겹쳐, 소용돌이가 머무르면서도 계속 흩어지는 듯 보인다.",
+          "entities": [
+            {
+              "id": "drift_seed",
+              "members": []
+            },
+            {
+              "id": "drift",
+              "members": [
+                "drift_seed"
+              ]
+            }
+          ],
+          "behaviors": [
+            {
+              "id": "eddy",
+              "targets": [
+                "drift"
+              ]
+            },
+            {
+              "id": "wake",
+              "targets": [
+                "drift_seed"
+              ]
+            }
+          ]
+        }
+      ],
+      "canvas": {
+        "id": "canvas",
+        "name": "Canvas",
+        "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+        "from": "crossing_current",
+        "entities": [
+          {
+            "id": "drift_seed",
+            "members": []
+          },
+          {
+            "id": "drift",
+            "members": [
+              "drift_seed"
+            ]
+          },
+          {
+            "id": "silt_flake",
+            "members": []
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "wake",
+            "targets": [
+              "drift_seed"
+            ]
+          }
+        ]
+      }
+    },
+    "outputs": {
+      "canvas": {
+        "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+        "notes": "‘물결의 숨’은 별도 조작 없이 재생됩니다. 두 굽이가 천천히 자리를 바꾸는 동안, 520개의 청록색 씨앗이 오른쪽으로 흐르며 위아래로 갈라집니다. 짧은 잔상은 씨앗이 지나온 방향을 드러내고 곧 사라집니다."
+      }
+    },
+    "size": {
+      "w": 800,
+      "h": 800
+    },
+    "positions": {
+      "canvas": {
+        "stream": {
+          "x": 638.6655260906758,
+          "y": -28.691189050470484
+        },
+        "wake": {
+          "x": 639.0340015484544,
+          "y": 230.48032486701533
+        },
+        "drift_seed": {
+          "x": 264.6276098503777,
+          "y": 322.19446909608064
+        },
+        "drift": {
+          "x": 0.2220777667710081,
+          "y": 57.43744473702435
+        },
+        "behavior_yoo11bls9nb": {
+          "x": 403.8916503293041,
+          "y": -239.1638089393794
+        },
+        "behavior_56a81dbnmj3": {
+          "x": 356.1490973229437,
+          "y": -29.40792518431229
+        },
+        "silt_flake": {
+          "x": 969.0340015484544,
+          "y": -239.1638089393794
+        }
+      }
+    },
+    "lens": {
+      "presetId": "canvas",
+      "concern": "좀 더 퍼지게 해줘",
+      "annotation": {
+        "size": [
+          800,
+          800
+        ],
+        "marks": [],
+        "notes": "Attached: the current frame of the artwork.",
+        "images": [
+          "data:image/jpeg;base64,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AAAJjpdX19iAAk3J7YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/2Q=="
+        ]
+      },
+      "analysis": "",
+      "cards": [
+        {
+          "title": "좀 더 퍼지게 해줘",
+          "summary": "",
+          "node_ids": [],
+          "tools": []
+        }
+      ],
+      "built": {
+        "0": {
+          "zoom": {
+            "id": "ttzbpjwne9o",
+            "mode": "debug",
+            "query": "좀 더 퍼지게 해줘",
+            "aspects": [],
+            "from": null,
+            "annotation": {
+              "size": [
+                800,
+                800
+              ],
+              "marks": [],
+              "notes": "Attached: the current frame of the artwork.",
+              "images": [
+                "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAMgAyADASIAAhEBAxEB/8QAGwABAAMBAQEBAAAAAAAAAAAAAAECAwQFBgj/xABCEAACAgIABAQEAwYFAwQBBAMAAQIDBBEFEiExE0FRYSIycYEGFJFCUqGxwdEVIzNy4WKC8BZDkvFTJCU0RHOi0v/EABkBAQEBAQEBAAAAAAAAAAAAAAABAgMEBf/EACMRAQEBAAIDAQADAQADAAAAAAABEQIhEjFBUSJhcTKBofD/2gAMAwEAAhEDEQA/APySAD6TygAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXUACVF+qX1ZZQj52xX2YNUB3cLxuHX5sKs7ibw6Jc3NcqJT5ej10XV9dL7nC9bem2vLaBLoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALqvznJQX6v9DSduP+U8CGLHxOdS8dzlza09x1vl12fbfTuDWAAAAJ68kWVk18stfToAhCc1JwhKXKtvS3pepU3qzMyqNkKsq+EbYOuxRsaU4vvF+q9jAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASnrt09yAAAJhGU5csIuT9EgIB1ZeFPGxMbJnfjT8fm1XXcpWV8rXzxXWO99N9zlBLoAAAAADfsgAJ+H3X8SeTfyyi/vplQBMoyi9STT9yDWGTfDHsx4WyVVuueG+j09oyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABLYAFlyrv8T/AIEytm48u+WPouiKAGAAAAAAAAAAAFoxhL9vl+qKgDeOHkzrnZVTK2uuPNOVa5lFer12XVdzAvVdbUpqq2dasjyTUZNc0d70/VdF09igJv0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0or8Rtylywj80vT/kDMHfxLi2Vm4OFw+bgsPAU440FXFSipy5pbkluW316t68tHACb9AAAAAAAAAAAAAAAAASot+31ejSuurnStu5Y7+JwjzNL2XRP9QayAlrmfK21vo2tMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMVt+i82TOfMlFLUV2RUAAAAAAAAAC9dfMuaUlCHq/6epRaXXuJNye29gdmdkYNmHiUYuAqLaVNXZDtlKWRt7TcX0jpdOn36nGACTAAAAC9NNl1saqoSnOT1GMU5N/RICgLJ1rupS++jSV0XjypWPVHc1LxNPnWk+m99uv8EBiAAAAT9gALKUfOtP7s0seK8aPJG5X875ttOHLrprz3vYNYgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWdc1XG1wkoSbjGWuja1tb9tr9UBUAAAAABpi4+RlXxoxaLb7pb5a64OUnpbekuvYzAEqLfXol6sgLbeltsDSPhR78036Lojs4RxriHB8+rP4VcsPJq3yWVxTktrT6vfl/M5a8fqndZCmPnvq/wBF1OjjNXDKOJW18LyrsvEWuS2yHI5dFvp9dkZuXq9uGUnKTlJtyb2231ZpTRffJRppssb7KMWyYW8vyRin/t2/4l3kXSWpSk16Sm9foVbatxbh2bwrOng8QoePkwSc6pNc0draT12evJ9TlN8iyeTfK/IyIysm9ylptsvi04U56vyrYR5ZPcKebqotpd13elvy3shuTtyg6YU1y/8AbyG/Zf8Anmd/CuH4F3EMeOfDiVWJK2KunVUpSjDa20vXT/kVLzkeOEmz3cv8P5ObxPiP/pvhvFcrh2NGd0ZW0/5kKV+1Pl6I8R1zX7Ev0Is5S+kOMl3TRBeubi+k5RNoNTWpU12/7Hyy/wDPsUtxzA9Hj1HC6LsaPC7syxSxa55Cya1Bwua3KMdd4rpp9NnnEWXZoAtefQlxaW+69UUQAAAAAAAAAAAAAAAACej79CeRvrH4l7AVAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF6KndaoKUYrzlLtFer9icuFNWXdXj3+PTCyUa7eRx8SKfSWn1W110DWYBZJR6yW/RATGKS5p9vJLuxZZOaSb1Fdorsvt9ir5py822bUXzxLY2483G+D3Gafyv2CMAAFCYpd5PS/iIxcn07eppGSh8i3L1fkEtb0+JCKlGf5aHR7T+J++/7Hq4HDuKT4Hmca4NG2nExKXTm2+IoufiNwcUu7i4tJr6/Q8/FwrbsLJzuamSxoxly22KLmpS5fgi+s9N9ddF5mUrp8rjk5Fk4y1uqMtReu2/L/7I53v05Fpd+vsT4kl0j8P0PU49wvieHiYHEM3hMuH42bXL8tLlaVyg+WT03vfbfbfR+e35IdJZZpr1eiycF5OX8CvclJebKq6vlGqdcY1qM0k/gTfdPo31XbyK11WWf6dc5/7VsvCyEOqhtnRRblXyVeNjytl2UVBzf6Bm2z0zjg371Lwq/wD/ACWxj/Nnf+LeC/8Ap3i/+HLi3DOKrwoW/mOH3O2p8y3rel1X0NPxdifiLhHEFwf8QRtoyKKYxVLnGSjW3zpJxbTW23rfc8SMZS+WLf0RE47e96Sp+y/QtGxLvBF4Yl865z1CMYR5nz2Ri2vZN9X7LqYJN+RWuq9rgv4gzuEwy48PzcnEeXQ6LZVWSi3BtN9pL019NnDRjY1kko8Rrqbet2wlFL9EzkUJeUWw4tfNBoM+M+Pd4T+FuP8AH+Jww+EY64tlW75VRdGcpaXfq9rovPR5GfiZGBn5GDmVToyca2VN1cu8JxepJ+6aZfhefmcMzq87hublYOXVvw78e1wnDaaepRaa2m19GytnPk3Ttst8a2cnKcpT+OTfVt77shPKXv0XXX5PI77Z5HJBQhzTbcYrslvyXoUdUPBnYropxkl4ck1J7328tLRaWNJS5duMv3ZrTFnjVNRyKm1/1L79GVd/GBMZSg9r/wCzrupwP8NqyK81vJlbKE8Z1vcIpLU+bs9tta7rXuczhKK5l8UfVdgu63xqcfJ8TmyacScK5TXi83LY0t8sdJ6k9aW+m33RylklLz0/ciUXF6a0CIALKDkvg6v08wqoAAAAAAAAAAAAC6tb+eKn9e/6msY4U8a6buuqvik66/DUoz69U5bXLpdez37HOAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMU5PSIJb6cq7efuBac0oeHD5fN+cmUAAldOr7+RHVsACd6Wl92QAAC9WCdLvL9AJSlPouy7+iLqUK/l1OXq10X0Xn9zbHxnbBW32Rx8ZP5mtt/7V5v+Huev+Oc78KZPGarvwbwnM4bgxx4RnXl3eLN2rfNNPb0n0++9JdlGPLbjxlGc/wDMus8KLW9vrKS9l/4i0cuGP/8Aw6lGX/5ZpOf1XlH7fqckm5NuTbb7tgq+P63zc3MzrFZm5eRkzXaV1jm1+pgWjBNpPbb7Rj1bPX4HiYFmZ4fF+Jx4Tj+HOXiRpd1nMotxXKuq29LyIWzjHnSwcuOFHMlU1TKzw4ttbctb7d+3nrQqorUl+ZuVcd9ddZa+n99GLnJ76vr39ypVyuvNli05t1fD5u/HjNqq62lRnOO+jcdyUW/TbMp35NseWVtko+m+n6GIbb7sGNr535F0rsm92WS+adlnNJ66d+4UKv28lf8AbFv+xiAY9PgsOAvimOuM5HEVguX+e8WqHiJdfl5pa9PL1POu8Lxp+C5urmfI5pKXLvpvXmVAJOwmM5x+Wcl9GQArrxs66qu+tQosV9brk7aoycU2nuLa2n07nK4yS3p6IJjKUXuMmvowmZ6bfncz/D3w/wDNW/lHarfBc3yc6TSlrtvTa2U8a7m5nZJvSj8T3tJaS6+WkiY3Rf8Aq1RmvVfC/wBUXujjc0Pyttj3Hc43QUeWW+yab2u3Xp9CH/hfDhiZWVVTk3RwoznGM73GUoVpvrKUYpvSXXUU306Ixsax8myNFythGTjGai0prfR6fk/RiVaUlGadbfbfZkTrnBbnHcfVFSY6sy7h9uFiRx8SyrKjz/mrHZuE238PLHySXfr3fkYVv4dNKcX6/wB/Iy5W1uPX+aJrnp99P1/uDOmzxedOVD5tdXB/Mvt5nN1jLzTR1yu5bnKdari5Nw8Nv4F6Rb29fXZ9BwvH4NxOEFxSnOhGrxLMniGJDn1DS5OatLp8XeTfZoM3nePt87T4WTKNdrjVZJ6VvaP/AHf3NeP8LyOC8Xv4Xl2Y9l9DSm6LVZDbSelJdHrenrzTOfIxbqIqco7rl8s11jL6MxDU/ZegABoAAAAAAAAAAAAAAABKlL2/QsrJL9mD+sUUAMaq5ftUVS+zX8mdNeVgLhuVRZwuEsmxw8HIV014Om3L4d6lzJpde2uhwgJ4wAAUAAAAAA013BMZNdmBANIyql0sg4+8P7HVgcKy+JZdWJwuDzci6ahXTUv8yUm9JKPdv6bCXlJ7cIL5FN2NkWY+RVZTdVNwsrsi4yhJPTTT6pp+RQKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJim2klts1i66viklbP0fZfX1Mt6Wl+pAM1e62y6fPZNyf8iK65WPUV0Xdvol9WFGMes+/ohOyUlrtFdorsgn+Nc2rHqnXHGyvzKdcZTag48s2usevfT6b8zJJL5n9kVAVqrJJahqteq7v7lVOMPlipP1l/Yp3JTS7Lf1CY2ybsvNl4+RZZc664w5pPfLCKUYpeyWkkYEyk5d3sgLAAAAAAAAAAAAAA17on4o9109yCYycezA6KLI65VNQ3+zNc0H/Y9HhnD78zPxsPFUaLsm6FNaun/kTnJpR+N9I+fVvWvM8hOD+aLT9Y/2PQxMni1XBeI4WFkzfDbvDszK4tcsuWeoNp9d80umvUjnyn476/w/HJ4hxTCjxDh+JfwyNkrZzyN02eHLlfhyW+bb7a6NeZ4+bj240K/zFSVl0I21zjYmpQe+rS89r21p7RygNTjZ9a0XOHwyipwfeLPWxuIZfDr87I/D91+LiZVc6LKvEU5eFL9iT0t/XS9jxDp4bmWYOdTl1RhKVU1LlsjzQnp75ZLzi/NA5cdaV5uZ+ThhwybZ4sJuxY0pNwUmkm1H10l17k42F/iNsKuHxcsmclGOP5yb8o+vl07l+JZq4pxLIzsmujFtyLZWp49fJVFt70orsl2X2J49w/iXDbcSviWNGiduLXfS4qP+ZVPcoT2u+0+jfXWgz/6rizca/CzL8PKqlVkUWSqtrl3hKL00/o0ZfU9HiXFFm8Nw8WeFjQux3Y7MqMf83Icpb+N+euiX/J5wbm52lxetrqiCYycXtPRovCs7tVy//wBX/Yq7jIGuZj24mVbjXcniU2SrnyTU47T09Si2mvdPTMgAAAAAAAAAAAAAAAAAAAAAAAAAAAFqbLKbYXU2SrshJShOL04tdU0/JlQBM5SnNznJylJ7bb22yAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABaqDssUE0tvq32XuwKg2zqa8fNuoqyasquubjG6tNRsSfzLaT0/dGIAAAAAAAAA0qhHpO3fhp9dPTl7IrFL5pdv5kTk5Pr2XRL0AgAAAAAJ3rt+pAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACYycfdeafmaQSfyLfrBvr9jIRbjJSi2mntNeQLG0seTjKVScuX5o6+KP1RibSyL7MqeVK6bvnNzlY31lJvbbZ6zl+Hsn8P2TyZZmPx15MYwVcI/lnTrrKS+ZS3+76dupGdseGC10FXdOtWQsUZNKcN8stea310VRWkxevPRZxT7rl35rqmUaa7otCbi+j+z7MIiUJR6tdPVdiDrxZxVsZQlCme+nPFTqb909r9dluOcMyOD8Ss4flSplbWotumxTi00mtNezITl3jiACW+xVAH07gAAAAAAAAAAAA6eaAAslF/ta+qJVM38iU/8Aa9lAAknF6kmmvJg1uycm+uqq7ItthTFxqjObagm22op9ltt9PNmQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFOT0gJjFyeorbNJzUIOup9/mkv2vb6FZSSjyQ7eb9SgT2AAKAAAAABKS7vsQGAbbALQivml0j/MCpMIynJRjFyk3pJLbbJl8dj5IKO+0Y76fqb4+TZg2xuxLp1ZMHuN1cuWUH/0tdU/cJa5gAFDbBxp5mZVjVyrhKySjz2S5YR35yfkl3bK0VStlpdvoelLK4ZTwTJ4esGV2bZbXKvLje4xqjHm5o8mtT5tp7bWuXp3ezPK/I8/Px3iZ1+K7qb3TbKvxKZ89c9PXNGXnF62n5oxADQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKktaktr+RAAu6peE7Y/FWmot+je9J/oygAFoT5ejXMvQ2hRG7/AEZfF+6+5zgJZ+NbacjGcfFrnXzx5o8y6SW2tr1W019iYuizpPdUv3ora/Q3Wc78mmfEYzyqq1CElCShN1x0tKWnp66bal9Gca5X36P1QTv66Xw7Lkuaip5MP3qfjX311X3OU7OF5vEeFZtfEOGZmRiZFT3C/HscJR8u66ra2jLxFdc55PNZKctzmn8b33fXuwS36yjOS6dGvRrZZOmXzRlB+seq/R/3JyYVrIt/LeJKhTfhuaSly76cyXRPRmn6pP6hfbqlg/8A7fbmwysWVddka3W7VG18yk9qD6tLl6tdFtepyF4+E/m5o/TqaQxXZ/o21zfpzaf6MG57YAAKAAAAAAAAAAAAAABPR+egIBLi13XT1IAAEpb7d/QCAGmnpgAAAAAAAAAAAAAAAAAAAAAAAAAlslvppdiGwAAAAAAAAAAOnEpxZ4+RZlZE6ZRr3Qo183iT2vhfXotb6gtxzAACUl3fYNuTIfUb6aAs5aXLHz7sqAAL01yskklsrCLk9GkreWPJX0Xm/UJf6WyJyrcqItJRfLJpp717ry+hgAFkwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnoACyUZeai/fsyJRlF6kmmQa15Eo0WUuuuamklKS24dU/h9O2vpsDIlRbXTqQF0AE7X7S+6LxnCXS2L/3R7/8nU+HXLhsuJQlVLFjaqnNWxUlNptLkb5n0T6pa9wlrlhGafNVJtr0emXjdV4Vsb8dTscdVzjLlcJbXVrs+ia107730Ea1KPNptL9qHXX1RrGu6cHKMI5Va7uPWS/qvuEtjnhOUWnGXbsmdOPfiuyCzcZzhzLm5Xyya89SS6fdM3xcHheRwrMy5cU/K5NHK68Wyvbt29fDJPy+h50eeK+F7Xt1InVdXEace7PyLOFU2Qw5WN0VTtVlkIN/CpNJbevPSOW6m6nk8aqyvnjzR54tcy7bW+66MmdnPbKyUIrmk3qC5Uvp6HXlZdufjVxy+JX2flKVXjV3NySjzb5IvyXxSfkun0C9xwA2zsXIwc2/Cy6pU5GPZKq2uXeE4vUk/dNMxK0AAAAAAAAAAAAAAAARk12ei+4S+Zcj9Uun6FABedUox5vmhvXMuxQtXOdcuaEnF9uhrnZCysjxo41GOuSEfDpi1H4YqO+rfV62/dsHatdsfluhzx9V0kvozqw+E5nEbo1cJou4hbPtTRW52/8AwXV/VbRwHdwHi/EuBcUq4pwjMsw8ynfJbDW1taffo+jIzZc/i47YTqslVbCUJwbjKMlpxa7pr1Kl77bL77LrZudlknKcn3bb22UK0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMVt9ei8wL0VuyaSjKW2koxW3J+i9yLHOVnLKLUl8Kjrt7EylyrSXXXT2X9yYy8FbX+q/P93/AJ/kEdeSuGV8HqpjXkviquk7bPFi6fD0tRUdb5t76711/TzwAsmAAABLYAEuXTlXb+ZAAAAAAAAAAACKcnpJt+xtCqvUvGvUGotxSXNt+SfoDWIBKjJ9ot/YCAW8Kz9yX6CVVkfmrmvqgbFQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdH7AAGmnp9ASpNLT6r0ZZKMvllp/uy/uBWMpRkpRk4tdmmdfEuJ5vEc1ZuVdzZCjGKnGKh0itLto5pQ1LlknCXv2KyjJLbXT1CZK7cnid2ZOEuIRWTKFca4z+WajFaS2u+vfZ28TxeAV8B4dl8O4nfkcRunaszDnS4/l4prw2p9pbW37e3n4gInhPjvwa6cm9Uzux6+fa58huKh077icka4z+WxJ+kugjdJdJxjYvSS/r3NcqeDLGo/LU5FeR8XjudilB9uXlWtrz3tspllYSVkpOcuaUm9tvu2Vaa7l43Wx7TkvuaSzcqSgnfP4FpaevNv79WF7YyjKOuaLW1tbXdEHbxjiudxe+q/Pu8WyqqNMHyqOoR3pdF7s4gs36AAAAAAAAAAAAAAAAAAAAAAAAAAAANAN+q2Skn2lr6kACXCSW3F69SCYylF7jJp+zLxukvmjCf+6KB2zB1Z2TjX1Y0KMCrFnVDlsnCcn4r3vme29P6HKCAAAAAAAAAAAAAAAdnCbKcbMqzcnHryaabFJ0WPpa098r9vX2BbjjRZPlW/0X9TXMtryMy/Irohj12WSnGmD+GCb2or2XYwb29sHtKeuvmQXhGDhKVkpR6fBqO+Z+j69F7lAAAAAAAAAAAAAAAAABK0u/X2IAEuTa0ui9EQWhCU/lX1b6JGijjw62WSsf7tfT+L/sE3GS37InSfef8AM34pdiX59tuDhvDxpNeHQ7XY4LX7zS316/c5gsaqup1Tk70px1yw5X8XXr18ikJzh8kpL6MqAY67uIZF2DXhXeHOqu2VsX4cVZzSUU9z1zNaiujel1aXV7wjXGfyWJP92XT+PYiNkl0aUl6SWz0+B4vBc/Jsr4lxGfCoRpnOM1U7lOSXSCS0037sjN/jHl2Vzrly2QcX7oqd/Bs+vCzqJ5uHHiGHCalZi2TcVNeaTXWL90Z8ZyMTK4tlZOBh/k8a22U6qOfm8OLfy7Cy3crkAWn7BpruVQAAAAAAAAAAAAAAAAAAAAAAAAAAXhbOK5eko/uyW0aZV9c8y23FoWNTKbcKVNyUF5Lb7/VmABjaLqs0pR5X6x/s/wDg14ph04cseNWbVleLRG2fhxa8KT38D35rpvXTqcheF04Ll2nH92S2gmX4oFrzOmE8KzpdXZS/3qviXf8Adf8Ac6/xRgcK4bxT8twfjkONYvg1z/Mwx50rmlFOUOWXX4X035+3ZQ8u8cGTTXUqnXlU5HPDmkq1NeG9tcsuaK69E+m1prrvaWQBVAAAAAAAAAAgALcjfbqVaa7poAAAAXuABZQ5vke36eZV9Hpg7eG5GEsmC4rj25ONpqSpmoWro9ak010eu6YS7HEAAoAAAAABdOwJS32fX3AlOL+ZfdFlVzf6c4yfo3pmck4vTTQA3z8PKwMqeLmUTovhrmrmtNbSa39mjAmyc7Judk5Tk+rlJ7bIBAAAAAAAAAAAAAAL0VW32Kumqds2m1GEW3pLb6L2TZRJt6S2z1OE8Qz+C5Ep8LyLKM2yuVU51vrGElqUPfaemE5XPTm4RhS4jxLHw1dTQrrIwdt01CutNpc0pPslvbfkivEabKMqVE51SVfSPh2xsjr6roXssjj1eFXpyfzPXuc0dfNPbX82Em26uq6fys7LLZxt2vCgoJqS823va8tdHv2MopPq+y7ms6ciVKy5U2KiU3WreV8nMkm4p9tpNdPdGa0+r3yry9Qq8HytXTSevki10f8AwUtm7LJWSUU5NtqMVFdfRLovoiJScntkBZAAAAAAAAAAAAAAAAAlaXubUquicbL1ztNNVev19jXjWf8A4nxO7O/KYuI7dN040OSuLUUnpeW9b+rYTe3JKUpdG+i7IgHdwrhd3EL/AAldi4seSU/FyrlVD4YuWtvu3rSXm2gtsntwgAB0LRcf3mvtsrolRb7a/UDroqhbVdNvHlGqHO92qEmtpaipfM+vZddbfkejwjgmPxbD4jk0cX4fiPBxpZEqc23wp3Jfs19GpS7JLab30PDcZR7xa+xMZR/ajtfoyMXjflbKvcdtKcPVPt9/L7m2PwvJy4ZFmFB2xx6Xfcm1GUK1rcur6rqu3qZ49M3NWYlic0+kXpP+z+n8Dr4ldxHG4tdbxfhcK7r4ym8e/GdMVzxaUowjy61va102lvfUG3enlExeujW0QCtrSh05o9Y/y+pUmEnGW0b1Y7yYzlQ4KVcHOcJTUeiXVrb6/RdQm45wAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFnW1Jxco7T10kmXjQ5ftQ/wDnH+5kEm+yYHoX8HzaOFV8UuqcMO26VELdxalOKTa0nvs111o5I1VvtkVr6pr+hTkn+5L9CPij6oMyX9ddOFZbONdVmPOUnpJWRTb+7R2cT4HmcLvyKOJY35aeNd4F23tRs03y7jtPom+h5cLpRfWNcv8AdBM6Ls2m3Dqx3w7FrnXOUnfXzKyaaXwvbcdLXTSXd9wzZy163APwvf8AiTi2BwjgVmLPNydxauzIQUpdX05lFr4UunVt9vQ8biGBk4OdkYd8F4uPbKqfI1Jc0W09Nd10L4MeG25VNeZdk4tErIq22utWuEd/FJR3HbS662t+pjCahOSovshGW47fTcX66fp5EJ5S+2LTXdNA7aYXtfDFWx/6ZHdg4WJk20rNjPBostVUsqyp+HBvXdx6dF11oq3njxE2ntNpmtd8o/NGM16M9HiuFwuGJVZwzMndbCcq8iNjik25S5HX5yjyxW20tNr1PKlGUfmi19UFlnJ1wWFdpScqZer7f+fZfU9D8X/hy/8AD12E5XRycTPxYZWLeklzwkuu0m9NPa1v0+h4ZLcmkm20lpexDxsvVQAn6oso83yvb9PMrSoDTT0wAAAAAAAAAAAF6bZVyTSjJJ75ZrcX9igAE8rfZb+hALK2xftN/XqBUGqyJr9mp/WqL/od/C+O5vDq82GNXh6zMWeLY540JNQnrbi9dJdO/ddQlt+PLAAUALVVyslqK6Lu30S+oFQd+Xbwz/CqMbHxbHnQtlK3Kdj5bINLlioeWnvr57OAEugBrTCKXi2fKuy/efoC3HVwyyXD7auIf+/XJToTimuZPabT6NH1HAvxlxr8Mfiaf4wrnRZx3Kcp6sq1Xyz7uUY67+S+/fR8tU41p5uQoye/8qp70/8Ahfx/U47bJ22Sssk5Sk9tsjjeE53v/wC/onJ2WSnLSbe3pJL7JFq4+LPTajFd36Iok5PSLSlqPJH5fP3ZXV05PEMq7Dr4esi5YNM3OvHdjcIyfRy5e3M/U429/QF6K3bYop6XeUvKK9WDJI9X8H/4RVxzHzfxDhWZvB8ee8uiu3w52RaaUYtNPe9Po10T6o5OPW8Ov43nXcHxbMTh1mROWLRZPmlXU5Pli3120tLu/q+5jl3Rly01P/Ir3ydNOX/U/dmBEk78qAArQAAAAAAAAAAC6llLk+X5vX0+hUACYx2tt8q9WFpe7Ibbe29gaKxVv/Kj1X7Uur/4KSlKT3KTb9WyADAAACU0u8UyABtVKlP5ran6x6r+h2YuDdm2wpxK682yx8sIVPlsbfRJR8/smebp+haqyyq2FtU5V2QkpRlF6cWuzT8mGbx/HdxnBXC8iGPKWRDLin+Zoup5HRLmaUd7+LcVGW9JfEa8b41n/iHKqyOM5tl+RVTGiu2aWlCPZPX1fX3bKUcVdvFa8vjVdnFKpXRnkQna42Wx2nJKzTcW0tb09ehxZEqLMiyVNborlNuEHLm5Vvot9N6XmRJL99mXjzxcidFkqpSjrbqtjZF9N9JRbT/UzTXaS6CUZRfVd+z8mElLs9P09StpnBxXN3i+zRUvCc6pPX0cWuj+qOnIpwf8OryqcxfmZ2yjPEdct1xSTUufs022td1oJrkS5ui6P09SH0emDWEoTXLc2vSaW2vr6oL6ZAvdTOppTXRrcZLtJeqKA9gAAAAAAAAAAAAAAAAAAAAAAAAAAA2jZR+1j7+k2j0fw/d+HIcYxJcdweI2cPjbF5McW+KslDptR5o9+/mu/ddwzeVnx5MZzi9xnJfRnTVxHNq0oZE9LyfVfxHFbMKzimXZw2myjBlfOWNVbJSnCtyfLGT82lpNmEdv9iMgWS+4+jj+NuLL8FZ/4TljcOnh5t8L7LnjJXxlBprlktaXT0fd61tnzKW/NGyiv2saf/a2v7nRJcLfC5KEM5cR8Zcqbi6lVp7b6c3NvXtrZE4zjx/5jjVc32i39OpVpxemmvqSpNf8o3py7K2vNLy30/R9P4Fa7c6bT2m0/VHrcK/EHEeH1ZFUXTkV30TplDJrVqipLTlHfaWuzMOMZmPn3LM5LIZl05zyfhhGvbfTkjFLXucKjvs0/voiWTlP5RZSqfzQa94v+jPS4Pw2/iEr44ebjRVFMrprInyLlitvo9ps8uUZR+aLX1RAWzfTprsxLOl9Uq3+/V//AMv+6O7iXBqacDHy8DimNxHxp2KVVMZKypRelKUWtpS7r/zXkFq+eMlOttNdU4vqipeN+VX6olLfb9D3p/iX81wfE4VxPheFk1Y07LFkRhyZM3KLSUrercU2nrXXXU8FxaW+69UQ4233G1FtcZ6yaXdDla0pcsk9aT3p9np69jAtGfTU1zL+KLqnxP8ARfO/3P2vt6lX0yAfR6YCmtgEqXlJbQEAu69rmg+Zea80UAAAAAAAAAABPXoBMYyk9RTb9i7q5YOUrIRaXSO9t/p/Uo5Sa1zPXoQBK0ur6+xMpykuXtFdkuxUAACYpd32/mBMIp/FJ6iv4m0OWX+db/pReowT7+y/uZLUnuXSC8v6IvkxfJXKVkOZ7XhpPcF5b6a6+zfuEvaltk7Z80nt9kvReiJujXCMIxlN2afiJpaT35P6EL/LW/237dkUBE70tL7kABRJt6Xdm9svBrdEH8T/ANRp9/b6IpF+FDm6Ocl0/wClepmE9gACgAAAAAAAAO2i6rExMimeLTddfWoqVibdHVPcf+ppa+jOIEugOzh1n5HIpz5JSnVNWU1yW1KSe037fzLcd4pmcd4zkcUzfDeTky5rPDgoR3pLsvoE3twpNvSW2zoSxIYdsbFZLKcoutxkuSK68yl6vtrRWiFllsKMaudt1klGChFuUpPolFLu2xk41+Hk2Y+ZRbRfVJxsqsi4zjJd00+qZBXGq8a2MJWQpg5JSsnvlgvV6Tf6Jv2M5JKTSaaT7rzJlJy6dkuyXYgqgAAAAAAACbXYspfvRUv5lSU15oDSMKpxlJXKtxjtRmn8Xsml3+ujIsop/LLr6PoRKMovUk0wJhOUOjScX3T7MvKut0u2FkVqSTrb+LrvqvVdP4opGWujSkvRl/B8SLlQ3PXVx/aX9wl6RCcJLku215SXdf3Jtx7IR8RLnq8rIr4X/b7mR6fBuO8S4Rh8Qw8K2EaeIUOjIjKtS3H232fV9V/Yhdnp5gAKr0cDjGVh8H4hwquGPPHz1X4jsrUpQcJbTg38rfZ+qPOABJIAAAAAAAAAAAAAAAAAAAAAAAAAAAAWSi/2tfYCoNY1Qfa6K+pd4knBOu2u2blyquG3L69tf1CeUYx549YuS+h38L4xxThltluJkyhKdUqpc0VP4ZLT770ecSpzXaTX3BZL7RpryaLRsa7xjL6otG6a/df1ii2TkK6+dqopqUnvkgnyr6bbf8Qdu/gV3AVnxfHcPMniqMtrDtUZuWnyr4trW9b/APEeUn7Jl+ap/NW1/tl/c1trxFhwtqybJZErJRlS6tKMEo6lzb67bkta6cvuRJMqMW/wbYWVzlXKMlJdFKO16p9/4mmdjyjRTmyysW55Mptwrn8cGmt80dfDvfQ5AVc70JW97T6ka32AVvC+DfLkVKxeq+GS+/n9zs4zj8IxnhvhHFbs3xcaNmQrMXwfAtbe6vmfPrS+JaT32PNUvJpSXuXUIz+SWpfuyf8AUM52nUGvjXL/ANceq/QSotjF2RTlBdXOPVLt39O6KtWUy004v3RvjZE4QthTfbi+NDw7eSbUbI7T5ZJd1tJ+m0gd/FJ3yvknk7sfKoqS6SSS0vqT+UtnFzx074JOT5FtxSW22u6SW+vYztqspa546T7Pun9yaLJQnz1WSrnpraet78voD/GQPV4Ti4PEeJUYvEM2vhULJqMsuVcpVw95Rj1/T17Hl2R5JyjtPT1tJ9f1CzlvSE2ntPTOz8ziT4bZTbhc2Y7FKGSrGtR67i49nvp17nGteZbkbi5R+JLvryBZFQAFAAAAAAAAAAAAAAnv1fYglPXV9X5IC++TUmlzfsr0O7h2DiXYORkZef8AlshcqxanS5K9uWpNyT+BRXXenvscNUV/qWdV5R85Mm62Um+q3rT12S9F7Bm7eopbHktnDnjPlk1zR7P3RavHyLMa3JrotnRS4qyyMG4wct8qb7LenrffTKQi5yUY92dEsu6vFnhUXWRxpyUrYKTUbZLs5Lz1t6322/UL/jmLQSXxSXTy92VQb39ApJuUm29tgAAAAAAAABJt6QGmPU7rY1qUYbfzS3pfp1PRysKPBOL2V5NmFxBY13KnRc7KL9dek4tNxfqmn9GcqkseDrTal1Vj/ovc5rJuctvp6L0Ix3yv9Kvq9l61GK55ra8o+pRer7EtuTK2mcpWTcpPbf8AALbfJBbb/iIqUpKuCcnJ6SS6tnvXKr8NXcPzOHcVpyuIuqGQ3VCSeFbt/A+ZLclpPptdf1M8uWdRxcLz7eBZtWdhTS4jTNTqt0pKmS80n0cv4I5OKZ2ZxPiORxDPyJ5GVkWOy2yfeUn3f/BfLyMvi3EsjPzb/Evvsdt90+m5Se23r+S+xfji4Us5Lg0sqWL4UNvJSU+flXN28t70RJJL/bhABWwAAAAAAAAAAC8LZRXK0pR/dl2/4KADptrw3gRuryJrJdnK8dw2lHXz8/16a15HPCcq5xnCTjKL2pJ6aZABjbMyHlWK2dcI2a+OUW92S225S231e/LS6djEBA9HVEpc3bv6Ep8vSS2vQ0jj2WQnZRCVkIR5p8q24L1ft7g1iC6cZdJ9H+9/ciyEoNcy6Ps12YNVH1BKa7MBy9NrqQW5ZRXNF7Xqi8XXPpP4X6hNZpr9pfdF1TKe3V/ma8l3/QvLHnHqoqcfbuTXRGyWqrYws38lj5X9n2/kE8ow6J6kmi8aXP8A05Rm/Ten/E9jjsPxHLgPDZ8Uwb6+HUyspxMiWNyxm21KUefXx+Xm/P3PDIcbs1rmYuTh5VmLl0WUX1vU67IuMov3TMi11tl1jsusnZN95Sltv7lStQAS32DTXdNAAAAAAAAAAAACS9UABdVp/tx/U0jjTl8soP6ST/kYqTXkv0LKxedUH+q/kwl128S4NxDh1eNZm0+BHKr8Whykvjj6nHZTZXXGySXJJtJqSe2tb7fVE5F0bfD1Bx5Icr3Ny31fr26NLXsZpx84v7MhN+i5fPaJUYvtNffoXjHHl3ssh9Y7RrDDhZ/pZmPJ+k5cj/j0/iUvKRj4Nj+WPOl+69/yKOOnp7i15NHrfiD8O8X4BnV4fE8WNd9lEL4xrtjZ8EltP4W9dDhWRZH4LJT/ANtkVNdfZ9iJOWzZ25+V+S39CD3smzhl/wCEf8nhuHTn0Zac8uGXJTtrlF6gqX06NJ8yf26tnhqyXZ6kvdA48rVSU2vde5rUqbLIxlJU7enKW5RXv066+my11NMMiynx4vkk4qyG3Cen3W0np/Qq6xSi/Plf8CJQlHq10fZ+TOyHCeI24t+Xj4d+Ri48VO++mDnXVFvScmukVt6666nHCco75Xrff3BLvprTkSglGcVZXvrGX9H5HZHE4fkYGVl150cadEa+XHt6zulJ6lytLWl1fXy0cds8aWNBQpnDI55Ocuf4HHppKOuj7+ZiRM+vR4VxTM4U7lUq5QvqnVKNtasi4yWm0n03rz8i/B+CZfHM6GFwavx8qxNqiU4xfRNvUm0n0XsebXZKHTo4+cX2Zv8AmI1ZUbsDx8bUIr/V3JS5UpNSSXRvmaXkmlt62yXjfntSTsosnTdB7hJxlF900+q/gdF7w04Qha74yrUpbjyOEn3in569exz+EppuGlrv7f2MpRlF6kmmVclezwz8M8U4xDMs4NQ82GFjzyclKUYyqqituTTfX/t3vyPGhJxkpRk4teaOrA4jl4MMiGPY4rIolRPq98ktcyX11p+q2ci15ohxnLvXVVPHumoZS8JtpeNBdvdx8/t1Or8UcMxOEcbu4fh8XxeL0VqDjl4yfJPmipa6+a3p+6PPjBy+T4/+nzK8sX03yv0YM79irlL5Pi+nf9CrTT0+jJlCUH1TXozqx8+2qq+udVGQrqnXu6vmlXtp80X3Uumt+7KvbkAAUAAAA3xsLMyaMjIx8S+6nGip32V1uUaot6Tk10itvW2BgAk29IvFqHy6lP19PoBayl10V2ynDmnJrk38UUkntr0e+n0ZnHW+v/2da4dlR4u+HZ0J4V8bfDv/ADMJRdL3qTmmtrXmu5vxDDwcDm5M9Zl0ciyEYRqahKuOuSzbe/i3L4dJpL36RnynpbgmdPg3EcPjUI1zyca6F+NXOO4uUJJpyXnHa7ef0MuOcR4hx/i+dxriEo25WTY7sicYRgnKT76Wl3fkcUnO6xynLb82/IttPpHpFfr/APYTxku/WuNU3JQjBzcuml+0/T6LuzT8QKK41l8vEa+JJ2N/mq4SjGxvu0pJNLy7eXToZXWeFW6o655LUv8ApX7qf8zmKsnegADQAAAAAAAAaxfhR8ueS/8Aj7/UpHUVzPq/JFW2223tvuE9pb308jbFhyyjY4ptPcYyXR+7300jKuKfV9vReZayxvaWuvfX8l7Av4tl2VWyh4dSg1Fqcl055czfNrtHo0tLp0M4Rcnyoqk29I35vBXLXvxX5p9v+Qeuo6HfHDqVdKg709+Il8UNpbW/Xp9upxRXM3KbaW+r9TWSprxpVzhKV7nF86l0jHT3HXm3tdfLXuYybf0XZBJFrLHJKKXLBdor+ZQANABaqqy2XLXByaW3ryXqBUHr8VwOEY3AeHZGLxdZXErZ2rMxY1tRx1Frk1PtLa69Pp5HkESXewAFUAAAAAAAAAADp5hpoExevdegCMtLTW0aOuapnbXLdW1CXxafXbSa/wC36dCnLv4odfbzX9yYxVnSLSl6PzCKHdwfMpxM6u3Jw6symL+Ki1tRn09V29fscMk4tqSaa7pgFmxM01J7jy+3oQaV2JLksjzw/ivoa5GJ4eJVlV302QtlKKgprxIcqXWUfJPm6Pz0wb+ueEpRlzRemjSPhWdJf5cvVdU/sZEpp/N+qBY66fzeFONyrVtUWpPa5q5JNdHry20vuTkZ8L66ITwsdeHDlnKPNzWPmb5m99H1S6dOnYYmbnYmNlU4+TdDHyq1Xkxrm0rIKSkoyXmtxT6+hzxqU/8ASmm/3X0f/JGcn17efxi7I/B/D+B18ezp4dWTZcuG2r/Jol5TUl0bfNPy6dfXr4ssXIjjvJdM3QpqDtS3DmabS3220m9ezMpxlCTjOLi15NDmlyuO3yt7a30b/wDGwvHjnpAAK0ExnOPyya+jIAGsciSfxQqn/ugjtzuIYGRwTEw6eD042ZROcrcuu2Td0X2Ti9616p/Y80ETxgACqAAAAFr1AAlLfmiyqk+zh/8ANA1EHp9ov6nTTOr9vFpn9LOX+pnHEyZL4KnL/a0/5HZw38O8d4i8hYPCM2/8tjzybuSl/BVBfFN+yDHK8ftb/ievhsquH5nCeF5OBjzoVN3i3qxWZEEvEcX31qUH5d+iR4oJTj5p/Zka4zJiAaQVMm+ec4fC2vh3t66Lv5vSM9e6KuplKUnuUm3pLbfkuxrDKviteI5R9JrmX6My5Za3p6IBkr0PxDxOPF+Jyzo8OwOHc0Yp04VXh1Jpa2o7etnngAkyZAmMmvRr0ZAA9HhGVOudmLVxS/hdOZFU5M4zn4c6202pxh1lHaT1p9ux5wASTEx5X0lte5adU4w50uaH70eq/wCChei62ifPVNxf8H9V5hbvxVNeYcXrmXVfyPoKp/hK/wDCHELcqPEMf8SRur/JwpUfytle/jct9U9b7efLru9fPRbi9xbTIzxu/F65uMk+vTtp6a+h6WTnVX8BqwacKtXQvdtuRF/FYtainHXTW32envqumzzk659Jarl6+X3EozqnHm3F94yi/wCJSyWsyU3H0a/gdmMqMi6qrLlGmM5KP5hLpFdtyS7pd35k8Xw6sHieTi4mbVn01TcY31L4bF6pehDy+MaqqrWuWxUz8ud/C/v5fc78jh/FMTh1XEOJcJyJcPusdVWU4OMZSS6qNi6N/r2fozzIqMuz5Je/ZnoZPFeLy4HTwLJzsp8Mpud9OM5t1Rsaacku3m+3q/VlZsutPxP/AIFj8TUPwvlZ9+A6YOTzIxU/E18a0klrfY8zLu/MZE7vCqq5tfBVHliunkirqlpuPxxXnHr/APRTT8upGuMkASpa7xT+qNIWVL5seMv+5r+pWtZBLfdpG2dbRdmW242MsamU266VNy5I+S2+r+piBrB0Q6yjKx+nyr+534/4g4ti8MzOF4WXPEwc1Rjk0U/DG1RbaUn3fd935nlgJeMvtMU5dEb0tVvdb1Lzs12/2+5FVScVO6Xh1/xf0XmelnfiC+/8OUfh+vGxq8OjIlfGxV/50pNa1KXp7L+iIzbb1HBZkOKaTbk3ttve36t+b/kczcpybb231bZC6hvppditSYs305Y9vP3LqXhJSXz/ALPt7/UzjpLb6+iLX121XSrvhOFkXqUZrTT90wKAAKAAAAAAB7HBfw7ncW4NxbiuPbi14/C6o2XK63klPmbSUF+0+jev6tJxLZO68claXV/YhDq2VUpSnPSTcn5I2snX+XhjxqrbjJylck+Z7SXL31pa6dPNmbfJFxWuZ936exWKcpKMVtt6QRpVCVs1COkvNvtFebZ6WVxbLy+D4n4do5Hg4187qk64qbsmkpSc9b18K6b0jzpzUa/Aq67+eS/afp9DWmFm1jYtcrb7OjUIuUn7LRGbN7dvH58EreFXwWrKjZXixjmTukpKy/rzSgtdI9tJ9f5nlJ+H2+d/wKp66+ZAWccmAAK0AJbekWTUPl6y9fQC0YRj1ubXpFd3/YWXSnDw0lCve+SPb/kzfV7YBgAAAAAAAAAAAAAAAAAACbT2m015o6KI0XuavuWO41ykpcram1F6jpebelvt16nOAWPT4FZwm7iNFP4hllwwG9WXYsYyurWnrSk0pLetp+W9HmNNAmMteSa9GEzErll0b5X6+QanXJPrF90y/hc63TuXrHzX9xTc63qVcLYfuT3r+DTX2A1woYmRfGvLv/KRae7VBzS0unwrr11r7nMlvt3IAXExcoS2m4teh14d2HK1/wCIY9tsOSevAsVc+flfK22mtc3K3020mk13Oau1x0pRU16P+501VYt/SNihL92b1+j7fyDPL+1cbLnXKMbI131xafh3JuL9trqvs0bZUuGz4VDwsPIqz/Hk5zjYnQ6uWPKkn8SlzKXXfZo9Phn4Q/EHFLo1cO4ZdlqcnCMmvDjtJya55ajvS3rZ4yqUbZQjd4VkW04yeuq9+xGJy429Vyg9CzCznhXWvB56qeWdmRGD1CO+Vba6abku63tLXnvg+xXSXUAnUX5tEqDfaUX99BUfD57JSrf7bX1iLa51y5ZxcXpPT9Gtr+DKgaKuDfS+C+qf9jp4dw+OZl14/wDiGDjc714l9jhCPR93rp2/ijiASy/oBpepZKPnKP32FVBvX4P7Tp+6n/Q9amXC7eE14Nl3DcayzIdkspU3ytrjGDSg+6cZN+S3uPXoRm8s+PCABWg6+H8T4hw5ZCwM7JxVk0yx71TbKHi1S+aEtNc0XpbT6M5AteoLJfa8Zw38VMX92hb4crG6oShDyjKXM199L+RMGt/NW/8AdE6sV4/Pu7Dqujytarv5Jb09Prvs+vYM244dP0Y0vU7Z0zjSuXCyFPme573Fr0XTv77Jupnjqv8AOYmRQrYKdbsr+eLXRretrTXUHk44xn3jv7Ms52qMoySaktPmim+67N9uxrZ+T8WcYubipNRml8y8nry8iMmcacu6vHv8amM5KubXzR29PTXmvZA3XODe26u2xydFVaaXwx3pdPXe/ctGiqxfBOUH7rmX8Ovp5Bdz25iUk+zSfud/E+EZnD8LCzMlUvHzozljzrujPmUZcstpPcevro4OVvt1+hCWXuEoyj8yaIL12zh0T2vOLW0/sdrfB5cEnJwyocU8Zcqi06fD1369d73/AAKbjzwCeV62uqCoBKeujW16F41KcZShOK5VtxlJJ69t9/ouoGZ18Lz5YGQrfy+PlQ5ZJ05EOet80XHetrqt7T8mkcgBZq0JSi+j7915M0ShLrF+FPy6/C/p6GJaE3F9k15p9mEsdGRNRx1VZiqN6m27ebpKOl01277e16lce5w6Qmkn3hYtxZ0YbVqVNdlab6eDkP4Hv0k/lf6fU9L8TcN4Fw7hOLXRfmQ/EEci6viOHNxnTTGL1DknHpLfrt9/bbjHlN8a5ZQ4b/hDsnjZeLxCVyVN0Zbx5RS+NevN8UX0ekjXhLlg8axpZ/Ccfi8FFWvGdmnZBwcl1j13pp9d9ux4blJwUHJ8qbaW+ib7/wAl+hAXwWcm22tJN9u6X6kqW+8YP+BQFbxvCUFGadFLclpNzfw+66/z33M1XH9q2C+m2UJUG/NL6sJi98aE4eDbZNOPx88FHUtvotN7Xbr0+hVSUfljt+rN8R4dORXZlQnk1xknOqEuTnW+q5vLfroyvddmRZOqvwapTbhDm5uVb6Lfnr1ApKUpPcm2/cmcJQaUtJtb6NP/AOgpcvy9/XzKhQmuMpzUYrbZ3UcMdvCL+IPMxapVWQjHHnPVtqlv4orXVLzZhFqEXCt9WvikyJ5fjXNx6KJ82HdblQjXW7LJU8ihZKPxR7vaUtpPptLel2OI1lfYq51VznGueudb+fXZv1MgSX6AAqgAAABLfsgL0188vilywXWUvRF8m92RjVBclMPlj/V+rZnOe0orpFdl/UqEz6Fl8C3+1/IvWo1x8WaTf7MX5+5XIutyMizIvm522zc5yfeUm9tg9qF9+HFxXzNab9F6FU+Xr5+XsQFWi+XqvmZtVdZiWKdNkoZCe1ZCTTh9GvMzT8P4v2/L2RVPkW/2n/AJ7Xl4UMeVcq273KLU+bpBJPcdebe09+WvcyACgAAb6aQAAAAAAAAAAAAAAAAAAAAAAAAA7gAAAi3FpxbTXZo6oWUX/Dk/5c/K2Mf5r+vf6nKAlmu67hHEa8GfEFi2WYMJKDyq4uVSb3pc3ZPo+j6nCehi8b4ri8GyODUZtsOHZNkbb8bfwWSj2bX2X6L0RTh+HHiOZVi02049tj5U77FCvf8Aufb7kSWz/pxAtbDw7Z1uUZOMmtxe09ej80VK09rD/Ff4iw/w5Z+HcXil1XC7LvHlRFR+fSXza5kui6b17HJhZGDZk1R4nj2eA5rxZ42o2KO+rSfwt/p2OAEZ8OPx7fEbcSGVxPG/D+fmR4M5+JCrJtUJ2xi9R54J8spLmfb3ekcEJ47xroeFVK6WvDs53Bw136dntHIot9lv6Ea99fUE4ry5oTlCXLJp6fVNfqu5aPhP5q3/ANsv7mfLJ9lv6Dll6MquidNHhxcLLYz2+ZTr0kumtNN78/LyXffSZYkY4Usr8zjySsjX4cbP8x7Te+Xvpa036tHPGVkHuMpRfs9GscvIiteJzL/ripfzCZfjJKH77X1RPhwf/vQ+6f8AY7qOLOvDyMafDeG3ePHStnjpTr6S6xcWtP4vfsvQ84LN+uqGFGWHfkfncVOnl1U5S57NvXwrWnru9tdDm5Zfuv8AQgsp2R7TkvowdtaI5U+fwapz8OLnPlr5uWK7t9OiL18Qyq/llX96oP8AoXw+LcTw4ZEMbPyKo5NMqLlGb1OuWtxfs9HJVXZdZGuquVk5PUYxW2/sE8d9xUABoAAAAAWrsnXLmrnKD9YvR38c47xbjf5T/Fc2zLeHRHHoc0twrj2jtLr9X1POATJugBKjvs0/uFQE2ntdCZRlH5otfVEAb5eZk5apWTbK3wK1VXvvGCbev1b/AFMUtv4X1IG/uDM9L7facd/wZPhqX+nLb/dfR/8AJEJdNbTXpI0ioPUX8L9J9vs/IM+mEk4ycZJprumE2ntPTPSzJSlweuuzLjHwbm6saVXxtTj8U+dLTS5ILTe+q0u55qa810Cy7HTRLDnTf+aV0bVD/JdSWnPa+bflrfb2OYv4bacofEl313X1RVxaW+69UCYgABQANNASn5SW0erwziuRi4WXhwpxcyrJq8NxyKuaVXXfNW/2Zd+q9ex5ICXjK6FTTZLljZ4M96cbO36/3OvP4BxbB4XhcUy8KyrBznNYuRLXh3ODSlyy7PTev19GZYvEpVYeTjW4uNk+PBRjZdDmnVp73B+RhK+y2quqy6coVJquE5Nxgm9vS8uvXoRn+WqvGyFHm8Gbj6qO1+pWdN0KYXTqsjXY2oTcWoya1tJ+etr9Temu1OU6XKDjFyk4T00l9dM9Hi/4h4xxfgGBwziPGrMnE4W5RwsayPWKsk5TfMl16pfM3pPS6LQNuvEABWwDRK5V36/QBGMpS1FNs0hyV9Xqyfp+yv7lHNtcq6L0RUI1lZKXVyfu33ZnKW1pdF6EN7AXAAAAAAAAAAAC0El8Uuy8vUqvfsa0VO6TcpKFcFuUm+y9vV+wLWcpOUtsg+k4v+KM/ieJwirJVH5bgtbq4dDwIczjtP43r49aXfp39WeDn5VudnX5l/J4t9jsnyQUI7b29JdF9iM8bb7jEtHUfien6IqvV9iW9vbK0b/afVkPq9sMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASmuzQlHS2uq9SCYycXtAQDRRjZ8moy/db6P7mbTT01pg0AAAEqXlJcyNI0+J/oyUpfuPpL/AJBuMgTKMoScZRcWu6a0yABrDImuk4wtXpOO/wCPcyALNepxrM4Pk4PDocN4TLByaa5Ry7PHc1dLfRpP5fP9deWzzY2zX7W/r1KgiTjJMdEMucU9whLprqn06Pr399l6sxx3z4+LbtNfHX6pry116nLyy1vTIKeMdXEZ05OZO7Ewq8OmSXLTXZKajpJPrJt9Xt/cw8G7/wDFN/SJT7llF+Ul+ugek+Dcv/amv+1l/AyoY35l03Ro5+TxOV8vNrfLvtvXXRav82v9Oc/+2Z335X4iq/D0ce+7Pjwi7KbjGbl4U7oRjvv0clGUfs0RLa82F1if+tYvuzv4TxrP4XmQy8HiGRjXwTUZwb2trT8/Q4I5FsezX6I7eE8c4jwvPpzsKyuF9MuaEnVGWnrXZoJy47PTzQAVsAAAAAAAAAAFq7LK/kk17eR05OcrsPGo/KY1cqXLmthDUrU9a5vLpp61rucmiVFt6S6hMjWH5afSznqf70fiX6d/4nfxHgWRhcCw+Myy8G3GzLJ11RrvTtTh3cofNFdu/qjyn07ghl3qhaM3Hp0a9H2IST7PT9GJwnBJyi0n2eu5VduFxFYeZC6nEptqjFbx8leLXKXLptrp5ttenTvo4QAZImEpQkpRbjJdmu6PQyOIYtnCKcaPDK686FspWZkbHu2DXSDh8vR9d/8AO/O36k8vTa6oJZL7aTePKjmXPG/m04KK5HHXfe9p71019/IyCJ5dra6hUExk4/T0YTXmHF62uq9QNaaVkWRrpaVsnpQk9Jv2f9zEAAAAJjOUe0mjWu+MW/ExqbdxklzJrTaaT+Frqm9ry2ltNbTxAMAAAAAAAAAAAAAAAAAAAAOqiqNKVt6W+8YP+Epe3t5hLcdfFvw9xfhMMKzimHLErzcdZOPKck+et9n0fT6PT7GWG4StrnKuLxaZ86qn1VjWt82tPXTrrsuwsyb+IThLOyb501Q5Ic0uZpLeoxT6Jbb6LSW2YXXaioxX0Xp/5/yRj+V6vt08XuwHkWfkcayuFlcY8l0+d1vo5cr0tLaek9tRem2+phw7BnmxypRvxqY41ErpO+1Q59a+GO/mm99Irq+voc1cHZPW0vNtvsWusUkq4bVcXtJ+b9WGpMmRm+oAK0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB2cMswp5lMOLO94m9WTp14sV7b6fqcYBZqbOTxJeG5OG3y8y668tkAAAAB2ZvFOI5uBhYGXmXXYuDGccWqctxqUpc0kvq+pxgAkk9LJxfzJr3Rti4dmXkV4+NKudts1CEZSUG23pdX07+5zgGfgmWUo/tQ/R6KgDaCpb6XTr+sd/yOvMpeJiYeRHiOFmfmYSk6q9ynTqTjqxSitN62tb6NHnAJ4vWwOK4dGBnY+RwbDyLcmrkqvkmpUPe+aOnrfkeYo1v/wBxr6xKAhOMnprGqD//ALFS+vN/Y7uGcHnnrJdfEOHVfl8azIauyFBzUI8zhHfzTflHz0eYNMpZf0BPLL0Y5J/uS/QKgAAAAAAAAAAAAAJUmvMgAb15CWlZCM4+jW/+f0Z6PFI8Cs4PgPhVWYuIJz/O+JJOHly8nnrv3PHJjKUZKUW4yT2mn1TDN497CyE67JV2QlCcW4yjJaaa7pohybio7ek9pb6FrrbLrp3XWTsssk5TnN7lJvq22+7KhoCfr1AAlR38vX28yE2ntPTQLqcZdLE/9y7/APIExdc+k/gf7y7foLKrKmm108pJ7T+5E6pRjzr4oduZdl7HTw3iORgeMqVVKN1UqpKyCmkn3a32fv7hP8cycJdJ/C/3kv6Ezrsqan5PtJdU/ubY+LLNtjViVzsvl8tUYtyl9Eu5lGduPJrWk11UltNBN/FV4c+j+CXr5FrMe+FKulVPwnLlVmvhb1vW+29eR6PBeEz/ABBxXH4bwpQhnZNirqosnywnJvooyfb/ALn92zHjmNxHhOflcAzrnzYOTZXZVG3mrjZF8smvLfTWyE5TceeACtAC15l4QUvkmt+knr/gCgNLK51PVtUo77dNbIUYPtNL2kgaoDsxOG5mW7Fi0Tv8KuVs/D1LljHu3o5VGL7WRX12E2Kg0nRKNPi89TjzculZHm31/Z3vXTvrRmFAAAAG/RASot+y9WWTrjv4VY9NddpLp7FG231YAAIspcvy9/UDSvlpfNJKU12T6pfX1+hVydkuabev4s+iwPwN+IM/8B5f41xaKbOE4d7ovatXiQaUevL6fGvfv0Pnq4prns3GHkl+0/REYnLjdyunDT8Wu6UN1xlqEOXm8SS68iXn5b+p2fiXic8/j2RlV8MxuFWz3XOjHhyRh05ZJp+fffY5YZNmHdXk1ydeXBqVHhycXjtPo16S6bXp3ObNysjLyr8nJunfkX2SsutnLcrJye22/NtvYSTbrOcko8kPl8/dlACugAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAATtfuogb9kBdOP/44/qzSPI//AOu39JmKkv3F/Enmh51r9WEsVAAUAAAAAAAAAAAAAAAAAAAAAAABauc6p80G4s6Zy4dPhspcuRXxDxYqMYpeC6+WXM229qW+XS7ab7aW+VPyfVE8u1uL2v4oJYiLkpKUW1JPaa7otG2capV7TjLyaT118vR9PIoWUovpNP6ruFqoLzqko86+KH7y7ff0KLXmDQGiqk4uUPjiu+vL6oqobW0waqCzrknrRUDfHy76FqubUfODXNF/VPoep+M+O/8Aqbj9vFnw7h/DXZCEPAw63XWuWKimk2/JHiAjPjN36vGN0duHOk1p8vmvQoE2ntNp+xvRmZFNkLIWblCSlHmipLa7dGVe2BKi35FlavOqt/b+xfMurvtjOrFqxkoRi41uTTaWnL4m+r7he2arm/L9WWjT+9ZXFe8t/wAtmYB22jHFjpztsn6qEdfxf9jt47ncLzKsCPDuE/4fKjGjVkPxufx7F3s7LTf/AJ2PMBE8e9ACYQcvRJd2+yKqPY7sXHpq1dluLS0/C9V76/l3+hjTLkklRGUrd9JLvv29Ds4ZxD/DMv8AMRx8TNu5JQVeRUrKoKS03p95L9PqGOVt9KZHEsq2qdPj2141iUXRCbUbEn8PMl0etLXproczn4Uubo7u612h/wAmfPyNuL3N/ten0Mws4yJb79dt92QAGgAAAAAPc/D3FIfh6zJut4ZgcQuysWzG8HNo540xml/mLqnGfo12TfqeXVy48FbNJ2v5INdEtfM/6HPJuTcm22+rbIzZ5dfAAFaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASn5NbRLhtbi9pd/VFQm0002mvNAAXnOMoRXIlNN7kvNdNdP1/Up39gADWu4AAdA0+/kAAAAAAAAAAAAAAAAABt+Zu9YP61xf9DfjvE8jjPFbuJZVePXbdy7hRTGquKjFRSUY9EtJBO9cQACgAAAAAAAAAAAAAAAABKW+36AQA+ncAAm09p6YAGilCfSz4X+8v6ovxDFnhZUsedtNsoqL5qbFOD2k+jXR9zAAxvgZmTg5UcnEtdVsdpS0n3Wn0fQwDQAtBzhJThJxa7NPTR9D+E838MSzrv/V+Fm247xbFTbw+UYWq7XwN7+Frft9dnzq3vcX1NanVOajb/l7eudLaX1X9iM8uMsRVdy6Ultf+eR01+BctSSb/AI/3/mYZEMeOVbXTf4lUZtQt5GlOKfSWu62uuiJ4t8aPH8Nyp5uXxIrcd63rfk+nYpZK93N4BhYn4e/xW3jeLC66vnxcKH+bOzVqhJSa14bSbl8S20vrr5+Mqn88GveLOmjimZRw3K4dC1fl8rk8WLim3yvmWn3XX0OMiceNnuuuWNh/4Y8qHEIvIVqh+WlVJScWt86fVa301vZyAFbkAAAAAAAAFpe5fTkk5S5Y/wDnZFdpdkQ229sDRz1FxrXKn3b7spvppdEQAYGuN4cLIXX1+JXGSfhtteJp9VtdvqUiklzS+y9SJScpbYPZJpybUVFN9l2RAAAAADSCUI+JNJ/uxfn7/QpFJfFLsvL1EpOT22AlJyk5Se2yAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACeundFuVS+V6foyoANNPTTTCbXY0ptUZRVsPErTW4709een5FbpQldOVdfhwcm4w3vlXkt+YBSi/mj90Sq+b/Tkm/R9GUAGl9F+O4K+mypzipw54tc0X2a33XuZl7LJ28vi2TlyxUY7e9JdkvYqoN/K0wf6gCScXppp+4AAAACVy+e0WUYP/3EvqmBQHXj4Sux8i5ZmJDwIc/JOzllZ1S1FNdX17ezOQEurKUPOv8ASReyWO6YKuqyNqlJzk7E4uOlpJa2mnzbe3va6LXXIAwAAAAAAAAAAAAAAAAAAAAAWUl2ktr+KJde4uUHzRXf1X1KCMnGSlFtNdmgANszJnlXK2yFMJKEY6qqjBdElvUUlt6235vqYgAAAT0Skn2en6MmLi+k0/qu5edE1B2Q1ZWu8o+X1XkE1k009NaZZT8prm/mIzaWpJSj6MW+Hzf5fMo6Xzd966/xCtacfx5SVNlaahKbVtkYdIxcnptpN6XRd29JJtpGCbT2gALqz9+EZr36P9UXisafeVlT+nMv6MxST89FuST7Lm+nUJjr4liQwZY6hn4eb41Ebn4DlLwtt/BPmitSSSbS2ltdd7S5o2V/t0Rf0k0ZtNPTWmAZ07sizhEuE1Rx8bMr4ir5Oyc7oyqlVpcqS5U1JPfm+hwgBZMAAAAEU5PUU235IADprroq+LJk5tf+1B9X9X5fzPR/E/4lzfxBRwujKxsKivhmKsXHWPTybgu3M9vmfuRnbvUeKStLq+r9CAVobbe2AAAAABe/YAA3sAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFo22RWlJ69H1Rvi5GMsmueXhq6lTTshXPw5SjvbSfVJtdN6evQ5gEsi1zrds3VGUK3J8kZS5ml5JvS2/fSKgBQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAN8DLyMDNpzMS11X0zU4S0npp7XR9H9H0MACzXTxXOyeJ8Uy+JZk1PJy7533SUUk5zk5Sel0XVs5gASYAAAAANa8i2DTU96e9SSkv0fQjJtlk5NuRZ4cZ2zc5KuuNcU29vUYpKK9kkl5GYBkTyr95fxLRgn+2vsmVT/wCpotv1skEXjRv/API/+3S/VstdTT403C2NdPM+RTlzT5fLfKtbMt1efPL76LK1L/TprXvL4v59Anbq47jYGPxCz/Cb8jL4dtRpyLqfDdjUYua15ab7emvU4lKWuWPTfTS8zpvz8y/Erw78u6zGqnKyunm+CEpJKTS7JtRX6HN4jS1Bcvuu5Fm52WVzrlyzWnpPXs1tFQCqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEqUl2YEAurprs4//FGubnZWZGmOTc7FRX4dS0lyx23rp9QducAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9P8P24GBn1Z/FuHriGLHm//SO11+K3FpfEuqSbT3rrrR58IxS559V5R9SLJysnzSfX+XsEs3pWTTk2kopvsvIABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJjpdX19iAAk3J7YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/2Q=="
+              ]
+            },
+            "options": {
+              "0": {
+                "list": [
+                  {
+                    "name": "빈자리로 번지는 물살",
+                    "summary": "씨앗이 가까운 이웃과 간격을 벌리며 위아래 빈자리로 스며들어요.",
+                    "mechanism": "`bends`, `channel`, `splitFlow`의 중심선과 갈래 계산, `seed.lane` 복귀를 제거한다. 매 프레임 이동 전 위치를 공간 격자에 담고, 각 씨앗에 가까운 이웃과의 거리에 따라 부드러운 반발을 더한다. 이를 약한 오른쪽 표류 및 저주파 노이즈와 합성해 속도가 매끄럽게 바뀌도록 한다. 왼쪽에서 다시 태어날 때는 고정된 줄 대신 가로 띠별 개체 수를 비교해 덜 붐비는 높이를 고른다. 첫 프레임에는 중심선 없이 서로 어긋난 몇 개의 넓은 무리를 놓고, 무리 가장자리가 위아래 여백을 향해 풀어지는 모습이 바로 보이게 한다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "밀려나는 방향",
+                      "shows": "빽빽한 곳에서 바깥을 향하는 화살표"
+                    },
+                    "tools": [
+                      {
+                        "name": "간격 붓",
+                        "interaction": "brush",
+                        "gesture": "씨앗이 뭉친 곳을 가로질러 넓게 쓸어보세요. 칠한 곳에서는 씨앗이 더 먼 이웃과도 간격을 벌려 무리 전체가 주변 여백으로 풀려나요.",
+                        "effect": "쓸어낸 무리가 빈 곳으로 퍼짐",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#091427\"/><g fill=\"none\" stroke=\"#55c6c1\" stroke-linecap=\"round\"><path opacity=\".55\" d=\"M13 45q35 3 68-17t60-14M20 53q43 0 78-13t49-5M18 58q37-1 72 1t51 1M23 65q38-5 67 10t54 12\"/><path opacity=\".32\" d=\"M30 40q28 0 49-22M29 66q26 2 45 19M73 52q17-4 33-2\"/></g><g fill=\"#aff8de\"><circle cx=\"79\" cy=\"18\" r=\"1.6\"/><circle cx=\"74\" cy=\"85\" r=\"1.6\"/><circle cx=\"106\" cy=\"50\" r=\"1.4\"/><circle cx=\"141\" cy=\"14\" r=\"2\"/><circle cx=\"147\" cy=\"35\" r=\"1.8\"/><circle cx=\"141\" cy=\"60\" r=\"1.7\"/><circle cx=\"144\" cy=\"87\" r=\"1.8\"/><circle cx=\"56\" cy=\"50\" r=\"1.6\"/></g></svg>"
+                  },
+                  {
+                    "name": "여기저기 피어나는 물빛",
+                    "summary": "씨앗들이 화면 곳곳에서 태어나 사방으로 피어난 뒤 여백 속으로 옅어져요.",
+                    "mechanism": "`bends`, `channel`, `splitFlow`, `lane`과 좌우 경계 재순환을 제거한다. 화면 안에 놓인 발원점들이 서로 다른 주기로 발아하고, 씨앗마다 다른 각도와 속도로 바깥을 향하는 초기 속도를 준다. 이후 약한 회전과 감속을 적용해 각 무리가 일정한 원형 테두리 대신 비대칭으로 벌어지게 한다. 씨앗과 잔상의 밝기는 수명 끝으로 갈수록 함께 낮추고, 재사용할 때는 `clearWake`로 끊는다. 첫 프레임부터 화면에 흩어진 세 발원점의 발아를 서로 다른 진행 단계로 미리 계산해, 막 피어난 작은 무리와 넓게 번진 무리가 동시에 보이게 한다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "펴지는 세대",
+                      "shows": "발원점과 퍼지는 중인 씨앗 무리"
+                    },
+                    "tools": [
+                      {
+                        "name": "발원 붓",
+                        "interaction": "brush",
+                        "gesture": "물빛이 피어날 곳을 점찍거나 길게 그으세요. 첫 획이 기존 발원점을 대신하고, 그 뒤에는 새로 칠한 자리를 따라 발원점이 더해져 획의 양쪽으로 씨앗이 피어나요.",
+                        "effect": "칠한 자리에서 새 물빛이 피어남",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#091427\"/><g fill=\"none\" stroke=\"#5ed9c8\" stroke-linecap=\"round\"><path opacity=\".65\" d=\"M47 40q-9-10-8-23M50 42q12-2 22-16M49 46q17 3 24 12M44 46q-8 7-11 21M43 43q-12 1-24-6M107 64q-3-12 4-20M111 66q12-9 24-6M111 71q12 2 18 11M106 73q-3 10-10 15M102 68q-9 1-15-4M117 23l-4-7m9 6 8-5m-9 10 5 7\"/></g><g fill=\"#aff8de\"><circle cx=\"39\" cy=\"17\" r=\"1.6\"/><circle cx=\"72\" cy=\"26\" r=\"1.7\"/><circle cx=\"73\" cy=\"58\" r=\"1.5\"/><circle cx=\"33\" cy=\"67\" r=\"1.6\"/><circle cx=\"19\" cy=\"37\" r=\"1.5\"/><circle cx=\"111\" cy=\"44\" r=\"1.7\"/><circle cx=\"135\" cy=\"60\" r=\"1.7\"/><circle cx=\"129\" cy=\"82\" r=\"1.6\"/><circle cx=\"96\" cy=\"88\" r=\"1.3\"/><circle cx=\"87\" cy=\"64\" r=\"1.4\"/><circle cx=\"113\" cy=\"16\" r=\"1.5\"/><circle cx=\"130\" cy=\"17\" r=\"1.4\"/><circle cx=\"126\" cy=\"34\" r=\"1.4\"/></g></svg>"
+                  },
+                  {
+                    "name": "여백을 휘감는 소용돌이",
+                    "summary": "서로 반대로 도는 소용돌이가 씨앗을 굽은 띠로 늘여 화면 구석구석으로 보내요.",
+                    "mechanism": "`bends`, `channel`, `splitFlow`와 `lane`을 제거하고, 화면 좌표에 놓인 두 이동성 와류의 접선 속도를 합산하는 장으로 교체한다. 와류는 회전 방향이 서로 반대이고 중심에서는 속도가 부드럽게 0이 되며 멀어질수록 영향이 사라진다. 두 중심이 천천히 엇갈리게 움직여 입자가 한 궤도에 머물지 않고 한 와류에서 다른 와류 쪽으로 넘어가면서 띠가 늘어나게 한다. 약한 전역 표류를 합성하고 화면 밖으로 나온 점은 반대편에서 잔상을 끊어 다시 들인다. 시작 시 높이가 다른 두 와류 주위에 성긴 점들을 미리 흘려, 서로 반대 방향으로 감기는 넓은 호가 처음부터 보이게 한다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "감기는 물길",
+                      "shows": "두 소용돌이의 중심과 회전 방향"
+                    },
+                    "tools": [
+                      {
+                        "name": "소용돌이 옮기기",
+                        "interaction": "direct manipulation",
+                        "gesture": "회전 고리의 가운데를 잡고 빈 구석으로 끌어보세요. 소용돌이 중심이 손잡이를 따라가며 지나치는 씨앗 띠를 구석 쪽으로 휘감아요.",
+                        "effect": "씨앗 띠가 새 위치를 휘감음",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#091427\"/><g fill=\"none\" stroke=\"#64d7c7\" stroke-linecap=\"round\"><path opacity=\".8\" d=\"M9 39C13 13 48 6 66 20S70 53 50 51 30 30 46 27M151 58c-5 29-41 38-60 21s-6-37 13-35 23 23 6 28\"/><path opacity=\".45\" d=\"M14 52C9 29 30 14 52 18M27 56c18 15 49 8 56-13M77 60c6-22 34-28 51-13M106 85c20 0 34-10 37-24\"/></g><g fill=\"#aff8de\"><circle cx=\"46\" cy=\"27\" r=\"1.8\"/><circle cx=\"52\" cy=\"18\" r=\"1.4\"/><circle cx=\"83\" cy=\"43\" r=\"1.5\"/><circle cx=\"128\" cy=\"47\" r=\"1.5\"/><circle cx=\"110\" cy=\"72\" r=\"1.8\"/><circle cx=\"143\" cy=\"61\" r=\"1.5\"/><circle cx=\"27\" cy=\"56\" r=\"1.3\"/><circle cx=\"77\" cy=\"60\" r=\"1.3\"/></g></svg>"
+                  },
+                  {
+                    "name": "붓질 따라 퍼지는 물살",
+                    "summary": "여백을 향해 붓을 쓸면 그 자리에 새 물살이 남아, 뒤따르는 씨앗도 붓질 방향으로 퍼져요.",
+                    "mechanism": "bends(), channel(), splitFlow()와 seed.lane 기반 배치·복귀를 제거한다. 캔버스 전체에 월드 좌표계의 2차원 벡터 격자를 두고, DriftSeed.advance()에서 현재 위치의 벡터를 쌍선형 보간해 속도로 사용한다. 필드 편집 연산은 스트로크를 일정 간격으로 재표본화하고, 각 표본 주변의 격자 벡터를 스트로크 접선 방향으로 덮어쓴다. 덮어쓰기 가중치는 중심에서 1, 반경 가장자리에서 0으로 부드럽게 줄어든다. 편집은 누적 저장하며, 겹치는 곳은 새 방향이 기존 방향을 대체한다. 초기 격자에는 화면 전체에 약한 우향 흐름과 함께 중간 높이에서 오른쪽 위와 아래의 여백으로 비스듬히 뻗는 두 넓은 흐름을 저장해, 첫 프레임부터 씨앗이 넓게 흐르는 모습을 보여준다. 씨앗은 초기 화면 전역에 분산 배치하고, 이후에는 어느 변으로든 화면을 벗어난 씨앗을 현재 벡터가 안쪽을 향하는 가장자리에서 다시 태어나게 한다. 기존 잔상은 실제 이동 경로를 기록하고 재생성 시 지운다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed",
+                      "wake"
+                    ],
+                    "inspect": {
+                      "name": "물살 지도",
+                      "shows": "화살표로 보는 물살의 방향과 세기"
+                    },
+                    "tools": [
+                      {
+                        "name": "물살 붓",
+                        "interaction": "brush",
+                        "gesture": "씨앗이 지나가는 곳에서 비어 있는 쪽으로 쓸어 새 물길을 그리세요. 반대로 덧쓸면 그 자리의 물살이 돌아섭니다.",
+                        "effect": "쓸어낸 방향으로 물살이 바뀜",
+                        "node_ids": [
+                          "behavior_56a81dbnmj3",
+                          "drift",
+                          "drift_seed"
+                        ]
+                      }
+                    ],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#081222\"/><g fill=\"none\" stroke=\"#347479\" stroke-width=\"1.4\" opacity=\".72\"><path d=\"M10 35 Q65 40 143 9 M137 8l6 1-4 5 M10 45 Q65 48 148 24 M142 22l6 2-5 5 M9 55 Q71 53 151 76 M145 71l6 5-7 1 M9 65 Q73 61 141 92 M137 87l4 5-7 1\"/></g><g fill=\"none\" stroke=\"#80e5ce\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M37 47 Q83 46 125 20 M117 20l8 0-4 7 M41 56 Q86 56 126 77 M121 70l5 7-9 0\"/></g><g fill=\"#b4ffe9\"><circle cx=\"24\" cy=\"45\" r=\"1.6\"/><circle cx=\"28\" cy=\"56\" r=\"1.3\"/><circle cx=\"71\" cy=\"42\" r=\"1.6\"/><circle cx=\"96\" cy=\"34\" r=\"1.3\"/><circle cx=\"108\" cy=\"69\" r=\"1.6\"/><circle cx=\"135\" cy=\"31\" r=\"1.5\"/><circle cx=\"135\" cy=\"85\" r=\"1.5\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0
+              },
+              "": {
+                "list": [
+                  {
+                    "name": "물살이 벌어지는 곳",
+                    "summary": "씨앗은 두 굽이를 지난 직후 위아래로 벌어졌다가 저마다 처음 잡은 줄로 돌아간다.",
+                    "mechanism": "`bends(waterTime)`와 `channel(x,t)`가 움직이는 두 굽이와 공통 중심선을 정한다. `splitFlow()`는 굽이 직후의 `opening`과 중심선 기준 `offset`으로 바깥쪽 밀림을 계산하고, `offset - seed.lane`에 비례하는 복귀 항을 더해 `seed.turn`을 갱신한다. 읽기 전용 오버레이에 현재 중심선을 그리고, 두 열림 구간에서 중심선 위아래의 바깥쪽 밀림을 화살표로 표시한다. 화살표는 중심선의 기울기나 복귀 항을 합치지 않고 벌림 성분만 보여준다.",
+                    "node_ids": [
+                      "behavior_56a81dbnmj3",
+                      "drift",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "벌어지는 방향 보기",
+                      "shows": "물길 중심선과 위아래 벌림 화살표"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#091426\"/><path d=\"M0 52 C24 51 33 73 53 65 S89 29 110 34 S139 54 160 51\" fill=\"none\" stroke=\"#6ba8bb\" stroke-dasharray=\"3 4\"/><path d=\"M0 46 C26 43 35 63 53 56 S85 24 108 24 S136 47 160 46 M0 58 C24 59 35 82 54 76 S91 41 111 44 S137 61 160 57\" fill=\"none\" stroke=\"#417b87\"/><path d=\"M57 58v-15m-4 5 4-5 4 5 M57 70v15m-4-5 4 5 4-5 M117 29V14m-4 5 4-5 4 5 M117 41v15m-4-5 4 5 4-5\" fill=\"none\" stroke=\"#a3f5e3\" stroke-linecap=\"round\"/></svg>"
+                  },
+                  {
+                    "name": "씨앗이 생기는 자리",
+                    "summary": "씨앗은 물길 중심선 위아래의 두 띠에 주로 모여 태어나고, 일부만 더 먼 곳에서 출발한다.",
+                    "mechanism": "`setup()`은 520개의 첫 x를 `LEFT`와 `RIGHT` 사이에서 무작위로 고른다. `DriftSeed.rebirth(x)`는 `lane`을 두 가우시안 분포 또는 넓은 균등분포에서 골라 제한한 뒤 `channel(x, waterTime) + lane`에 씨앗을 놓는다. `advance()`에서 오른쪽 경계를 넘은 씨앗은 왼쪽 화면 밖에서 같은 규칙으로 다시 태어난다. 화면 왼쪽 여백에 실제 재생성 때 뽑힌 `lane`을 쌓고, 0 기준선을 그어 위아래 두 띠와 성긴 바깥쪽을 보여준다. 화면 밖 출발점을 화면 안의 실제 위치로 옮기지는 않는다.",
+                    "node_ids": [
+                      "drift",
+                      "drift_seed",
+                      "behavior_56a81dbnmj3"
+                    ],
+                    "inspect": {
+                      "name": "출발 간격 보기",
+                      "shows": "중심선 기준으로 쌓인 출발 높이"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#091426\"/><path d=\"M15 50H145\" stroke=\"#538a9f\" stroke-dasharray=\"3 4\"/><g fill=\"#9beedd\"><circle cx=\"34\" cy=\"33\" r=\"2\"/><circle cx=\"45\" cy=\"37\" r=\"2\"/><circle cx=\"56\" cy=\"32\" r=\"2\"/><circle cx=\"64\" cy=\"41\" r=\"2\"/><circle cx=\"74\" cy=\"35\" r=\"2\"/><circle cx=\"87\" cy=\"38\" r=\"2\"/><circle cx=\"98\" cy=\"31\" r=\"2\"/><circle cx=\"110\" cy=\"36\" r=\"2\"/><circle cx=\"122\" cy=\"40\" r=\"2\"/><circle cx=\"38\" cy=\"63\" r=\"2\"/><circle cx=\"49\" cy=\"68\" r=\"2\"/><circle cx=\"59\" cy=\"61\" r=\"2\"/><circle cx=\"71\" cy=\"65\" r=\"2\"/><circle cx=\"80\" cy=\"70\" r=\"2\"/><circle cx=\"89\" cy=\"62\" r=\"2\"/><circle cx=\"104\" cy=\"67\" r=\"2\"/><circle cx=\"117\" cy=\"64\" r=\"2\"/><circle cx=\"28\" cy=\"17\" r=\"1.5\"/><circle cx=\"86\" cy=\"15\" r=\"1.5\"/><circle cx=\"132\" cy=\"24\" r=\"1.5\"/><circle cx=\"64\" cy=\"85\" r=\"1.5\"/><circle cx=\"123\" cy=\"82\" r=\"1.5\"/></g></svg>"
+                  },
+                  {
+                    "name": "씨앗이 남기는 물빛",
+                    "summary": "물빛은 씨앗이 방금 지나간 자리에 가는 선으로 남았다가 금세 사라진다.",
+                    "mechanism": "`recordWake()`는 위치와 시각을 최대 18개까지 순환 버퍼에 기록한다. `paintWake()`는 이웃한 위치를 이어 씨앗 크기의 0.35배 굵기로 그리고, 오래된 끝점의 나이에 따른 감쇠를 제곱해 투명도를 낮춘다. `rebirth()`가 부르는 `clearWake()`는 이전 경로를 비운다. 읽기 전용 오버레이는 일부 씨앗에 대해 현재 그려지는 꼬리의 양 끝과 기록점만 작게 표시해 물빛이 닿는 범위를 드러낸다.",
+                    "node_ids": [
+                      "wake",
+                      "drift_seed"
+                    ],
+                    "inspect": {
+                      "name": "물빛의 범위 보기",
+                      "shows": "꼬리의 양 끝과 기록점"
+                    },
+                    "tools": [],
+                    "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#091426\"/><g fill=\"none\" stroke=\"#72d9ca\" stroke-linecap=\"round\"><path d=\"M26 43Q36 43 46 38 M54 69Q64 68 74 63 M91 48Q101 46 111 41\" opacity=\".22\"/><path d=\"M46 38Q56 33 67 26 M74 63Q85 58 97 52 M111 41Q122 36 133 31\" opacity=\".68\"/></g><g fill=\"none\" stroke=\"#538a9f\"><circle cx=\"26\" cy=\"43\" r=\"3\"/><circle cx=\"54\" cy=\"69\" r=\"3\"/><circle cx=\"91\" cy=\"48\" r=\"3\"/></g><g fill=\"#a3f5e3\"><circle cx=\"67\" cy=\"26\" r=\"2.5\"/><circle cx=\"97\" cy=\"52\" r=\"2.5\"/><circle cx=\"133\" cy=\"31\" r=\"2.5\"/></g></svg>"
+                  }
+                ],
+                "suggested": 0
+              }
+            },
+            "current": "0.3",
+            "base": {
+              "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const [a, b] = bends(waterTime);\n  // A gradual opening just after each bend, followed by a gentle closure.\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const offset = seed.y - center;\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  const target = seed.speed * (0.57 * opening * fork - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+              "state": null
+            },
+            "built": {
+              "0": {
+                "explanation": "‘벌어지는 방향 보기’는 움직이는 물길 중심선과 씨앗을 바깥으로 미는 힘만 보여 줍니다. 두 굽이 뒤에서 화살표가 길어졌다가 다시 짧아지면 벌림이 그 구간에 집중된다는 뜻입니다. 화살표는 실제 이동 방향이 아니며, 물길의 기울기와 원래 줄로 돌아가는 힘은 포함하지 않습니다.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (!api) return;\n  api.setTools([{ id: 'inspect', name: '벌어지는 방향 보기', hint: '움직이는 중심선을 따라 두 굽이 뒤의 벌림 화살표 길이를 비교해 보세요.', node_ids: ['behavior_56a81dbnmj3', 'drift', 'drift_seed'] }]);\n  api.capture = () => ({});\n  api.restore = () => {};\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) drawOpeningLens();\n}"
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": "function splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const offset = seed.y - center;\n  const target = seed.speed * (outwardShare(x, offset, bends(waterTime)) - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}"
+                  }
+                ],
+                "added_code": "// [behavior_56a81dbnmj3] 갈라지는 물살 — 시뮬레이션과 검사 도구가 공유하는 벌림 성분\nfunction outwardShare(x, offset, [a, b]) {\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  return 0.57 * opening * fork;\n}\n\nfunction drawOpeningLens() {\n  const t = waterTime;\n  const liveBends = bends(t);\n  push();\n  noFill();\n  strokeWeight(1.25);\n  stroke(151, 201, 232, 185);\n  drawingContext.setLineDash([4, 6]);\n  beginShape();\n  for (let x = 0; x <= width; x += 4) vertex(x, channel(x, t));\n  endShape();\n  drawingContext.setLineDash([]);\n\n  // Fixed observation grid, translated vertically with the live centerline.\n  // Length shows only the target's outward term divided by seed speed.\n  for (let x = 20; x < width; x += 38) {\n    const cy = channel(x, t);\n    for (const offset of [-158, -104, -51, -17, 17, 51, 104, 158]) {\n      const dy = 58 * outwardShare(x, offset, liveBends);\n      if (abs(dy) < 1.5) continue;\n      const y = cy + offset;\n      const tip = y + dy;\n      const head = min(5, abs(dy) * 0.42);\n      stroke(134, 251, 216, min(230, 42 + abs(dy) * 7));\n      line(x, y, x, tip);\n      line(x - head * 0.72, tip - Math.sign(dy) * head, x, tip);\n      line(x + head * 0.72, tip - Math.sign(dy) * head, x, tip);\n    }\n  }\n\n  noStroke();\n  fill(5, 15, 33, 232);\n  rect(17, 17, 355, 72, 8);\n  textAlign(LEFT, CENTER);\n  textSize(13);\n  fill(220, 244, 248);\n  text('갈라지는 물살', 30, 34);\n  fill(151, 201, 232);\n  text('점선 · 물길 중심선', 30, 55);\n  fill(134, 251, 216);\n  text('화살표 · 전진 속도 대비 벌림만 표시', 30, 74);\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nconst LEFT = -45;\nconst RIGHT = 845;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살 — 시뮬레이션과 검사 도구가 공유하는 벌림 성분\nfunction outwardShare(x, offset, [a, b]) {\n  const u = (x - a - 34) / 69;\n  const v = (x - b - 34) / 76;\n  const opening = exp(-u * u) + exp(-v * v);\n  const fork = Math.tanh(offset / 12) * exp(-sq(offset / 155));\n  return 0.57 * opening * fork;\n}\n\nfunction drawOpeningLens() {\n  const t = waterTime;\n  const liveBends = bends(t);\n  push();\n  noFill();\n  strokeWeight(1.25);\n  stroke(151, 201, 232, 185);\n  drawingContext.setLineDash([4, 6]);\n  beginShape();\n  for (let x = 0; x <= width; x += 4) vertex(x, channel(x, t));\n  endShape();\n  drawingContext.setLineDash([]);\n\n  // Fixed observation grid, translated vertically with the live centerline.\n  // Length shows only the target's outward term divided by seed speed.\n  for (let x = 20; x < width; x += 38) {\n    const cy = channel(x, t);\n    for (const offset of [-158, -104, -51, -17, 17, 51, 104, 158]) {\n      const dy = 58 * outwardShare(x, offset, liveBends);\n      if (abs(dy) < 1.5) continue;\n      const y = cy + offset;\n      const tip = y + dy;\n      const head = min(5, abs(dy) * 0.42);\n      stroke(134, 251, 216, min(230, 42 + abs(dy) * 7));\n      line(x, y, x, tip);\n      line(x - head * 0.72, tip - Math.sign(dy) * head, x, tip);\n      line(x + head * 0.72, tip - Math.sign(dy) * head, x, tip);\n    }\n  }\n\n  noStroke();\n  fill(5, 15, 33, 232);\n  rect(17, 17, 355, 72, 8);\n  textAlign(LEFT, CENTER);\n  textSize(13);\n  fill(220, 244, 248);\n  text('갈라지는 물살', 30, 34);\n  fill(151, 201, 232);\n  text('점선 · 물길 중심선', 30, 55);\n  fill(134, 251, 216);\n  text('화살표 · 전진 속도 대비 벌림만 표시', 30, 74);\n  pop();\n}\n\nfunction setup() {\n  createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(LEFT, RIGHT)));\n  const api = window.lensV3;\n  if (!api) return;\n  api.setTools([{ id: 'inspect', name: '벌어지는 방향 보기', hint: '움직이는 중심선을 따라 두 굽이 뒤의 벌림 화살표 길이를 비교해 보세요.', node_ids: ['behavior_56a81dbnmj3', 'drift', 'drift_seed'] }]);\n  api.capture = () => ({});\n  api.restore = () => {};\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) drawOpeningLens();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nfunction bends(t) {\n  return [235 + 48 * sin(t * 0.16), 575 + 60 * sin(t * 0.12 + 1.7)];\n}\n\nfunction channel(x, t) {\n  const [a, b] = bends(t);\n  const u = (x - a) / 130;\n  const v = (x - b) / 150;\n  return 400 + 94 * exp(-u * u) - 110 * exp(-v * v);\n}\n\nfunction splitFlow(seed, dt) {\n  const x = seed.x;\n  const center = channel(x, waterTime);\n  const dx = seed.speed * dt;\n  const rise = channel(x + dx, waterTime) - center;\n  const offset = seed.y - center;\n  const target = seed.speed * (outwardShare(x, offset, bends(waterTime)) - 0.0042 * (offset - seed.lane));\n  seed.turn = lerp(seed.turn, target, 1 - exp(-dt * 0.12));\n  seed.x += dx;\n  seed.y += rise + seed.turn * dt;\n}\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x);\n  }\n\n  rebirth(x) {\n    this.x = x;\n    const r = random();\n    this.lane = r < 0.45 ? randomGaussian(-30, 19) :\n                r < 0.84 ? randomGaussian(37, 24) : random(-171, 171);\n    this.lane = constrain(this.lane, -185, 185);\n    this.y = channel(x, waterTime) + this.lane;\n    this.speed = random(1.14, 2.85);\n    this.turn = 0;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    splitFlow(this, dt);\n    if (this.x > RIGHT) this.rebirth(LEFT - random(25));\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null
+              },
+              "0.3": {
+                "explanation": "씨앗은 이제 정해진 줄로 돌아가지 않고, 화면 전체에 깔린 물살을 따라 위아래 여백으로 퍼집니다. ‘물살 지도’에서 화살표의 방향과 길이로 실제 물살을 읽고, ‘물살 붓’으로 원하는 쪽을 쓸어 뒤따르는 씨앗의 길을 바꿔 보세요. 같은 자리를 반대로 덧쓸면 물살도 돌아서며, 마음에 드는 흐름은 적용으로 남길 수 있습니다.",
+                "edits": [
+                  {
+                    "target": "setup",
+                    "code": "function setup() {\n  const canvas = createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  initWaterGrid();\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(width), random(height)));\n  installWaterLens(canvas.elt);\n}"
+                  },
+                  {
+                    "target": "draw",
+                    "code": "function draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) drawWaterLens();\n}"
+                  },
+                  {
+                    "target": "bends",
+                    "code": ""
+                  },
+                  {
+                    "target": "channel",
+                    "code": ""
+                  },
+                  {
+                    "target": "splitFlow",
+                    "code": ""
+                  },
+                  {
+                    "target": "DriftSeed.constructor",
+                    "code": "constructor(x, y) {\n  this.pathX = new Float32Array(TAIL);\n  this.pathY = new Float32Array(TAIL);\n  this.pathTime = new Float64Array(TAIL);\n  this.rebirth(x, y);\n}"
+                  },
+                  {
+                    "target": "DriftSeed.rebirth",
+                    "code": "rebirth(x, y) {\n  if (x === undefined) [x, y] = waterEntry();\n  this.x = x;\n  this.y = y;\n  this.size = 1.1 + sq(random()) * 2;\n  this.light = random(115, 238);\n  clearWake(this);\n}"
+                  },
+                  {
+                    "target": "DriftSeed.advance",
+                    "code": "advance(dt) {\n  if (dt <= 0) return;\n  const [vx, vy] = waterVector(this.x, this.y);\n  this.x += vx * dt;\n  this.y += vy * dt;\n  if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.rebirth();\n  else recordWake(this);\n}"
+                  }
+                ],
+                "added_code": "// [behavior_56a81dbnmj3] 갈라지는 물살\nconst waterStep = 20, waterN = 41, waterRadius = 62, waterSpacing = 8;\nconst waterGrid = new Float32Array(waterN * waterN * 2);\nconst waterBase = new Float32Array(waterGrid.length);\nconst waterEdited = new Set();\nlet waterStroke = null, waterHover = null, waterFocused = false;\n\nfunction initWaterGrid() {\n  for (let j = 0; j < waterN; j++) for (let i = 0; i < waterN; i++) {\n    const x = i * waterStep, y = j * waterStep;\n    const reach = Math.max(0, Math.min(1, (x - 65) / 650));\n    const open = Math.sin(reach * Math.PI / 2);\n    const upper = Math.exp(-((y - (315 - 230 * open)) / 118) ** 2 * 1);\n    const lower = Math.exp(-((y - (485 + 230 * open)) / 118) ** 2 * 1);\n    const k = 2 * (j * waterN + i);\n    waterBase[k] = 1.15 + 1.05 * (upper + lower);\n    waterBase[k + 1] = (lower - upper) * (0.85 + 0.55 * Math.sin(Math.PI * reach));\n  }\n  waterGrid.set(waterBase);\n}\n\nfunction waterVector(x, y) {\n  const u = constrain(x / waterStep, 0, waterN - 1), v = constrain(y / waterStep, 0, waterN - 1);\n  const i = Math.min(Math.floor(u), waterN - 2), j = Math.min(Math.floor(v), waterN - 2);\n  const a = u - i, b = v - j, k = 2 * (j * waterN + i), l = k + 2 * waterN;\n  const blend = n => lerp(lerp(waterGrid[k+n], waterGrid[k+n+2], a), lerp(waterGrid[l+n], waterGrid[l+n+2], a), b);\n  return [blend(0), blend(1)];\n}\n\nfunction waterEntry() {\n  const choices = [];\n  let total = 0;\n  for (let edge = 0; edge < 4; edge++) for (let s = 10; s < 800; s += 20) {\n    const x = edge === 0 ? 0 : edge === 1 ? width : s;\n    const y = edge === 2 ? 0 : edge === 3 ? height : s;\n    const [vx, vy] = waterVector(x, y);\n    const inward = [vx, -vx, vy, -vy][edge];\n    if (inward > 0) choices.push([x, y, edge, total += inward]);\n  }\n  // If all edges are blocked, reseed inside rather than inject against the current.\n  if (!choices.length) return [random(4, width - 4), random(4, height - 4)];\n  const r = random(total);\n  const [x, y, edge] = choices.find(c => c[3] > r) || choices[choices.length - 1];\n  const s = (edge < 2 ? y : x) + random(-10, 10);\n  const [vx, vy] = waterVector(edge < 2 ? x : s, edge < 2 ? s : y);\n  const q = [vx, -vx, vy, -vy][edge] > 0 ? s : edge < 2 ? y : x;\n  return edge < 2 ? [edge === 0 ? 0.01 : width - 0.01, q] : [q, edge === 2 ? 0.01 : height - 0.01];\n}\n\nfunction waterDab(x, y, vx, vy) {\n  for (let j = Math.max(0, Math.ceil((y-waterRadius)/waterStep)); j < waterN && j*waterStep <= y+waterRadius; j++) {\n    for (let i = Math.max(0, Math.ceil((x-waterRadius)/waterStep)); i < waterN && i*waterStep <= x+waterRadius; i++) {\n      const t = 1 - Math.hypot(x-i*waterStep, y-j*waterStep)/waterRadius;\n      if (t <= 0) continue;\n      const w = t*t*(3-2*t), n = j*waterN+i, k = 2*n;\n      waterGrid[k] = lerp(waterGrid[k], vx, w);\n      waterGrid[k+1] = lerp(waterGrid[k+1], vy, w);\n      waterEdited.add(n);\n    }\n  }\n}\n\nfunction waterStrokeTo(p) {\n  const s = waterStroke, dx = p.x-s.x, dy = p.y-s.y, d = Math.hypot(dx,dy);\n  if (d < 0.001) return;\n  const ux = dx/d, uy = dy/d;\n  s.vx = 2.65*ux; s.vy = 2.65*uy;\n  let at = s.left;\n  for (; at <= d; at += waterSpacing) waterDab(s.x+ux*at, s.y+uy*at, s.vx, s.vy);\n  s.left = at-d;\n  s.x = p.x; s.y = p.y;\n}\n\nfunction installWaterLens(el) {\n  const lens = window.lensV3;\n  if (!lens) return;\n  const flow = ['behavior_56a81dbnmj3'];\n  lens.setTools([\n    {id:'inspect', name:'물살 지도', hint:'화살표 방향과 길이로 씨앗을 움직이는 물살을 읽어 보세요.', node_ids:[...flow,'drift','drift_seed']},\n    {id:'water_brush', name:'물살 붓', hint:'여백을 향해 쓸거나 반대로 덧쓸어, 뒤따르는 씨앗의 방향을 바꿔 보세요.', node_ids:[...flow,'drift','drift_seed'], interaction:'brush'}\n  ]);\n  lens.capture = () => ({ waterEdits: Array.from(waterEdited, n => [n, +waterGrid[2*n].toFixed(3), +waterGrid[2*n+1].toFixed(3)]) });\n  lens.restore = snapshot => {\n    if (!Array.isArray(snapshot?.waterEdits)) return;\n    waterGrid.set(waterBase);\n    waterEdited.clear();\n    for (const row of snapshot.waterEdits) {\n      if (!Array.isArray(row)) continue;\n      const [n,x,y] = row;\n      if (!Number.isInteger(n) || n<0 || n>=waterN*waterN || !Number.isFinite(x) || !Number.isFinite(y)) continue;\n      waterGrid[2*n] = constrain(x,-3,3); waterGrid[2*n+1] = constrain(y,-3,3);\n      waterEdited.add(n);\n    }\n  };\n  const enabled = () => lens.overlay && lens.tool === 'water_brush';\n  const point = e => {\n    const r = el.getBoundingClientRect();\n    return {x:constrain((e.clientX-r.left)*width/r.width,0,width), y:constrain((e.clientY-r.top)*height/r.height,0,height)};\n  };\n  const focus = on => {\n    if (waterFocused === on) return;\n    waterFocused = on;\n    lens.focus?.(on ? flow : []);\n  };\n  const clear = () => {\n    const id = waterStroke?.id;\n    waterStroke = waterHover = null;\n    focus(false);\n    if (id !== undefined && el.hasPointerCapture(id)) el.releasePointerCapture(id);\n  };\n  el.style.touchAction = 'none';\n  el.addEventListener('pointerdown', e => {\n    if (!enabled() || e.button !== 0 || waterStroke) return;\n    e.preventDefault();\n    waterHover = point(e);\n    waterStroke = {...waterHover, id:e.pointerId, left:0, vx:0, vy:0};\n    el.setPointerCapture(e.pointerId);\n    focus(true);\n  });\n  el.addEventListener('pointermove', e => {\n    if (!enabled() || (waterStroke && waterStroke.id !== e.pointerId)) return;\n    waterHover = point(e);\n    focus(true);\n    if (waterStroke) waterStrokeTo(waterHover);\n  });\n  el.addEventListener('pointerup', e => {\n    if (waterStroke?.id !== e.pointerId) return;\n    if (enabled()) waterStrokeTo(point(e));\n    if (enabled() && waterStroke.left > 0 && Math.hypot(waterStroke.vx, waterStroke.vy) > 0) waterDab(waterStroke.x, waterStroke.y, waterStroke.vx, waterStroke.vy);\n    clear();\n  });\n  for (const event of ['pointercancel','lostpointercapture','pointerleave']) el.addEventListener(event, e => {\n    if (event === 'pointerleave' && waterStroke) return;\n    if (!waterStroke || waterStroke.id === e.pointerId) clear();\n  });\n  window.addEventListener('lensv3:tool', clear);\n  window.addEventListener('lensv3:overlay', clear);\n}\n\nfunction waterArrow(x, y, vx, vy, scaleBy) {\n  const d = Math.hypot(vx,vy);\n  if (d < 0.045) { point(x,y); return; }\n  const u = vx/d, v = vy/d, len = d*scaleBy, h = Math.min(5,len*0.4);\n  const tx = x+vx*scaleBy, ty = y+vy*scaleBy;\n  line(x,y,tx,ty);\n  line(tx,ty,tx-u*h-v*h*0.6,ty-v*h+u*h*0.6);\n  line(tx,ty,tx-u*h+v*h*0.6,ty-v*h-u*h*0.6);\n}\n\nfunction drawWaterLens() {\n  const brush = window.lensV3?.tool === 'water_brush';\n  push();\n  strokeWeight(1);\n  for (let y = 24; y < height-24; y += 32) for (let x = 24; x < width-24; x += 32) {\n    const [vx,vy] = waterVector(x,y);\n    const local = brush && waterHover && Math.hypot(x-waterHover.x,y-waterHover.y) <= waterRadius;\n    stroke(104,226,205, local ? 228 : brush ? 78 : 137);\n    waterArrow(x,y,vx,vy,8);\n  }\n  if (brush && waterHover) {\n    const {x,y} = waterHover;\n    noFill(); stroke(175,255,224,185);\n    circle(x,y,2*waterRadius);\n    strokeWeight(2);\n    for (const s of drift) if (Math.hypot(s.x-x,s.y-y) < waterRadius) {\n      const [vx,vy] = waterVector(s.x,s.y);\n      waterArrow(s.x,s.y,vx,vy,5);\n    }\n  }\n  noStroke(); fill(5,15,33,226); rect(12,12,237,37,6);\n  fill(171,245,226); textSize(12); textAlign(LEFT, TOP);\n  text('갈라지는 물살 · ' + (brush ? '물살 붓' : '물살 지도'),21,18);\n  fill(138,195,190); textSize(10); text('화살표 길이: 한 프레임 이동량 × 8',21,34);\n  pop();\n}",
+                "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nconst waterStep = 20, waterN = 41, waterRadius = 62, waterSpacing = 8;\nconst waterGrid = new Float32Array(waterN * waterN * 2);\nconst waterBase = new Float32Array(waterGrid.length);\nconst waterEdited = new Set();\nlet waterStroke = null, waterHover = null, waterFocused = false;\n\nfunction initWaterGrid() {\n  for (let j = 0; j < waterN; j++) for (let i = 0; i < waterN; i++) {\n    const x = i * waterStep, y = j * waterStep;\n    const reach = Math.max(0, Math.min(1, (x - 65) / 650));\n    const open = Math.sin(reach * Math.PI / 2);\n    const upper = Math.exp(-(((y - (315 - 230 * open)) / 118) ** 2));\n    const lower = Math.exp(-(((y - (485 + 230 * open)) / 118) ** 2));\n    const k = 2 * (j * waterN + i);\n    waterBase[k] = 1.15 + 1.05 * (upper + lower);\n    waterBase[k + 1] = (lower - upper) * (0.85 + 0.55 * Math.sin(Math.PI * reach));\n  }\n  waterGrid.set(waterBase);\n}\n\nfunction waterVector(x, y) {\n  const u = constrain(x / waterStep, 0, waterN - 1), v = constrain(y / waterStep, 0, waterN - 1);\n  const i = Math.min(Math.floor(u), waterN - 2), j = Math.min(Math.floor(v), waterN - 2);\n  const a = u - i, b = v - j, k = 2 * (j * waterN + i), l = k + 2 * waterN;\n  const blend = n => lerp(lerp(waterGrid[k+n], waterGrid[k+n+2], a), lerp(waterGrid[l+n], waterGrid[l+n+2], a), b);\n  return [blend(0), blend(1)];\n}\n\nfunction waterEntry() {\n  const choices = [];\n  let total = 0;\n  for (let edge = 0; edge < 4; edge++) for (let s = 10; s < 800; s += 20) {\n    const x = edge === 0 ? 0 : edge === 1 ? width : s;\n    const y = edge === 2 ? 0 : edge === 3 ? height : s;\n    const [vx, vy] = waterVector(x, y);\n    const inward = [vx, -vx, vy, -vy][edge];\n    if (inward > 0) choices.push([x, y, edge, total += inward]);\n  }\n  // If all edges are blocked, reseed inside rather than inject against the current.\n  if (!choices.length) return [random(4, width - 4), random(4, height - 4)];\n  const r = random(total);\n  const [x, y, edge] = choices.find(c => c[3] > r) || choices[choices.length - 1];\n  const s = (edge < 2 ? y : x) + random(-10, 10);\n  const [vx, vy] = waterVector(edge < 2 ? x : s, edge < 2 ? s : y);\n  const q = [vx, -vx, vy, -vy][edge] > 0 ? s : edge < 2 ? y : x;\n  return edge < 2 ? [edge === 0 ? 0.01 : width - 0.01, q] : [q, edge === 2 ? 0.01 : height - 0.01];\n}\n\nfunction waterDab(x, y, vx, vy) {\n  for (let j = Math.max(0, Math.ceil((y-waterRadius)/waterStep)); j < waterN && j*waterStep <= y+waterRadius; j++) {\n    for (let i = Math.max(0, Math.ceil((x-waterRadius)/waterStep)); i < waterN && i*waterStep <= x+waterRadius; i++) {\n      const t = 1 - Math.hypot(x-i*waterStep, y-j*waterStep)/waterRadius;\n      if (t <= 0) continue;\n      const w = t*t*(3-2*t), n = j*waterN+i, k = 2*n;\n      waterGrid[k] = lerp(waterGrid[k], vx, w);\n      waterGrid[k+1] = lerp(waterGrid[k+1], vy, w);\n      waterEdited.add(n);\n    }\n  }\n}\n\nfunction waterStrokeTo(p) {\n  const s = waterStroke, dx = p.x-s.x, dy = p.y-s.y, d = Math.hypot(dx,dy);\n  if (d < 0.001) return;\n  const ux = dx/d, uy = dy/d;\n  s.vx = 2.65*ux; s.vy = 2.65*uy;\n  let at = s.left;\n  for (; at <= d; at += waterSpacing) waterDab(s.x+ux*at, s.y+uy*at, s.vx, s.vy);\n  s.left = at-d;\n  s.x = p.x; s.y = p.y;\n}\n\nfunction installWaterLens(el) {\n  const lens = window.lensV3;\n  if (!lens) return;\n  const flow = ['behavior_56a81dbnmj3'];\n  lens.setTools([\n    {id:'inspect', name:'물살 지도', hint:'화살표 방향과 길이로 씨앗을 움직이는 물살을 읽어 보세요.', node_ids:[...flow,'drift','drift_seed']},\n    {id:'water_brush', name:'물살 붓', hint:'여백을 향해 쓸거나 반대로 덧쓸어, 뒤따르는 씨앗의 방향을 바꿔 보세요.', node_ids:[...flow,'drift','drift_seed'], interaction:'brush'}\n  ]);\n  lens.capture = () => ({ waterEdits: Array.from(waterEdited, n => [n, +waterGrid[2*n].toFixed(3), +waterGrid[2*n+1].toFixed(3)]) });\n  lens.restore = snapshot => {\n    if (!Array.isArray(snapshot?.waterEdits)) return;\n    waterGrid.set(waterBase);\n    waterEdited.clear();\n    for (const row of snapshot.waterEdits) {\n      if (!Array.isArray(row)) continue;\n      const [n,x,y] = row;\n      if (!Number.isInteger(n) || n<0 || n>=waterN*waterN || !Number.isFinite(x) || !Number.isFinite(y)) continue;\n      waterGrid[2*n] = constrain(x,-3,3); waterGrid[2*n+1] = constrain(y,-3,3);\n      waterEdited.add(n);\n    }\n  };\n  const enabled = () => lens.overlay && lens.tool === 'water_brush';\n  const point = e => {\n    const r = el.getBoundingClientRect();\n    return {x:constrain((e.clientX-r.left)*width/r.width,0,width), y:constrain((e.clientY-r.top)*height/r.height,0,height)};\n  };\n  const focus = on => {\n    if (waterFocused === on) return;\n    waterFocused = on;\n    lens.focus?.(on ? flow : []);\n  };\n  const clear = () => {\n    const id = waterStroke?.id;\n    waterStroke = waterHover = null;\n    focus(false);\n    if (id !== undefined && el.hasPointerCapture(id)) el.releasePointerCapture(id);\n  };\n  el.style.touchAction = 'none';\n  el.addEventListener('pointerdown', e => {\n    if (!enabled() || e.button !== 0 || waterStroke) return;\n    e.preventDefault();\n    waterHover = point(e);\n    waterStroke = {...waterHover, id:e.pointerId, left:0, vx:0, vy:0};\n    el.setPointerCapture(e.pointerId);\n    focus(true);\n  });\n  el.addEventListener('pointermove', e => {\n    if (!enabled() || (waterStroke && waterStroke.id !== e.pointerId)) return;\n    waterHover = point(e);\n    focus(true);\n    if (waterStroke) waterStrokeTo(waterHover);\n  });\n  el.addEventListener('pointerup', e => {\n    if (waterStroke?.id !== e.pointerId) return;\n    if (enabled()) waterStrokeTo(point(e));\n    if (enabled() && waterStroke.left > 0 && Math.hypot(waterStroke.vx, waterStroke.vy) > 0) waterDab(waterStroke.x, waterStroke.y, waterStroke.vx, waterStroke.vy);\n    clear();\n  });\n  for (const event of ['pointercancel','lostpointercapture','pointerleave']) el.addEventListener(event, e => {\n    if (event === 'pointerleave' && waterStroke) return;\n    if (!waterStroke || waterStroke.id === e.pointerId) clear();\n  });\n  window.addEventListener('lensv3:tool', clear);\n  window.addEventListener('lensv3:overlay', clear);\n}\n\nfunction waterArrow(x, y, vx, vy, scaleBy) {\n  const d = Math.hypot(vx,vy);\n  if (d < 0.045) { point(x,y); return; }\n  const u = vx/d, v = vy/d, len = d*scaleBy, h = Math.min(5,len*0.4);\n  const tx = x+vx*scaleBy, ty = y+vy*scaleBy;\n  line(x,y,tx,ty);\n  line(tx,ty,tx-u*h-v*h*0.6,ty-v*h+u*h*0.6);\n  line(tx,ty,tx-u*h+v*h*0.6,ty-v*h-u*h*0.6);\n}\n\nfunction drawWaterLens() {\n  const brush = window.lensV3?.tool === 'water_brush';\n  push();\n  strokeWeight(1);\n  for (let y = 24; y < height-24; y += 32) for (let x = 24; x < width-24; x += 32) {\n    const [vx,vy] = waterVector(x,y);\n    const local = brush && waterHover && Math.hypot(x-waterHover.x,y-waterHover.y) <= waterRadius;\n    stroke(104,226,205, local ? 228 : brush ? 78 : 137);\n    waterArrow(x,y,vx,vy,8);\n  }\n  if (brush && waterHover) {\n    const {x,y} = waterHover;\n    noFill(); stroke(175,255,224,185);\n    circle(x,y,2*waterRadius);\n    strokeWeight(2);\n    for (const s of drift) if (Math.hypot(s.x-x,s.y-y) < waterRadius) {\n      const [vx,vy] = waterVector(s.x,s.y);\n      waterArrow(s.x,s.y,vx,vy,5);\n    }\n  }\n  noStroke(); fill(5,15,33,226); rect(12,12,237,37,6);\n  fill(171,245,226); textSize(12); textAlign(LEFT, TOP);\n  text('갈라지는 물살 · ' + (brush ? '물살 붓' : '물살 지도'),21,18);\n  fill(138,195,190); textSize(10); text('화살표 길이: 한 프레임 이동량 × 8',21,34);\n  pop();\n}\n\nfunction setup() {\n  const canvas = createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  initWaterGrid();\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(width), random(height)));\n  installWaterLens(canvas.elt);\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) drawWaterLens();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x, y) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x, y);\n  }\n\n  rebirth(x, y) {\n    if (x === undefined) [x, y] = waterEntry();\n    this.x = x;\n    this.y = y;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    const [vx, vy] = waterVector(this.x, this.y);\n    this.x += vx * dt;\n    this.y += vy * dt;\n    if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.rebirth();\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                "startState": null,
+                "editOptions": {
+                  "id": "fgf0uo3dscd",
+                  "vars": {
+                    "prompt": "유기적으로 흐르는 파티클 애니메이션 만들어줘",
+                    "structure": {
+                      "title": "물결의 숨",
+                      "concept": "청록색 씨앗들이 왼쪽에서 오른쪽으로 건너간다. 물길의 굽이가 천천히 옮겨 가고, 짧은 잔상들이 그 굽이를 따라 나란히 놓인다.",
+                      "entities": [
+                        {
+                          "id": "drift_seed",
+                          "name": "물빛 씨앗",
+                          "kind": "primitive",
+                          "description": "눈에 보이지 않는 물살의 방향을 드러내는 작은 표식.",
+                          "appearance": "짙은 남색 바탕 위에 놓인 옅은 청록색 점 하나. 움직인 자리에 가늘고 반투명한 꼬리가 남는다.",
+                          "members": []
+                        },
+                        {
+                          "id": "drift",
+                          "name": "씨앗 무리",
+                          "kind": "collection",
+                          "description": "흩어진 씨앗들이 함께 움직이며 물살의 굵기와 방향을 드러낸다.",
+                          "appearance": "수백 개의 점이 성긴 곳과 빽빽한 곳을 이루며 퍼져 있다. 점 사이로 짙은 남색 여백이 넉넉히 보인다.",
+                          "members": [
+                            "drift_seed"
+                          ]
+                        }
+                      ],
+                      "behaviors": [
+                        {
+                          "id": "wake",
+                          "name": "사라지는 물빛",
+                          "tags": [
+                            "temporal",
+                            "stylistic"
+                          ],
+                          "description": "방금 지나간 길만 잠깐 드러내 여러 씨앗의 방향이 한눈에 읽히게 한다.",
+                          "mechanism": "각 점의 최근 이동 경로를 가는 선으로 잇고, 오래된 부분일수록 투명하게 그린다. 씨앗이 다시 태어날 때는 이전 경로를 지워 서로 떨어진 위치가 선으로 이어지지 않게 한다.",
+                          "targets": [
+                            "drift_seed"
+                          ]
+                        },
+                        {
+                          "tags": [
+                            "temporal",
+                            "spatial"
+                          ],
+                          "mechanism": "물길의 굽이마다 위쪽과 아래쪽으로 벌어지는 완만한 방향을 만들고, 갈래가 열리는 위치는 시간에 따라 천천히 옮긴다. 씨앗이 그 구간에 들어오면 중심선의 어느 쪽에 있는지에 따라 가까운 갈래 쪽으로 서서히 방향을 틀되, 오른쪽으로 나아가는 속도는 유지한다.",
+                          "id": "behavior_56a81dbnmj3",
+                          "name": "갈라지는 물살",
+                          "description": "씨앗 무리가 굽이를 지날 때 일부는 위로, 일부는 아래로 비껴 흐른다. 물살은 여러 갈래로 벌어지면서도 전체적으로 오른쪽으로 이어진다.",
+                          "targets": [
+                            "drift"
+                          ]
+                        }
+                      ]
+                    },
+                    "concern": "좀 더 퍼지게 해줘",
+                    "card": {
+                      "title": "좀 더 퍼지게 해줘",
+                      "summary": "",
+                      "node_ids": [],
+                      "tools": [],
+                      "zoom": {
+                        "choices": [
+                          "물살이 벌어지는 곳",
+                          "붓질 따라 퍼지는 물살"
+                        ],
+                        "option": {
+                          "name": "붓질 따라 퍼지는 물살",
+                          "summary": "여백을 향해 붓을 쓸면 그 자리에 새 물살이 남아, 뒤따르는 씨앗도 붓질 방향으로 퍼져요.",
+                          "mechanism": "bends(), channel(), splitFlow()와 seed.lane 기반 배치·복귀를 제거한다. 캔버스 전체에 월드 좌표계의 2차원 벡터 격자를 두고, DriftSeed.advance()에서 현재 위치의 벡터를 쌍선형 보간해 속도로 사용한다. 필드 편집 연산은 스트로크를 일정 간격으로 재표본화하고, 각 표본 주변의 격자 벡터를 스트로크 접선 방향으로 덮어쓴다. 덮어쓰기 가중치는 중심에서 1, 반경 가장자리에서 0으로 부드럽게 줄어든다. 편집은 누적 저장하며, 겹치는 곳은 새 방향이 기존 방향을 대체한다. 초기 격자에는 화면 전체에 약한 우향 흐름과 함께 중간 높이에서 오른쪽 위와 아래의 여백으로 비스듬히 뻗는 두 넓은 흐름을 저장해, 첫 프레임부터 씨앗이 넓게 흐르는 모습을 보여준다. 씨앗은 초기 화면 전역에 분산 배치하고, 이후에는 어느 변으로든 화면을 벗어난 씨앗을 현재 벡터가 안쪽을 향하는 가장자리에서 다시 태어나게 한다. 기존 잔상은 실제 이동 경로를 기록하고 재생성 시 지운다.",
+                          "node_ids": [
+                            "behavior_56a81dbnmj3",
+                            "drift",
+                            "drift_seed",
+                            "wake"
+                          ],
+                          "inspect": {
+                            "name": "물살 지도",
+                            "shows": "화살표로 보는 물살의 방향과 세기"
+                          },
+                          "tools": [
+                            {
+                              "name": "물살 붓",
+                              "interaction": "brush",
+                              "gesture": "씨앗이 지나가는 곳에서 비어 있는 쪽으로 쓸어 새 물길을 그리세요. 반대로 덧쓸면 그 자리의 물살이 돌아섭니다.",
+                              "effect": "쓸어낸 방향으로 물살이 바뀜",
+                              "node_ids": [
+                                "behavior_56a81dbnmj3",
+                                "drift",
+                                "drift_seed"
+                              ]
+                            }
+                          ],
+                          "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#081222\"/><g fill=\"none\" stroke=\"#347479\" stroke-width=\"1.4\" opacity=\".72\"><path d=\"M10 35 Q65 40 143 9 M137 8l6 1-4 5 M10 45 Q65 48 148 24 M142 22l6 2-5 5 M9 55 Q71 53 151 76 M145 71l6 5-7 1 M9 65 Q73 61 141 92 M137 87l4 5-7 1\"/></g><g fill=\"none\" stroke=\"#80e5ce\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M37 47 Q83 46 125 20 M117 20l8 0-4 7 M41 56 Q86 56 126 77 M121 70l5 7-9 0\"/></g><g fill=\"#b4ffe9\"><circle cx=\"24\" cy=\"45\" r=\"1.6\"/><circle cx=\"28\" cy=\"56\" r=\"1.3\"/><circle cx=\"71\" cy=\"42\" r=\"1.6\"/><circle cx=\"96\" cy=\"34\" r=\"1.3\"/><circle cx=\"108\" cy=\"69\" r=\"1.6\"/><circle cx=\"135\" cy=\"31\" r=\"1.5\"/><circle cx=\"135\" cy=\"85\" r=\"1.5\"/></g></svg>"
+                        }
+                      }
+                    },
+                    "code": "// [drift] 씨앗 무리\nconst drift = [];\nconst COUNT = 520;\nconst TAIL = 18;\nlet waterTime = 0;\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\nconst waterStep = 20, waterN = 41, waterRadius = 62, waterSpacing = 8;\nconst waterGrid = new Float32Array(waterN * waterN * 2);\nconst waterBase = new Float32Array(waterGrid.length);\nconst waterEdited = new Set();\nlet waterStroke = null, waterHover = null, waterFocused = false;\n\nfunction initWaterGrid() {\n  for (let j = 0; j < waterN; j++) for (let i = 0; i < waterN; i++) {\n    const x = i * waterStep, y = j * waterStep;\n    const reach = Math.max(0, Math.min(1, (x - 65) / 650));\n    const open = Math.sin(reach * Math.PI / 2);\n    const upper = Math.exp(-(((y - (315 - 230 * open)) / 118) ** 2));\n    const lower = Math.exp(-(((y - (485 + 230 * open)) / 118) ** 2));\n    const k = 2 * (j * waterN + i);\n    waterBase[k] = 1.15 + 1.05 * (upper + lower);\n    waterBase[k + 1] = (lower - upper) * (0.85 + 0.55 * Math.sin(Math.PI * reach));\n  }\n  waterGrid.set(waterBase);\n}\n\nfunction waterVector(x, y) {\n  const u = constrain(x / waterStep, 0, waterN - 1), v = constrain(y / waterStep, 0, waterN - 1);\n  const i = Math.min(Math.floor(u), waterN - 2), j = Math.min(Math.floor(v), waterN - 2);\n  const a = u - i, b = v - j, k = 2 * (j * waterN + i), l = k + 2 * waterN;\n  const blend = n => lerp(lerp(waterGrid[k+n], waterGrid[k+n+2], a), lerp(waterGrid[l+n], waterGrid[l+n+2], a), b);\n  return [blend(0), blend(1)];\n}\n\nfunction waterEntry() {\n  const choices = [];\n  let total = 0;\n  for (let edge = 0; edge < 4; edge++) for (let s = 10; s < 800; s += 20) {\n    const x = edge === 0 ? 0 : edge === 1 ? width : s;\n    const y = edge === 2 ? 0 : edge === 3 ? height : s;\n    const [vx, vy] = waterVector(x, y);\n    const inward = [vx, -vx, vy, -vy][edge];\n    if (inward > 0) choices.push([x, y, edge, total += inward]);\n  }\n  // If all edges are blocked, reseed inside rather than inject against the current.\n  if (!choices.length) return [random(4, width - 4), random(4, height - 4)];\n  const r = random(total);\n  const [x, y, edge] = choices.find(c => c[3] > r) || choices[choices.length - 1];\n  const s = (edge < 2 ? y : x) + random(-10, 10);\n  const [vx, vy] = waterVector(edge < 2 ? x : s, edge < 2 ? s : y);\n  const q = [vx, -vx, vy, -vy][edge] > 0 ? s : edge < 2 ? y : x;\n  return edge < 2 ? [edge === 0 ? 0.01 : width - 0.01, q] : [q, edge === 2 ? 0.01 : height - 0.01];\n}\n\nfunction waterDab(x, y, vx, vy) {\n  for (let j = Math.max(0, Math.ceil((y-waterRadius)/waterStep)); j < waterN && j*waterStep <= y+waterRadius; j++) {\n    for (let i = Math.max(0, Math.ceil((x-waterRadius)/waterStep)); i < waterN && i*waterStep <= x+waterRadius; i++) {\n      const t = 1 - Math.hypot(x-i*waterStep, y-j*waterStep)/waterRadius;\n      if (t <= 0) continue;\n      const w = t*t*(3-2*t), n = j*waterN+i, k = 2*n;\n      waterGrid[k] = lerp(waterGrid[k], vx, w);\n      waterGrid[k+1] = lerp(waterGrid[k+1], vy, w);\n      waterEdited.add(n);\n    }\n  }\n}\n\nfunction waterStrokeTo(p) {\n  const s = waterStroke, dx = p.x-s.x, dy = p.y-s.y, d = Math.hypot(dx,dy);\n  if (d < 0.001) return;\n  const ux = dx/d, uy = dy/d;\n  s.vx = 2.65*ux; s.vy = 2.65*uy;\n  let at = s.left;\n  for (; at <= d; at += waterSpacing) waterDab(s.x+ux*at, s.y+uy*at, s.vx, s.vy);\n  s.left = at-d;\n  s.x = p.x; s.y = p.y;\n}\n\nfunction installWaterLens(el) {\n  const lens = window.lensV3;\n  if (!lens) return;\n  const flow = ['behavior_56a81dbnmj3'];\n  lens.setTools([\n    {id:'inspect', name:'물살 지도', hint:'화살표 방향과 길이로 씨앗을 움직이는 물살을 읽어 보세요.', node_ids:[...flow,'drift','drift_seed']},\n    {id:'water_brush', name:'물살 붓', hint:'여백을 향해 쓸거나 반대로 덧쓸어, 뒤따르는 씨앗의 방향을 바꿔 보세요.', node_ids:[...flow,'drift','drift_seed'], interaction:'brush'}\n  ]);\n  lens.capture = () => ({ waterEdits: Array.from(waterEdited, n => [n, +waterGrid[2*n].toFixed(3), +waterGrid[2*n+1].toFixed(3)]) });\n  lens.restore = snapshot => {\n    if (!Array.isArray(snapshot?.waterEdits)) return;\n    waterGrid.set(waterBase);\n    waterEdited.clear();\n    for (const row of snapshot.waterEdits) {\n      if (!Array.isArray(row)) continue;\n      const [n,x,y] = row;\n      if (!Number.isInteger(n) || n<0 || n>=waterN*waterN || !Number.isFinite(x) || !Number.isFinite(y)) continue;\n      waterGrid[2*n] = constrain(x,-3,3); waterGrid[2*n+1] = constrain(y,-3,3);\n      waterEdited.add(n);\n    }\n  };\n  const enabled = () => lens.overlay && lens.tool === 'water_brush';\n  const point = e => {\n    const r = el.getBoundingClientRect();\n    return {x:constrain((e.clientX-r.left)*width/r.width,0,width), y:constrain((e.clientY-r.top)*height/r.height,0,height)};\n  };\n  const focus = on => {\n    if (waterFocused === on) return;\n    waterFocused = on;\n    lens.focus?.(on ? flow : []);\n  };\n  const clear = () => {\n    const id = waterStroke?.id;\n    waterStroke = waterHover = null;\n    focus(false);\n    if (id !== undefined && el.hasPointerCapture(id)) el.releasePointerCapture(id);\n  };\n  el.style.touchAction = 'none';\n  el.addEventListener('pointerdown', e => {\n    if (!enabled() || e.button !== 0 || waterStroke) return;\n    e.preventDefault();\n    waterHover = point(e);\n    waterStroke = {...waterHover, id:e.pointerId, left:0, vx:0, vy:0};\n    el.setPointerCapture(e.pointerId);\n    focus(true);\n  });\n  el.addEventListener('pointermove', e => {\n    if (!enabled() || (waterStroke && waterStroke.id !== e.pointerId)) return;\n    waterHover = point(e);\n    focus(true);\n    if (waterStroke) waterStrokeTo(waterHover);\n  });\n  el.addEventListener('pointerup', e => {\n    if (waterStroke?.id !== e.pointerId) return;\n    if (enabled()) waterStrokeTo(point(e));\n    if (enabled() && waterStroke.left > 0 && Math.hypot(waterStroke.vx, waterStroke.vy) > 0) waterDab(waterStroke.x, waterStroke.y, waterStroke.vx, waterStroke.vy);\n    clear();\n  });\n  for (const event of ['pointercancel','lostpointercapture','pointerleave']) el.addEventListener(event, e => {\n    if (event === 'pointerleave' && waterStroke) return;\n    if (!waterStroke || waterStroke.id === e.pointerId) clear();\n  });\n  window.addEventListener('lensv3:tool', clear);\n  window.addEventListener('lensv3:overlay', clear);\n}\n\nfunction waterArrow(x, y, vx, vy, scaleBy) {\n  const d = Math.hypot(vx,vy);\n  if (d < 0.045) { point(x,y); return; }\n  const u = vx/d, v = vy/d, len = d*scaleBy, h = Math.min(5,len*0.4);\n  const tx = x+vx*scaleBy, ty = y+vy*scaleBy;\n  line(x,y,tx,ty);\n  line(tx,ty,tx-u*h-v*h*0.6,ty-v*h+u*h*0.6);\n  line(tx,ty,tx-u*h+v*h*0.6,ty-v*h-u*h*0.6);\n}\n\nfunction drawWaterLens() {\n  const brush = window.lensV3?.tool === 'water_brush';\n  push();\n  strokeWeight(1);\n  for (let y = 24; y < height-24; y += 32) for (let x = 24; x < width-24; x += 32) {\n    const [vx,vy] = waterVector(x,y);\n    const local = brush && waterHover && Math.hypot(x-waterHover.x,y-waterHover.y) <= waterRadius;\n    stroke(104,226,205, local ? 228 : brush ? 78 : 137);\n    waterArrow(x,y,vx,vy,8);\n  }\n  if (brush && waterHover) {\n    const {x,y} = waterHover;\n    noFill(); stroke(175,255,224,185);\n    circle(x,y,2*waterRadius);\n    strokeWeight(2);\n    for (const s of drift) if (Math.hypot(s.x-x,s.y-y) < waterRadius) {\n      const [vx,vy] = waterVector(s.x,s.y);\n      waterArrow(s.x,s.y,vx,vy,5);\n    }\n  }\n  noStroke(); fill(5,15,33,226); rect(12,12,237,37,6);\n  fill(171,245,226); textSize(12); textAlign(LEFT, TOP);\n  text('갈라지는 물살 · ' + (brush ? '물살 붓' : '물살 지도'),21,18);\n  fill(138,195,190); textSize(10); text('화살표 길이: 한 프레임 이동량 × 8',21,34);\n  pop();\n}\n\nfunction setup() {\n  const canvas = createCanvas(800, 800);\n  pixelDensity(1);\n  strokeCap(ROUND);\n  initWaterGrid();\n  for (let i = 0; i < COUNT; i++) drift.push(new DriftSeed(random(width), random(height)));\n  installWaterLens(canvas.elt);\n}\n\nfunction draw() {\n  const dt = constrain(deltaTime / (1000 / 60), 0, 2);\n  waterTime += dt / 60;\n  background(5, 15, 33);\n  for (const seed of drift) {\n    seed.advance(dt);\n    seed.paint();\n  }\n  if (window.lensV3?.overlay) drawWaterLens();\n}\n\n// [behavior_56a81dbnmj3] 갈라지는 물살\n\n// [wake] 사라지는 물빛\nfunction clearWake(seed) {\n  seed.head = 0;\n  seed.length = 0;\n  recordWake(seed);\n}\n\nfunction recordWake(seed) {\n  const i = seed.head;\n  seed.pathX[i] = seed.x;\n  seed.pathY[i] = seed.y;\n  seed.pathTime[i] = waterTime;\n  seed.head = (i + 1) % TAIL;\n  seed.length = min(TAIL, seed.length + 1);\n}\n\nfunction paintWake(seed) {\n  strokeWeight(seed.size * 0.35);\n  for (let age = seed.length - 2; age >= 0; age--) {\n    const newer = (seed.head - 1 - age + TAIL) % TAIL;\n    const older = (newer - 1 + TAIL) % TAIL;\n    const fade = constrain(1 - (waterTime - seed.pathTime[older]) / 0.29, 0, 1);\n    if (fade <= 0) continue;\n    stroke(91, 223, 208, seed.light * 0.35 * fade * fade);\n    line(seed.pathX[older], seed.pathY[older], seed.pathX[newer], seed.pathY[newer]);\n  }\n}\n\n// [drift_seed] 물빛 씨앗\nclass DriftSeed {\n  constructor(x, y) {\n    this.pathX = new Float32Array(TAIL);\n    this.pathY = new Float32Array(TAIL);\n    this.pathTime = new Float64Array(TAIL);\n    this.rebirth(x, y);\n  }\n\n  rebirth(x, y) {\n    if (x === undefined) [x, y] = waterEntry();\n    this.x = x;\n    this.y = y;\n    this.size = 1.1 + sq(random()) * 2;\n    this.light = random(115, 238);\n    clearWake(this);\n  }\n\n  advance(dt) {\n    if (dt <= 0) return;\n    const [vx, vy] = waterVector(this.x, this.y);\n    this.x += vx * dt;\n    this.y += vy * dt;\n    if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) this.rebirth();\n    else recordWake(this);\n  }\n\n  paint() {\n    paintWake(this);\n    noStroke();\n    fill(163, 245, 227, this.light);\n    circle(this.x, this.y, this.size);\n  }\n}\n",
+                    "tools": [
+                      {
+                        "id": "inspect",
+                        "name": "물살 지도",
+                        "hint": "화살표 방향과 길이로 씨앗을 움직이는 물살을 읽어 보세요."
+                      },
+                      {
+                        "id": "water_brush",
+                        "name": "물살 붓",
+                        "hint": "여백을 향해 쓸거나 반대로 덧쓸어, 뒤따르는 씨앗의 방향을 바꿔 보세요."
+                      }
+                    ],
+                    "selected_tool": "물살 붓 (id: water_brush)",
+                    "state": "{\"waterEdits\":[[744,2.435,-0.649],[745,2.605,-0.401],[746,2.628,-0.101],[747,2.578,0.459],[748,1.754,0.083],[784,2.481,-0.509],[785,2.601,-0.468],[786,2.625,-0.338],[787,2.628,0.045],[788,2.346,0.654],[789,1.513,0.395],[825,2.458,-0.433],[826,2.594,-0.488],[827,2.622,-0.369],[828,2.612,-0.074],[829,1.504,0.195],[830,1.799,-0.012],[866,2.289,-0.071],[867,2.228,-0.48],[868,2.458,-0.565],[869,2.356,-0.465],[870,1.156,-0.313],[871,2.253,-0.047],[908,1.461,0.715],[909,0.074,-1.782],[910,-0.314,-2.24],[911,-0.441,-1.644],[912,1.769,-0.252],[950,-0.056,-0.794],[951,-1.141,-2.34],[952,-1.17,-2.254],[872,2.641,-0.161],[949,2.064,0.788],[953,-0.216,-1.319],[831,2.565,-0.116],[913,2.616,-0.116],[991,1.786,0.725],[992,-0.939,-1.616],[993,-1.482,-2.176],[954,1.44,-0.485],[994,-1.543,-2.145],[914,2.631,-0.292],[995,-1.614,-1.957],[1033,1.342,0.394],[1034,-1.345,-1.598],[1035,-1.812,-1.911],[873,2.63,-0.322],[955,2.142,-0.289],[996,-1.725,-1.755],[1036,-1.9,-1.843],[915,2.627,-0.342],[956,2.498,-0.141],[1037,-1.949,-1.795],[997,-1.784,-1.718],[832,2.628,-0.293],[874,2.626,-0.355],[1038,-1.948,-1.795],[916,2.619,-0.392],[957,2.523,0.015],[998,0.728,0.323],[1077,-1.939,-1.787],[1078,-1.946,-1.797],[875,2.614,-0.428],[958,2.43,0.213],[1039,-1.955,-1.753],[917,2.607,-0.462],[999,1.94,1.739],[1079,-1.967,-1.774],[833,2.626,-0.349],[876,2.598,-0.512],[1040,0.262,0.025],[918,2.588,-0.543],[959,2.343,0.48],[1000,1.99,1.749],[1080,-1.981,-1.76],[834,2.615,-0.421],[1041,1.984,1.65],[877,2.57,-0.637],[960,2.234,0.856],[835,2.597,-0.515],[919,2.559,-0.633],[1001,2.033,1.698],[1081,-1.956,-1.768],[878,2.518,-0.81],[1042,2.067,1.654],[836,2.565,-0.656],[920,2.499,-0.687],[961,2.053,1.375],[1002,2.112,1.595],[837,2.493,-0.881],[879,2.431,-1.031],[838,2.288,-1.267],[880,2.23,-1.35],[921,2.379,-0.507],[962,1.813,1.885],[1003,1.962,1.747],[796,2.508,-0.817],[839,1.664,-1.952],[922,2.13,0.322],[795,2.576,-0.561],[797,2.141,-1.421],[881,1.981,-1.602],[963,1.767,1.974],[798,1.225,-2.294],[840,1.221,-2.309],[799,0.952,-2.471],[755,2.453,0.217],[756,2.184,-0.938],[757,1.089,-2.362],[841,1.164,-2.334],[882,1.903,-1.121],[758,0.891,-2.493],[800,0.912,-2.487],[923,1.821,1.683],[715,2.077,-1.036],[716,1.116,-2.336],[759,0.939,-2.472],[717,1.009,-2.44],[675,1.336,-2.095],[714,2.32,0.037],[718,1.314,-2.259],[801,0.97,-2.438],[842,1.381,-1.596],[674,1.312,-2.113],[676,1.264,-2.282],[760,0.987,-2.346],[677,1.886,-1.032],[719,1.623,0.332],[634,1.55,0.611],[635,1.47,-1.815],[673,1.234,-0.718],[633,0.846,-2.116],[636,2.085,-0.216],[678,1.686,1.777],[593,1.753,1.945],[594,1.5,0.114],[637,1.642,1.961],[592,2.163,0.752],[595,2.094,-0.502],[632,1.457,-0.496],[552,2.252,-0.594],[553,1.881,0.928],[596,1.85,1.549],[554,1.788,0.438],[551,2.218,-1.397],[555,2.079,0.404],[638,1.684,2.035],[511,2.143,-1.553],[512,2.231,-1.358],[513,2.175,-0.614],[597,1.573,2.101],[514,1.774,0.404],[471,2.073,-1.648],[510,2.131,-1.575],[556,1.936,1.087],[470,2.084,-1.636],[472,2.113,-1.591],[515,0.801,-1.786],[473,2.103,-1.53],[430,1.924,-1.814],[431,1.889,-1.848],[474,1.356,-1.974],[432,1.94,-1.792],[429,2.012,-1.72],[433,1.974,-1.745],[516,0.489,-2.431],[557,1.628,0.56],[390,1.775,-1.967],[391,1.77,-1.969],[475,0.286,-2.587],[389,1.794,-1.948],[392,1.804,-1.937],[434,1.566,-1.94],[393,1.822,-1.916],[435,0.727,-2.104],[476,0.572,-2.245],[517,0.756,-2.229],[350,1.589,-2.111],[351,1.573,-2.121],[394,1.718,-1.824],[352,1.639,-2.075],[477,2.182,1.245],[558,1.122,-1.498],[436,2.144,0.996],[518,2.005,0.15],[353,1.654,-2.064],[395,2.331,0.509],[437,2.216,1.449],[478,2.168,1.458],[354,1.795,-1.727],[396,2.333,1.091],[519,1.852,-0.548],[559,1.449,-1.877],[355,2.096,-0.685],[397,2.198,0.887],[438,1.444,0.605],[479,0.513,-0.557],[520,1.133,-1.459],[560,1.766,-1.891],[356,1.977,-0.905],[439,-0.392,-1.641],[480,-1.024,-2.345],[398,1.325,-0.488],[521,-0.266,-2.291],[561,1.766,-1.891],[440,-0.955,-2.265],[481,-1.192,-2.367],[522,-1.096,-2.39],[562,1.077,-2.098],[601,1.851,-1.894],[602,1.85,-1.894],[563,-0.479,-2.412],[603,1.438,-2.031],[399,0.652,-1.366],[482,-1.116,-2.392],[523,-1.041,-2.423],[604,-0.007,-2.447],[441,-0.773,-2.228],[564,-0.769,-2.513],[605,-0.481,-2.6],[644,1.041,-2.155],[483,-0.578,-2.18],[524,-0.703,-2.407],[565,-0.401,-2.528],[643,1.692,-1.96],[645,-0.07,-2.56],[606,0.535,-2.495],[646,0.188,-2.544],[525,0.911,-0.67],[566,0.838,-1.457],[607,1.03,-2.371],[647,1.043,-2.421],[686,0.079,-2.622],[685,0.106,-2.401],[687,1.163,-2.31],[648,1.045,-2.435],[688,1.103,-2.406],[790,1.12,-0.84],[1082,-0.176,-0.187],[1043,2.2,1.466],[1083,1.972,1.545],[1044,2.364,1.166],[1004,1.774,1.964],[964,1.761,1.98],[883,1.787,0.948],[924,1.763,1.975],[843,1.842,1.549],[802,1.697,-0.912],[884,1.813,1.72],[761,1.702,0.614],[720,1.94,1.698],[762,2.373,0.901],[803,2.3,1.116],[679,1.862,1.862],[721,2.422,0.761],[680,2.256,1.216],[639,1.887,1.829],[722,1.686,-1.414],[681,0.878,-1.631],[763,2.258,-0.705],[598,1.606,2.073],[640,0.77,-1.203],[599,1.064,-0.592],[641,1.194,-2.148],[682,0.126,-2.423],[600,1.52,-2.023],[664,1.748,-1.975],[665,1.936,-1.803],[666,1.507,-1.985],[704,1.934,-1.34],[705,2.313,-0.847],[706,2.442,-0.421],[707,1.606,-0.938],[708,0.332,-2.578],[749,-0.028,-2.522],[750,0.389,-2.403],[791,2.063,-0.563],[792,2.579,-0.387],[751,1.805,-1.32],[709,0.577,-2.567],[793,2.619,-0.329],[752,2.538,-0.205],[794,2.602,-0.399],[710,0.918,-2.285],[753,2.528,0.525],[711,1.642,-1.437],[754,2.475,0.602],[712,2.124,-0.485],[713,2.372,0.27],[310,1.161,-2.363],[349,1.689,-2.036],[311,1.268,-2.302],[667,0.663,-2.52],[625,1.883,-1.741],[668,1.196,-2.297],[624,2.009,-1.726],[626,1.089,-2.32],[623,1.824,-1.899],[627,1.722,-1.969],[586,1.889,-1.835],[587,2.04,-1.69],[588,2.084,-1.636],[589,2.108,-1.604],[628,1.949,-1.786],[629,1.997,-1.733],[630,1.946,-1.761],[631,1.755,-1.643],[669,1.502,-2.113],[670,1.434,-2.131],[671,1.045,-2.292],[672,1.291,-0.755],[545,1.918,-1.783],[546,2.066,-1.657],[547,2.116,-1.595],[585,1.514,-2.015],[548,2.152,-1.545],[590,2.133,-1.56],[505,2.075,-1.634],[506,2.132,-1.573],[504,2.199,-1.372],[507,2.165,-1.528],[544,2.105,-1.452],[549,2.164,-1.53],[464,2.314,-1.199],[465,2.154,-1.522],[466,2.164,-1.529],[508,2.163,-1.531],[591,2.275,-1.059],[550,2.166,-1.525],[467,2.154,-1.543],[509,2.148,-1.551],[424,2.342,-1.121],[425,2.217,-1.415],[468,2.12,-1.589],[426,2.151,-1.545],[427,2.111,-1.601],[469,2.104,-1.611],[385,2.196,-1.434],[428,2.079,-1.642],[386,2.121,-1.583],[387,2.055,-1.671],[388,1.911,-1.827],[804,2.437,0.483],[844,2.254,1.324],[723,0.007,-2.519],[764,1.249,-2.086],[805,2.254,-0.556],[845,2.523,0.6],[885,2.316,1.189],[846,1.4,1.189],[886,0.967,1.031],[887,-1.439,2.041],[925,1.72,1.806],[926,1.569,1.425],[806,1.998,-0.996],[847,2.164,0.999],[927,-1.184,1.999],[888,0.864,-1.213],[928,-0.026,0.034],[765,0.676,-2.435],[929,1.197,-2.272],[967,1.308,1.938],[968,-0.281,0.875],[969,1.436,-1.912],[848,2.447,0.775],[889,1.781,-0.441],[807,2.129,-0.524],[930,1.054,-2.429],[970,1.343,-2.273],[971,1.146,-2.386],[849,2.493,-0.416],[890,2.256,-0.06],[931,1.012,-2.349],[1010,1.615,-1.951],[1011,1.486,-2.191],[808,2.391,-0.761],[891,2.336,-0.641],[972,1.1,-2.409],[766,0.824,-2.28],[850,2.159,-1.412],[932,1.13,-2.167],[1012,1.363,-2.264],[809,1.884,-1.796],[973,1.123,-2.373],[767,1.724,-1.329],[851,1.833,-1.864],[892,2.15,-1.179],[933,1.178,-2.108],[810,1.567,-2.128],[768,1.81,-1.828],[769,1.518,-2.17],[852,1.713,-1.975],[893,1.823,-1.252],[726,0.524,-2.117],[811,1.518,-2.171],[727,1.736,-1.388],[728,1.466,-2.192],[770,1.417,-2.232],[725,-0.312,-2.56],[729,1.207,-2.351],[812,1.514,-2.164],[771,1.301,-2.298],[684,0.62,-2.267],[730,1.086,-2.416],[689,1.047,-2.434],[1013,1.307,-2.292],[1009,1.729,1.15],[1052,1.584,-2.094],[1053,1.542,-2.152],[1051,1.718,0.705],[1008,1.733,1.993],[1050,1.739,1.97],[1054,1.538,-2.028],[1092,1.806,1.879],[1093,1.762,0.312],[1049,1.736,2.002],[1091,1.799,1.944],[1094,1.69,-1.947],[966,1.751,1.984],[1007,1.738,2.001],[1048,1.736,2.002],[1090,1.758,1.982],[1132,1.842,1.905],[1133,1.858,1.887],[1134,1.878,1.787],[1089,1.736,2.002],[1131,1.814,1.93],[1130,1.746,1.987],[1173,1.869,1.875],[1047,1.737,2.001],[1088,1.742,1.988],[1172,1.831,1.911],[1174,1.969,1.768],[1129,1.903,1.541],[1171,1.857,1.662],[1006,1.744,1.995],[1213,1.681,1.802],[1170,2.486,0.115],[1212,0.686,0.86],[1214,1.919,1.82],[1087,1.985,1.485],[1128,2.579,0.176],[1046,1.761,1.972],[1169,2.529,0.296],[1211,0.195,0.554],[1210,-0.734,0.581],[1253,-0.565,1.198],[1254,1.662,1.19],[1127,2.568,0.561],[1168,2.081,0.734],[1252,-2.121,1.051],[1086,2.545,0.623],[1209,-2.097,0.199],[1251,-2.532,0.657],[1126,2.397,1.025],[1167,0.43,0.569],[1250,-2.61,0.203],[1293,1.346,1.187],[1208,-2.549,-0.58],[1292,-0.497,1.017],[1249,-2.584,-0.427],[1291,-1.746,0.65],[1166,-1.916,-0.993],[1207,-2.296,-1.271],[1290,-2.219,0.129],[1125,1.66,1.178],[1248,-2.405,-1.013],[1085,2.442,1.004],[1289,-2.262,-0.327],[1165,-2.091,-1.62],[1206,-2.136,-1.562],[1247,-2.24,-1.388],[1332,2.165,1.382],[1288,-1.956,-0.569],[1331,1.876,1.325],[1124,-0.917,-0.65],[1205,-2.038,-1.69],[1330,1.684,1.227],[1164,-2.009,-1.727],[1246,-2.151,-1.505],[1287,-0.936,-0.288],[1329,1.91,1.261],[1123,-2.007,-1.72],[1163,-2,-1.733],[1204,-2.013,-1.72],[1245,-1.866,-1.376],[1286,1.216,0.768],[1122,-1.97,-1.768],[1203,-1.941,-1.661],[1328,2.16,1.32],[1162,-1.97,-1.768],[1244,-0.011,-0.184],[1121,-1.964,-1.778],[1161,-1.933,-1.749],[1202,-0.651,-0.748],[1120,-1.982,-1.759],[1243,2.164,1.265],[1160,-0.992,-1.059],[1119,-1.958,-1.752],[1201,2.043,1.15],[1118,-1.242,-1.255],[1159,1.871,0.984],[1076,-1.411,-1.414],[1117,1.608,0.752],[1075,1.35,0.512],[703,1.68,-1.395],[663,1.356,-2.189],[662,1.954,-1.14],[622,1.688,-1.763],[582,1.887,-1.749],[583,2.033,-1.693],[584,2.171,-1.498],[581,2.162,-1.112],[621,2.219,-0.943],[542,2.051,-1.605],[541,2.162,-1.191],[543,2.204,-1.455],[502,2.177,-1.411],[501,2.179,-1.172],[503,2.351,-1.192],[462,2.236,-1.233],[461,2.167,-1.147],[463,2.39,-1.073],[422,2.171,-1.222],[423,2.264,-1.191],[384,2.193,-1.339],[346,2.065,-1.649],[347,1.86,-1.88],[348,1.77,-1.971],[307,1.734,-1.999],[308,1.513,-2.163],[309,1.262,-2.31],[268,0.965,-2.457],[267,1.297,-2.287],[269,0.827,-2.503],[270,0.853,-2.491],[312,1.488,-2.185],[228,0.398,-2.607],[271,1.161,-2.357],[313,1.542,-2.15],[227,0.638,-2.551],[229,0.397,-2.607],[230,0.68,-2.531],[272,1.405,-2.24],[231,1.074,-2.408],[314,1.744,-1.809],[188,0.08,-2.644],[189,0.254,-2.621],[273,1.426,-2.213],[187,0.09,-2.644],[190,0.533,-2.567],[232,1.033,-2.421],[148,-0.016,-2.639],[191,0.394,-2.593],[274,1.886,-1.595],[147,-0.189,-2.631],[149,0.101,-2.635],[233,1.289,-2.222],[315,2.091,-1.098],[150,-0.052,-2.637],[192,0.587,-2.534],[107,-0.305,-2.617],[108,-0.174,-2.623],[151,0.056,-2.633],[109,-0.393,-2.595],[110,-0.269,-2.611],[193,1.58,-1.758],[234,2.127,-1.268],[67,-0.427,-2.592],[68,-0.68,-2.555],[106,-0.478,-2.602],[152,0.838,-2.191],[66,-0.438,-2.598],[69,-0.496,-2.578],[111,0.347,-2.35],[26,-0.453,-2.514],[27,-0.66,-2.552],[70,0.231,-2.226],[28,-0.419,-2.497],[112,1.986,-0.941],[153,2.116,-1.051],[25,-0.364,-2.494],[29,0.639,-1.641],[71,1.843,-0.788],[65,-0.525,-2.597],[24,-0.52,-2.594],[30,1.708,-0.606],[702,2.217,-0.681],[742,2.304,-0.479],[743,2.347,-0.536],[783,2.321,-0.297],[824,2.315,-0.08],[865,2.289,0.23],[907,2.174,0.465],[1084,2.24,1.393],[1045,2.017,1.587],[1005,1.757,1.984],[1215,2.067,1.652],[1175,2.047,1.675],[1135,1.762,0.639],[1095,1.469,-0.907],[1136,1.306,0.175],[1055,1.308,-0.596],[1014,1.341,-1.926],[974,1.177,-1.266],[1015,1.188,-0.12],[934,1.153,-0.143],[442,0.385,-1.402],[484,1.277,-0.453],[400,0.934,-1.147],[401,1.64,-0.631],[443,1.57,-0.398],[345,2.16,-1.455],[305,2.135,-1.402],[306,1.909,-1.806],[265,2.06,-1.374],[266,1.754,-1.941],[225,1.939,-1.403],[226,1.171,-2.32],[185,1.169,-2.063],[186,0.287,-2.617],[145,0.012,-2.626],[146,-0.194,-2.63],[144,1.212,-1.583],[105,-0.482,-2.602],[104,-0.313,-2.595],[64,-0.525,-2.597],[103,1.068,-1.334],[63,-0.437,-2.564],[23,-0.524,-2.596],[22,-0.34,-2.419],[62,0.802,-1.28],[21,0.888,-0.941],[965,1.757,1.984],[1216,2.199,1.453],[1255,1.92,1.731],[1256,2.111,1.591],[1176,2.07,1.592],[1257,2.327,1.209],[1217,2.362,1.138],[1258,2.509,0.803],[1296,1.931,1.223],[1297,2.078,1.539],[1177,1.855,1.059],[1218,2.466,0.837],[1298,2.355,1.149],[1259,2.588,0.21],[1299,2.535,0.694],[1338,2.043,1.186],[1339,2.226,1.224],[1300,2.604,-0.042],[1340,2.483,0.819],[1219,2.479,0.238],[1260,2.555,-0.551],[1341,2.593,0.139],[1178,1.416,0.28],[1301,2.538,-0.687],[1342,2.573,-0.519],[1380,2.117,1.162],[1381,2.222,1.056],[1261,2.339,-1.188],[1302,2.352,-1.182],[1382,2.412,0.708],[1220,2.356,-0.678],[1343,2.447,-0.956],[1383,2.514,0.14],[1262,1.994,-1.72],[1303,2.106,-1.579],[1344,2.299,-1.278],[1384,2.497,-0.286],[1221,2.01,-1.628],[1424,2.159,1.069],[1304,1.903,-1.832],[1385,2.396,-0.45],[1423,2.161,1.14],[1263,1.824,-1.921],[1345,2.163,-1.472],[1425,2.152,0.993],[1222,1.82,-1.923],[1386,2.227,-0.186],[1264,1.812,-1.933],[1305,1.843,-1.898],[1346,2.075,-1.372],[1426,2.13,0.969],[1179,1.365,0.221],[1180,1.603,-0.489],[1181,1.8,-1.738],[1223,1.812,-1.933],[1306,1.849,-1.805],[1387,2.043,0.489],[1265,1.813,-1.932],[1347,1.938,-0.385],[1182,1.811,-1.922],[1224,1.812,-1.933],[1266,1.798,-1.756],[1307,1.775,-0.744],[1183,1.812,-1.93],[1225,1.806,-1.891],[1140,1.417,-0.431],[1141,1.652,-1.331],[1184,1.782,-1.8],[1348,1.851,0.567],[1142,1.694,-1.493],[1267,1.624,-0.267],[1143,1.567,-1.022],[1185,1.532,-0.703],[1226,1.622,-0.847],[1100,1.248,-0.031],[1101,1.284,-0.162],[1102,1.246,-0.038],[1144,1.333,-0.152],[1186,1.339,0.144],[1227,1.435,0.22],[683,0.714,-2.267],[724,-0.372,-2.553],[642,1.725,-1.959],[853,1.661,-1.642],[894,1.289,-0.222],[772,1.302,-2.268],[813,1.461,-1.696],[854,1.238,-0.32],[731,1.078,-2.419],[690,1.045,-2.435],[773,1.27,-1.198],[732,1.142,-2.183],[814,1.162,-0.062],[649,1.044,-2.436],[691,1.06,-2.391],[650,1.049,-2.399],[608,1.048,-2.403],[692,1.123,-1.127],[733,1.157,-0.294],[609,1.068,-2.143],[651,1.114,-1.315],[567,1.14,-1.446],[568,1.186,-0.953],[610,1.162,-0.831],[569,1.256,-0.209],[526,1.331,-0.241],[527,1.336,-0.173],[652,1.188,-0.034]]}",
+                    "request": "좀 더 흐름 화살표 시각화가 잘되게 해봐",
+                    "annotation": "none",
+                    "_images": []
+                  },
+                  "options": [
+                    {
+                      "name": "또렷한 물살 화살표",
+                      "summary": "화살표는 성기고 또렷하게, 붓 아래는 더 자세히",
+                      "change": "물살 붓에서 전체 화살표 간격을 넓히고, 실제 물살의 세기에 비례하는 몸통과 짙은 테두리를 써서 씨앗 잔상 위에서도 방향이 읽히게 한다. 붓 반경 안에서는 촘촘한 화살표로 바꿔 붓질의 결과를 즉시 보여 주되, 기존 붓 제스처와 저장된 물살은 그대로 둔다.",
+                      "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#398c8a\" opacity=\".5\"><path d=\"M8 34l10 1m26 6l10 1m-33 30l10 1m79-9l11 5m11-30l10-4m-20 49l10 3M9 90l8-1\"/></g><circle cx=\"76\" cy=\"52\" r=\"31\" fill=\"#102b3a\" stroke=\"#80e5ce\" stroke-opacity=\".65\" stroke-dasharray=\"3 3\"/><g fill=\"none\" stroke=\"#75bcb8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 22h17m-5-4 5 4-5 4M121 23l18-9m-6-1 6 1-3 6M13 55h17m-5-4 5 4-5 4M115 52l20 4m-5-5 5 5-6 3M15 83h17m-5-4 5 4-5 4M119 78l20 8m-3-6 3 6-7 2\"/></g><g fill=\"none\" stroke=\"#b4ffe9\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M57 39l16-7m-6-1 6 1-3 5M78 39l16-7m-6-1 6 1-3 5M53 52h20m-5-4 5 4-5 4M78 52h22m-5-4 5 4-5 4M57 64l16 7m-3-5 3 5-6 1M78 64l16 7m-3-5 3 5-6 1\"/></g></svg>"
+                    },
+                    {
+                      "name": "물길을 잇는 화살표",
+                      "summary": "굽고 갈라지는 물길을 긴 화살표로 따라보기",
+                      "change": "물살 붓과 물살 지도에서 격자 화살표를 대신해, 현재 벡터장을 따라 짧게 적분한 곡선에 화살촉을 달아 물길의 굽이와 갈래를 보여 준다. 곡선은 씨앗과 같은 이동 규칙으로 일정 시간만큼 계산하고, 기존 붓질이 값을 바꾸는 즉시 다시 그린다.",
+                      "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><g fill=\"none\" stroke=\"#4b9997\" stroke-width=\"1.5\" opacity=\".65\"><path d=\"M10 24C62 29 91 8 145 9m-5-4 5 4-5 4M10 78C60 71 103 94 146 93m-5-4 5 4-5 4\"/></g><g fill=\"none\" stroke=\"#80e5ce\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13 43C65 50 87 21 145 22m-7-5 7 5-7 4M14 55C64 50 87 80 146 79m-7-4 7 4-7 5M19 50Q52 50 79 45m-6-3 6 3-5 5\"/></g><g fill=\"#b4ffe9\"><circle cx=\"36\" cy=\"44\" r=\"1.5\"/><circle cx=\"75\" cy=\"36\" r=\"1.6\"/><circle cx=\"112\" cy=\"24\" r=\"1.6\"/><circle cx=\"68\" cy=\"59\" r=\"1.4\"/><circle cx=\"99\" cy=\"72\" r=\"1.5\"/><circle cx=\"123\" cy=\"78\" r=\"1.5\"/></g></svg>"
+                    },
+                    {
+                      "name": "붓질 전후의 화살표",
+                      "summary": "겹쳐 보며 붓질이 물살을 어떻게 돌렸는지 확인",
+                      "change": "물살 붓에서 현재 화살표를 선명하게 그리고, 붓을 누른 순간의 벡터장을 복사해 해당 획이 바꾼 곳에만 이전 화살표를 옅은 점선으로 겹친다. 실제 물살과 씨앗은 기존 붓 제스처에 바로 반응하며, 비교 표시는 다음 획이나 도구 전환 때만 지운다.",
+                      "thumbnail": "<svg viewBox=\"0 0 160 100\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"160\" height=\"100\" fill=\"#050f21\"/><path d=\"M33 70Q79 66 118 22\" fill=\"none\" stroke=\"#24686e\" stroke-width=\"27\" stroke-linecap=\"round\" opacity=\".4\"/><g fill=\"none\" stroke=\"#427c82\" stroke-width=\"1.4\" stroke-linejoin=\"round\"><path d=\"M13 22h19m-5-4 5 4-5 4M46 22h19m-5-4 5 4-5 4M13 48h19m-5-4 5 4-5 4M117 71h20m-5-4 5 4-5 4M80 85h20m-5-4 5 4-5 4\"/></g><g fill=\"none\" stroke=\"#83a5bb\" stroke-width=\"1.7\" stroke-dasharray=\"2 2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M35 71h23m-5-4 5 4-5 4M65 60h23m-5-4 5 4-5 4M91 45h23m-5-4 5 4-5 4M111 29h23m-5-4 5 4-5 4\"/></g><g fill=\"none\" stroke=\"#9cf8db\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M35 71l21-8m-7-2 7 2-4 6M65 60l20-13m-7 0 7 0-3 7M91 45l17-18m-7 2 7-2-1 7M111 29l15-19m-7 2 7-2-1 7\"/></g></svg>"
+                    }
+                  ],
+                  "suggested": 0,
+                  "picked": null
+                }
+              }
+            },
+            "source": "artwork",
+            "inspectionMode": "exploration"
+          }
+        }
+      },
+      "active": 0
+    }
+  }
+}
