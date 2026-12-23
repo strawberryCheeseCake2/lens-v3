@@ -1,11 +1,3 @@
-// Free-form annotations the artist draws over what they look at: the artwork (with a lens concern) or the running lens
-// (with an edit request or a zoom query).
-//
-// A mark is in sketch pixels (the p5 canvas' width × height, origin top-left), so it stays on the same spot
-// whatever size the stage is:
-//   { kind: 'pen', color, w, points: [[x, y], ...] }   a freehand stroke (w = line width)
-//   { kind: 'text', color, size, x, y, text }          a short note
-// annotation (kept in the lens session) = { size: [w, h], marks, notes, images: [frame?, marked] }
 
 export const COLORS = [
   { value: '#e5484d', name: 'red' },
@@ -15,7 +7,6 @@ export const COLORS = [
 ];
 const colorName = (c) => COLORS.find((x) => x.value === c)?.name || c;
 
-// Where the sketch canvas sits inside a box of W × H (the iframe centers it and scales it to fit).
 export function fitRect(W, H, w, h) {
   const s = Math.min(W / w, H / h);
   const cw = Math.floor(w * s);
@@ -23,7 +14,6 @@ export function fitRect(W, H, w, h) {
   return { s: cw / w, x: (W - cw) / 2, y: (H - ch) / 2 };
 }
 
-// Draws marks on a 2D context whose units are sketch pixels. label: number each mark (for the image the AI sees).
 export function drawMarks(ctx, marks, { label = false } = {}) {
   marks.forEach((m, i) => {
     ctx.save();
@@ -70,8 +60,6 @@ export function drawMarks(ctx, marks, { label = false } = {}) {
 
 const r0 = (v) => Math.round(v);
 
-// Plain-language description of the marks, numbered like the labels on the marked image.
-// on: what the artist drew on, as the model should read it ('the artwork', 'the lens (the artwork with its overlays)').
 export function describeMarks(marks, [w, h], hasFrame, on = 'the artwork') {
   const lines = [
     `The artist drew ${marks.length} mark(s) on ${on} (${w} × ${h} px, origin top-left, y down).`,
@@ -104,7 +92,6 @@ const loadImage = (url) =>
     img.src = url;
   });
 
-// snap: { url, w, h } from SketchFrame, or { error }. Returns the annotation stored in the lens session.
 export async function buildAnnotation(snap, marks, size, on = 'the artwork') {
   const [w, h] = size;
   const k = Math.min(1, 1024 / Math.max(w, h));

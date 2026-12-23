@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Keep the WASM version aligned with the JS dependency.
 const wasmRoot = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm';
 const modelPath = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
@@ -21,7 +20,6 @@ export default function HandDemonstration({ toolId, active, onSelect, inputRef, 
   const overlayRef = useRef(null);
   const sampleRef = useRef(null);
   const startRef = useRef(null);
-  // True between the artist pressing Record and Stop; the take's 'start' is sent with the first hand sample after Record.
   const armedRef = useRef(false);
   const cameraOn = active && enabled;
 
@@ -145,12 +143,10 @@ export default function HandDemonstration({ toolId, active, onSelect, inputRef, 
                 drawing.drawConnectors(points, HandLandmarker.HAND_CONNECTIONS, { color: '#67f3cc', lineWidth: 2 });
                 drawing.drawLandmarks(points, { color: '#fff', fillColor: '#0d8368', radius: 3 });
               }
-              // Mirrored to match the preview; hands ordered left to right by the wrist, so an index stays with the same hand.
               const hands = found
                 .map((points) => points.map(({ x, y, z }) => ({ x: 1 - x, y, z })))
                 .sort((a, b) => a[0].x - b[0].x);
               sampleRef.current = { time, landmarks: hands[0], hands };
-              // The artist starts and stops a take; a hand leaving the view only pauses its samples.
               if (armedRef.current) {
                 if (startRef.current === null) {
                   startRef.current = time;
@@ -177,7 +173,6 @@ export default function HandDemonstration({ toolId, active, onSelect, inputRef, 
     startCamera();
     return () => {
       disposed = true;
-      // Turning the camera off keeps the take: it ends as if the hand had left.
       if (startRef.current !== null && sampleRef.current) send('end', sampleRef.current, startRef.current);
       startRef.current = null;
       armedRef.current = false;
@@ -198,7 +193,6 @@ export default function HandDemonstration({ toolId, active, onSelect, inputRef, 
           aria-pressed={guide && active}
           title="Show in the artwork how to move the hand and which hand value drives which artwork value"
           onClick={() => {
-            // The lens draws the guide only for the active tool, so showing it selects this tool.
             if (!active) {
               onSelect();
               onGuide?.(true);

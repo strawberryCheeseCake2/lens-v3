@@ -9,7 +9,7 @@
   "properties": {
     "comparison": {
       "type": "string",
-      "description": "For a Debug Change row, the observable outcome, frame of reference and visual encoding shared by the Target and its sibling Changes. Empty for Target rows and in Exploration. For a custom Debug Change, echo the supplied comparison if present."
+      "description": "For a Debug Change row, the observable outcome, frame of reference and visual encoding shared by the Target and its sibling Changes. Empty for Target rows. For a custom Debug Change, echo the supplied comparison if present."
     },
     "options": {
       "type": "array",

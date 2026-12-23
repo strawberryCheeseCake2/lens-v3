@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { TAGS, findMaterial, presetHas, canApply } from '../structure.js';
+import { TAGS, findMaterial, presetHas } from '../structure.js';
 import SketchFrame from './SketchFrame.jsx';
 import { lensesOf } from '../lens.js';
-import { AltSummary } from './PalettePanel.jsx';
 
 function Field({ label, children, note }) {
   return (
@@ -13,25 +12,6 @@ function Field({ label, children, note }) {
       </span>
       {children}
     </label>
-  );
-}
-
-function IdChecklist({ options, value, onChange, empty = 'none' }) {
-  if (!options.length) return <div className="muted small">{empty}</div>;
-  return (
-    <div className="checklist">
-      {options.map((e) => (
-        <label key={e.id} className="check">
-          <input
-            type="checkbox"
-            checked={value.includes(e.id)}
-            onChange={(ev) => onChange(ev.target.checked ? [...value, e.id] : value.filter((x) => x !== e.id))}
-          />
-          {e.type && <span className={`dot-${e.type}`} />}
-          {e.name || e.id}
-        </label>
-      ))}
-    </div>
   );
 }
 
@@ -64,30 +44,6 @@ function ThumbEditor({ item, busy, onApply, onRedraw, note }) {
         </div>
       )}
     </div>
-  );
-}
-
-function MaterialRevision({ type, busy, revising, onRevise }) {
-  const [request, setRequest] = useState('');
-  return (
-    <form className="material-revision" onSubmit={async (event) => {
-      event.preventDefault();
-      if (busy || !request.trim()) return;
-      if (await onRevise(request.trim())) setRequest('');
-    }}>
-      <Field label="Edit with a prompt">
-        <textarea
-          rows={2}
-          placeholder={type === 'entity' ? 'e.g. Make the dots smaller and translucent' : 'e.g. Make the breathing slower and smoother'}
-          value={request}
-          onChange={(event) => setRequest(event.target.value)}
-          disabled={busy}
-        />
-      </Field>
-      <button className="primary small" disabled={busy || !request.trim()}>
-        {revising ? 'Applying…' : '✦ Apply edit'}
-      </button>
-    </form>
   );
 }
 
@@ -126,63 +82,8 @@ function Overview({ plan, preset, onChangeMeta, onChangePreset, onRenamePreset, 
       <p className="muted small">
         Click a node or a palette card to edit it. Drag a palette card onto the canvas to add it. Drag from a behavior's right handle
         to an entity to make it a target; drag from an entity to another entity to make it a member of that collection. Select a node
-        or edge and press Delete to remove it from the canvas (the material stays in the palette). An alternative's Apply takes its
-        “replaces” materials off the canvas and puts its “with” materials on, carrying links over.
+        or edge and press Delete to remove it from the canvas (the material stays in the palette).
       </p>
-    </div>
-  );
-}
-
-function AlternativeInspector({ plan, preset, alt, onChangeAlternative, onApplyAlt, onDeleteAlternative, onSelect }) {
-  const all = [
-    ...plan.palette.entities.map((e) => ({ ...e, type: 'entity' })),
-    ...plan.palette.behaviors.map((b) => ({ ...b, type: 'behavior' })),
-  ];
-  const set = (patch) => onChangeAlternative(alt.id, patch);
-  const nameOf = (id) => findMaterial(plan, id)?.item.name || id;
-  return (
-    <div className="inspector">
-      <div className="inspector-head">
-        <h3>
-          <span className="badge badge-alt">alternative</span> {alt.id}
-        </h3>
-        <button onClick={() => onSelect(null)}>Close</button>
-      </div>
-      <div className="alt-big">
-        <AltSummary plan={plan} alt={alt} />
-      </div>
-      <div className="row">
-        <button className="primary" disabled={!canApply(preset, alt)} onClick={() => onApplyAlt(alt.id)}>
-          Apply to “{preset?.name}”
-        </button>
-      </div>
-      <Field label="Description">
-        <textarea rows={4} value={alt.description} onChange={(e) => set({ description: e.target.value })} />
-      </Field>
-      <Field label="Replaces (empty = an addition)">
-        <IdChecklist options={all} value={alt.replaces} onChange={(replaces) => set({ replaces })} />
-      </Field>
-      <Field label="With">
-        <IdChecklist options={all} value={alt.with} onChange={(w) => set({ with: w })} />
-      </Field>
-      <Field label="Links made on apply (empty = carry over the replaced materials' links)">
-        {!alt.links.length && <div className="muted small">none</div>}
-        {alt.links.map((l, i) => (
-          <div key={i} className="alt-row small">
-            <span>
-              {nameOf(l.from)} <span className="muted">{l.kind === 'target' ? 'acts on' : 'is a member of'}</span> {nameOf(l.to)}
-            </span>
-            <button type="button" onClick={() => set({ links: alt.links.filter((_, j) => j !== i) })}>
-              ×
-            </button>
-          </div>
-        ))}
-      </Field>
-      <div className="row">
-        <button className="danger" onClick={() => onDeleteAlternative(alt.id)}>
-          Delete alternative
-        </button>
-      </div>
     </div>
   );
 }
@@ -190,8 +91,6 @@ function AlternativeInspector({ plan, preset, alt, onChangeAlternative, onApplyA
 export default function Inspector(props) {
   const { plan, preset, resolved, selectedId, busyIds, onSelect } = props;
 
-  const alt = plan.palette.alternatives.find((a) => a.id === selectedId);
-  if (alt) return <AlternativeInspector {...props} alt={alt} />;
   const found = selectedId ? findMaterial(plan, selectedId) : null;
   if (!found) return <Overview {...props} />;
 
@@ -200,7 +99,6 @@ export default function Inspector(props) {
   const inPreset = presetHas(preset, item.id);
   const designJob = props.designJobs.get(item.id);
 
-  // An edit changes the material itself, wherever it is used.
   const shown = item;
   const set = (patch) => props.onChangeMaterial(item.id, patch);
 
@@ -213,7 +111,6 @@ export default function Inspector(props) {
         <button onClick={() => onSelect(null)}>Close</button>
       </div>
 
-      {/* ---- on the canvas ---- */}
       <div className="section preset-box">
         <div className="row spread">
           <strong>{inPreset ? 'On the canvas' : 'Not on the canvas'}</strong>
@@ -227,15 +124,7 @@ export default function Inspector(props) {
         </div>
       </div>
 
-      {/* ---- content ---- */}
       <div className="section">
-        <MaterialRevision
-          key={`${type}:${item.id}`}
-          type={type}
-          busy={!!designJob}
-          revising={!!designJob?.meta.reviseMaterial}
-          onRevise={(request) => props.onReviseMaterial(shown, type, request)}
-        />
         <div className="row spread">
           <span />
           <button

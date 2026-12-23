@@ -2,7 +2,6 @@ import { useState } from 'react';
 import SketchFrame from './SketchFrame.jsx';
 import { Elapsed } from './Jobs.jsx';
 
-// Small always-visible view of the current preset's generated artwork.
 export default function MiniPreview({ presetName, output, generatingJob, onOpen, onGenerate, canGenerate, onLens }) {
   const [open, setOpen] = useState(true);
   return (

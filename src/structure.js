@@ -1,13 +1,3 @@
-// Design model:
-//   plan = { title, concept, palette: { entities, behaviors, alternatives }, presets: [preset] }
-//   palette materials hold default content (no links).
-//   alternative = { id, description, replaces: [materialId], with: [materialId], links: [{ kind, from, to }] }
-//     (any types, any counts; empty `replaces` = an addition; empty `links` = carry the replaced materials' links over)
-//   preset = { id, name, concept, entities: [{ id, members }], behaviors: [{ id, targets }] }
-//     A preset only assembles palette materials (which ones, how they link); it never changes their content.
-//   canvas = { id: 'canvas', name, concept, from, entities, behaviors }: what the artist is working on, shaped like a preset.
-//     Loading a preset copies its assembly onto the canvas (from = that preset's id); editing the canvas never changes a preset.
-//     The output, the lens, the conflict check and undo belong to the canvas.
 
 export const TAGS = ['temporal', 'spatial', 'stylistic', 'user-interaction'];
 export const PRESET_COUNT = 2;
@@ -15,10 +5,9 @@ export const PRESET_COUNT = 2;
 export const CANVAS = 'canvas';
 
 export function emptyPlan() {
-  return { title: '', concept: '', palette: { entities: [], behaviors: [], alternatives: [] }, presets: [], canvas: canvasFrom(null) };
+  return { title: '', concept: '', palette: { entities: [], behaviors: [] }, presets: [], canvas: canvasFrom(null) };
 }
 
-// The canvas with a preset's assembly on it (an empty canvas for null).
 export function canvasFrom(preset) {
   return {
     id: CANVAS,
@@ -30,7 +19,6 @@ export function canvasFrom(preset) {
   };
 }
 
-// Same materials and links (order aside): whether the canvas still shows its preset as loaded.
 export function sameAssembly(a, b) {
   if (!a || !b) return false;
   const key = (x) => JSON.stringify([[...x.entities.map((e) => `${e.id}<${[...e.members].sort()}`)].sort(), [...x.behaviors.map((v) => `${v.id}>${[...v.targets].sort()}`)].sort()]);
@@ -48,46 +36,65 @@ function uniqueIdMaker(seen = new Set()) {
   };
 }
 
-// Cleans a plan from the model: unique ids, links only to materials that exist in the same preset.
-export function normalizePlan(raw) {
-  const uniq = uniqueIdMaker();
-  const strip = ({ alternative_to, ...m }) => m;
-  const entities = (raw.palette?.entities || []).map((e) => ({ ...strip(e), id: uniq(e.id) }));
-  const behaviors = (raw.palette?.behaviors || []).map((b) => ({ ...strip(b), id: uniq(b.id), tags: b.tags || [] }));
+function readDesign(raw, existing = { palette: { entities: [], behaviors: [] }, presets: [] }) {
+  const uniq = uniqueIdMaker(new Set([...existing.palette.entities, ...existing.palette.behaviors].map((m) => m.id)));
+  const idMap = new Map();
+  const take = (m) => {
+    const id = uniq(m.id);
+    if (m.id != null && !idMap.has(m.id)) idMap.set(m.id, id);
+    return id;
+  };
+  const added = {
+    entities: (raw.palette?.entities || []).map((e) => ({ ...e, id: take(e) })),
+    behaviors: (raw.palette?.behaviors || []).map((b) => ({ ...b, id: take(b), tags: b.tags || [] })),
+  };
+  const entities = [...existing.palette.entities, ...added.entities];
+  const behaviors = [...existing.palette.behaviors, ...added.behaviors];
+  const to = (id) => idMap.get(id) ?? id;
   const eIds = new Set(entities.map((e) => e.id));
   const bIds = new Set(behaviors.map((b) => b.id));
-  const isMaterial = (id) => eIds.has(id) || bIds.has(id);
-  const alternatives = (raw.palette?.alternatives || [])
-    .map((a) => ({
-      id: uniq(a.id, 'alt'),
-      description: a.description || '',
-      replaces: [...new Set(a.replaces || [])].filter(isMaterial),
-      with: [...new Set(a.with || [])].filter(isMaterial),
-      links: (a.links || []).filter((l) => (l.kind === 'target' ? bIds.has(l.from) : eIds.has(l.from)) && eIds.has(l.to) && l.from !== l.to),
-    }))
-    .filter((a) => a.replaces.length || a.with.length);
-
-  const presetUniq = uniqueIdMaker();
+  const presetUniq = uniqueIdMaker(new Set(existing.presets.map((p) => p.id)));
+  const offset = existing.presets.length;
   const presets = (raw.presets || []).map((p, i) => {
-    const pe = dedupe((p.entities || []).filter((e) => eIds.has(e.id)));
+    const pe = dedupe((p.entities || []).map((e) => ({ ...e, id: to(e.id) })).filter((e) => eIds.has(e.id)));
     const inPreset = new Set(pe.map((e) => e.id));
     return {
-      id: presetUniq(p.id, `preset_${i + 1}`),
-      name: p.name || `Preset ${i + 1}`,
+      id: presetUniq(`preset_${offset + i + 1}`),
+      name: p.name || `Preset ${offset + i + 1}`,
       concept: p.concept || '',
       entities: pe.map((e) => ({
         id: e.id,
-        members: [...new Set(e.members || [])].filter((m) => inPreset.has(m) && m !== e.id),
+        members: [...new Set((e.members || []).map(to))].filter((m) => inPreset.has(m) && m !== e.id),
       })),
-      behaviors: dedupe((p.behaviors || []).filter((b) => bIds.has(b.id))).map((b) => ({
+      behaviors: dedupe((p.behaviors || []).map((b) => ({ ...b, id: to(b.id) })).filter((b) => bIds.has(b.id))).map((b) => ({
         id: b.id,
-        targets: [...new Set(b.targets || [])].filter((t) => inPreset.has(t)),
+        targets: [...new Set((b.targets || []).map(to))].filter((t) => inPreset.has(t)),
       })),
     };
   });
-  for (const e of entities) if (presets.some((p) => p.entities.some((x) => x.id === e.id && x.members.length))) e.kind = 'collection';
-  if (!presets.length) presets.push(blankPreset([]));
-  return { title: raw.title || '', concept: raw.concept || '', palette: { entities, behaviors, alternatives }, presets, canvas: canvasFrom(presets[0]) };
+  const all = [...existing.presets, ...presets];
+  const collect = (e) => (all.some((p) => p.entities.some((x) => x.id === e.id && x.members.length)) ? { ...e, kind: 'collection' } : e);
+  return { palette: { entities: entities.map(collect), behaviors }, presets };
+}
+
+export function normalizePlan(raw) {
+  const { palette, presets } = readDesign(raw);
+  if (!presets.length) presets.push(blankPreset());
+  return { title: raw.title || '', concept: raw.concept || '', palette, presets, canvas: canvasFrom(presets[0]) };
+}
+
+export function addPresets(plan, raw) {
+  const { palette, presets } = readDesign(raw, plan);
+  return { plan: { ...plan, palette, presets: [...plan.presets, ...presets] }, added: presets };
+}
+
+export function designForMore(plan) {
+  return {
+    title: plan.title,
+    concept: plan.concept,
+    palette: { entities: plan.palette.entities.map(stripThumb), behaviors: plan.palette.behaviors.map(stripThumb) },
+    presets: plan.presets,
+  };
 }
 
 function dedupe(list) {
@@ -95,11 +102,8 @@ function dedupe(list) {
   return list.filter((x) => (seen.has(x.id) ? false : seen.add(x.id)));
 }
 
-export function blankPreset(existing, name) {
-  const ids = new Set(existing.map((p) => p.id));
-  let i = 1;
-  while (ids.has(`preset_${i}`)) i++;
-  return { id: `preset_${i}`, name: name || `Preset ${i}`, concept: '', entities: [], behaviors: [] };
+function blankPreset() {
+  return { id: 'preset_1', name: 'Preset 1', concept: '', entities: [], behaviors: [] };
 }
 
 export function findMaterial(plan, id) {
@@ -121,7 +125,6 @@ export function revisePaletteMaterial(plan, original, type, result) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const items = plan.palette[key].map((item) => {
     if (item.id !== original.id) return item;
-    // Keep any manual fields edited after the request started.
     const changed = fields.filter((field) => same(item[field], original[field]) && !same(item[field], result[field]));
     if (!changed.length) return item;
     const patch = Object.fromEntries(changed.map((field) => [field, result[field]]));
@@ -134,7 +137,6 @@ export function presetHas(preset, id) {
   return !!preset && (preset.entities.some((e) => e.id === id) || preset.behaviors.some((b) => b.id === id));
 }
 
-// The canvas or a preset joined with palette content: { title, concept, entities: [...material, members], behaviors: [...material, targets] }.
 export function resolvePreset(plan, preset) {
   if (!preset) return { title: plan.title, concept: plan.concept, entities: [], behaviors: [] };
   const eMap = new Map(plan.palette.entities.map((e) => [e.id, e]));
@@ -145,19 +147,6 @@ export function resolvePreset(plan, preset) {
     entities: preset.entities.filter((e) => eMap.has(e.id)).map((e) => ({ ...eMap.get(e.id), members: e.members })),
     behaviors: preset.behaviors.filter((b) => bMap.has(b.id)).map((b) => ({ ...bMap.get(b.id), targets: b.targets })),
   };
-}
-
-// Alternatives that involve a material, on either side.
-export function alternativesOf(plan, id) {
-  return plan.palette.alternatives.filter((a) => a.replaces.includes(id) || a.with.includes(id));
-}
-
-// An alternative can be applied when something of `with` is missing and (for a replacement) something of `replaces` is there.
-export function canApply(preset, alt) {
-  if (!preset) return false;
-  const brings = alt.with.some((id) => !presetHas(preset, id));
-  const takes = alt.replaces.some((id) => presetHas(preset, id));
-  return alt.replaces.length ? takes || brings : brings;
 }
 
 export function presetEntry(preset, id) {
@@ -171,45 +160,12 @@ export function presetLinks(preset) {
   return links;
 }
 
-// Applies an alternative to a preset: the `replaces` materials leave, the `with` materials join.
-// If the alternative lists `links`, those are made (where both ends are in the preset). Otherwise links that touched
-// a leaving material are carried to the incoming materials of the fitting type (behavior end -> incoming behaviors,
-// entity end -> incoming entities); links that have no fitting end are dropped.
-export function applyAlternative(plan, preset, alt) {
-  const typeOf = (id) => findMaterial(plan, id)?.type;
-  const removed = alt.replaces.filter((id) => presetHas(preset, id) && !alt.with.includes(id));
-  const incoming = alt.with.filter((id) => !presetHas(preset, id) && typeOf(id));
-  const inE = alt.with.filter((id) => typeOf(id) === 'entity');
-  const inB = alt.with.filter((id) => typeOf(id) === 'behavior');
-  const gone = new Set(removed);
-  const carried = presetLinks(preset).filter(([, f, t]) => gone.has(f) || gone.has(t));
-
-  let next = preset;
-  for (const id of incoming) next = addToPreset(plan, next, id);
-  const explicit = alt.links || [];
-  for (const l of explicit) {
-    const kind = l.kind === 'target' ? 't' : 'm';
-    if (!gone.has(l.from) && !gone.has(l.to) && presetHas(next, l.from) && presetHas(next, l.to)) next = addLink(next, kind, l.from, l.to);
-  }
-  for (const [kind, from, to] of explicit.length ? [] : carried) {
-    const froms = gone.has(from) ? (kind === 't' ? inB : inE) : [from];
-    const tos = gone.has(to) ? inE : [to];
-    for (const f of froms)
-      for (const t of tos) if (f !== t && !gone.has(f) && !gone.has(t) && presetHas(next, f) && presetHas(next, t)) next = addLink(next, kind, f, t);
-  }
-  next = removeFromPreset(next, removed);
-  return { preset: next, removed, incoming };
-}
-
-// A fork's saved lenses (program code) are for the artist to reopen, not for the model.
 const stripThumb = ({ thumbnail_code, lenses, ...rest }) => rest;
 
-// What the model sees for generate/repair/check and the lens: the canvas as one graph, without thumbnail code.
 export function structureForLLM(resolved) {
   return { title: resolved.title, concept: resolved.concept, entities: resolved.entities.map(stripThumb), behaviors: resolved.behaviors.map(stripThumb) };
 }
 
-// What the model sees for thumbnails: the whole design, without thumbnail code.
 export function designForLLM(plan) {
   return {
     title: plan.title,
@@ -217,7 +173,6 @@ export function designForLLM(plan) {
     palette: {
       entities: plan.palette.entities.map(stripThumb),
       behaviors: plan.palette.behaviors.map(stripThumb),
-      alternatives: plan.palette.alternatives,
     },
     presets: plan.presets,
     canvas: plan.canvas,
@@ -228,7 +183,6 @@ export function stripNode(node) {
   return stripThumb(node);
 }
 
-// Temporal behaviors affecting this collection directly or through any of its members in one assembly.
 export function collectionMotion(graph, id) {
   const entities = new Map(graph.entities.map((entity) => [entity.id, entity]));
   if (entities.get(id)?.kind !== 'collection') return null;
@@ -247,19 +201,10 @@ export function collectionMotion(graph, id) {
   };
 }
 
-export function newMaterialId(plan, prefix) {
-  const ids = new Set([...plan.palette.entities, ...plan.palette.behaviors, ...plan.palette.alternatives].map((n) => n.id));
-  let i = 1;
-  while (ids.has(`${prefix}_${i}`)) i++;
-  return `${prefix}_${i}`;
-}
-
-// Every link that the canvas or any preset makes, as [kind, from, to]: ['t', behavior, entity] or ['m', member, collection].
 export function allLinks(plan) {
   return [plan.canvas, ...plan.presets].filter(Boolean).flatMap(presetLinks);
 }
 
-// Adds a material to the canvas (or a preset), carrying over links made elsewhere between it and materials already there.
 export function addToPreset(plan, preset, id) {
   const found = findMaterial(plan, id);
   if (!found || presetHas(preset, id)) return preset;
@@ -295,7 +240,6 @@ export function removeFromPreset(preset, ids) {
   };
 }
 
-// Columns: outer collections | inner collections | primitive entities | behaviors.
 export function autoLayout(graph) {
   const byId = new Map(graph.entities.map((e) => [e.id, e]));
   const depthCache = new Map();

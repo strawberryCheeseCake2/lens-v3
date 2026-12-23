@@ -5,7 +5,6 @@ export function formatSeconds(ms) {
   return s < 60 ? `${s.toFixed(1)}s` : `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, '0')}s`;
 }
 
-// Re-renders a few times per second while `active`.
 function useNow(active) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -21,7 +20,6 @@ export function Elapsed({ since }) {
   return since ? <span className="elapsed">{formatSeconds(now - since)}</span> : null;
 }
 
-// Every AI request: running ones tick and can be cancelled; finished ones stay a few seconds with their time.
 export default function JobsBar({ jobs, onCancel }) {
   const now = useNow(jobs.some((j) => j.status === 'running'));
   if (!jobs.length) return null;

@@ -1,19 +1,12 @@
-// Rebuild the app state from ai-logs.
-//
-// Each log carries `app_state` (the whole app right before the call) and `app_meta` (what the call was for).
-// Restoring = that snapshot + the call's result applied the way the app applies it. Logs from before the canvas
-// model (no canvas in their snapshot) cannot be restored.
-import { CANVAS, addPaletteMaterial, normalizePlan, revisePaletteMaterial } from './structure.js';
-import { applyLensResult, cardIds, renameNodeMarks, savedLensOf, newEditOptions, newInspectionSession, newLensSession, newZoom, normalizeCards, updateBuilt, updateZoom, zoomLevel, stashZoom } from './lens.js';
+import { CANVAS, addPaletteMaterial, addPresets, normalizePlan, revisePaletteMaterial } from './structure.js';
+import { applyLensResult, cardIds, renameNodeMarks, savedLensOf, newEditOptions, newInspectionSession, newZoom, commitZoom, updateBuilt, updateZoom, zoomLevel, stashZoom } from './lens.js';
 
 const ok = (e) => !e.error && e.output != null;
 
-// summary.restorable is set by the server: the log has a snapshot with a canvas.
 export function canRestore(summary) {
   return !!summary.restorable;
 }
 
-// Returns { state, check?, notes[], openLens }. `state` has the shape the app keeps in localStorage.
 export async function stateFromLog(entry) {
   if (!entry.app_state?.plan?.canvas) throw new Error('This log is from an older version of the app and cannot be restored.');
   return fromSnapshot(entry);
@@ -26,7 +19,6 @@ function fromSnapshot(entry) {
   const notes = [];
   let check = null;
   const meta = entry.app_meta || {};
-  // Lens calls happen with the lens open; restoring one reopens it.
   const openLens = entry.task.startsWith('lens_') && entry.task !== 'lens_apply';
   if (!ok(entry)) {
     notes.push(`This call ${entry.cancelled ? 'was cancelled' : 'failed'}; restored the state from just before it.`);
@@ -35,6 +27,9 @@ function fromSnapshot(entry) {
   switch (entry.task) {
     case 'plan':
       return { state: planState(entry, state.size), notes };
+    case 'plan_more':
+      state.plan = addPresets(state.plan, entry.output).plan;
+      break;
     case 'thumbnail':
       applyThumbnail(state, meta.id, entry.output.thumbnail_code);
       break;
@@ -56,22 +51,6 @@ function fromSnapshot(entry) {
     case 'check':
       check = { presetId: CANVAS, summary: entry.output.summary, issues: entry.output.issues, basis: JSON.stringify([entry.input_vars.prompt, entry.input_vars.structure]) };
       break;
-    case 'lens_ideas': {
-      const known = new Set([...(entry.input_vars.structure?.entities || []), ...(entry.input_vars.structure?.behaviors || [])].map((m) => m.id));
-      // The marks are in the call's meta, their images in the log entry.
-      const annotation = meta.annotation ? { ...meta.annotation, images: entry.input_images || [] } : null;
-      // The artist's own card is added after the cards shown.
-      if (meta.custom) {
-        const card = normalizeCards(entry.output, known).cards[0];
-        if (card && state.lens) state.lens = { ...state.lens, cards: [...state.lens.cards, card] };
-        break;
-      }
-      state.lens = newLensSession(CANVAS, entry.input_vars.concern, normalizeCards(entry.output, known), annotation);
-      break;
-    }
-    case 'lens_build':
-      if (state.lens) state.lens = { ...state.lens, built: { ...state.lens.built, [meta.index]: entry.output }, active: meta.index };
-      break;
     case 'lens_repair': {
       const built = state.lens?.built?.[meta.index];
       if (!built) break;
@@ -87,7 +66,6 @@ function fromSnapshot(entry) {
     case 'lens_edit': {
       if (!state.lens?.built?.[meta.index]) break;
       const level = meta.level ?? null;
-      // lens_edit_options: the options shown on the program; lens_edit: the program after the picked option, the previous one kept for undo.
       const next = (p) => {
         const { prev: _p, editOptions: _e, ...before } = p;
         return entry.task === 'lens_edit' ? { ...entry.output, prev: before } : { ...p, editOptions: newEditOptions(entry.output, { ...entry.input_vars, _images: entry.input_images || [] }) };
@@ -100,17 +78,28 @@ function fromSnapshot(entry) {
       state.lens.active = meta.index;
       break;
     }
-    case 'lens_zoom':
-    case 'lens_debug': {
+    case 'lens_inspect_targets':
+    case 'lens_inspect_changes': {
       const known = new Set([...(entry.input_vars.structure?.entities || []), ...(entry.input_vars.structure?.behaviors || [])].map((m) => m.id));
-      if (entry.task === 'lens_debug' && meta.source === 'artwork') {
+      if (entry.task === 'lens_inspect_targets' && meta.customAt == null) {
         const annotation = meta.annotation ? { ...meta.annotation, images: entry.input_images || [] } : null;
-        state.lens = newInspectionSession(CANVAS, entry.input_vars.concern, entry.output, { code: entry.input_vars.code, knownIds: known, annotation, id: meta.zoomId, inspectionMode: meta.inspectionMode });
+        state.lens = newInspectionSession(CANVAS, entry.input_vars.query, entry.output, { code: entry.input_vars.code, knownIds: known, annotation, id: meta.zoomId });
         break;
       }
       if (!state.lens?.built?.[meta.index]) break;
+      const level = zoomLevel(entry.output, known);
+      const at = meta.customAt ?? meta.parent;
+      const put = (z) =>
+        meta.customAt != null
+          ? z.options[at] ? { ...z, options: { ...z.options, [at]: { ...z.options[at], list: [...z.options[at].list, ...level.list.slice(0, 1)] } } } : z
+          : { ...z, current: z.current ?? at, options: { ...z.options, [at]: level } };
+      state.lens = { ...updateBuilt(state.lens, meta.index, (b) => updateZoom(b, meta.zoomId, put)), active: meta.index };
+      break;
+    }
+    case 'lens_debug': {
+      const known = new Set([...(entry.input_vars.structure?.entities || []), ...(entry.input_vars.structure?.behaviors || [])].map((m) => m.id));
+      if (!state.lens?.built?.[meta.index]) break;
       const ids = cardIds(state.lens?.cards?.[meta.index], known);
-      // The artist's own option, added to its level; a finer level under a picked option; or a new zoom (its coarsest level).
       if (meta.customAt != null) {
         const option = zoomLevel(entry.output, ids).list[0];
         const at = meta.customAt;
@@ -123,17 +112,21 @@ function fromSnapshot(entry) {
         state.lens = { ...updateBuilt(state.lens, meta.index, (b) => updateZoom(b, meta.zoomId, (z) => ({ ...z, current: z.current ?? parent, options: { ...z.options, [parent]: level } }))), active: meta.index };
         break;
       }
-      // The marks drawn on the lens with the query: their description in the vars, their images in the log entry.
       const marks = entry.input_vars.annotation && entry.input_vars.annotation !== 'none' ? { notes: entry.input_vars.annotation, images: entry.input_images || [] } : null;
-      const zoom = newZoom(entry.output, { id: meta.zoomId, mode: entry.task === 'lens_debug' ? 'debug' : 'explore', query: meta.query || '', base: { code: entry.input_vars.code, state: meta.base_state ?? null }, from: entry.input_vars.card ?? null, knownIds: ids, annotation: marks });
+      const zoom = newZoom(entry.output, { id: meta.zoomId, query: meta.query || '', base: { code: entry.input_vars.code, state: meta.base_state ?? null }, from: entry.input_vars.card ?? null, origin: meta.origin ?? null, knownIds: ids, annotation: marks });
       state.lens = { ...updateBuilt(state.lens, meta.index, (b) => ({ ...stashZoom(b), zoom })), active: meta.index };
       break;
     }
-    case 'lens_zoom_level':
-    case 'lens_debug_level': {
+    case 'lens_debug_level':
+    case 'lens_inspect_build': {
       const key = String(meta.level);
-      const program = { ...entry.output, startState: meta.startState ?? meta.state ?? null };
+      const program = { ...entry.output, startState: meta.startState ?? null };
       state.lens = { ...updateBuilt(state.lens, meta.index, (b) => updateZoom(b, meta.zoomId, (z) => ({ ...z, current: key, built: { ...z.built, [key]: program } }))), active: meta.index };
+      break;
+    }
+    case 'lens_commit': {
+      if (!state.lens?.built?.[meta.index]) break;
+      state.lens = { ...updateBuilt(state.lens, meta.index, (b) => commitZoom(b, meta.zoomId, { ...entry.output, startState: meta.startState ?? null })), active: meta.index };
       break;
     }
     case 'lens_apply': {

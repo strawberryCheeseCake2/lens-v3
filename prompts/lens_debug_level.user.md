@@ -7,10 +7,7 @@ Structure (the canvas: what the artist has assembled):
 The artist's concern when the lens was made:
 {{concern}}
 
-Inspect source (artwork or lens):
-{{source}}
-
-Current lens card (null for the original artwork):
+Current lens card:
 {{card}}
 
 Base program:
@@ -19,14 +16,11 @@ Base program:
 What the artist has set so far:
 {{state}}
 
-Artwork or lens frame and any marks drawn by the artist:
+Lens frame and any marks drawn by the artist:
 {{annotation}}
 
 Target picked (empty when the card to build is a Target):
 {{path}}
-
-Inspection mode:
-{{inspection_mode}}
 
 Visual comparison shared by the Changes in this row:
 {{comparison}}

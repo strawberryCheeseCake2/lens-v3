@@ -1,10 +1,6 @@
-// Calls the OpenAI Responses API with structured output.
-// Streams the response so long reasoning never hits an HTTP header timeout;
-// only the final `response.completed` event is used.
 
 const ENDPOINT = 'https://api.openai.com/v1/responses';
 
-// images: optional data URLs, attached to the user message after its text (in order).
 export async function callLLM({ apiKey, model, effort, system, user, images = [], schemaName, schema, signal }) {
   const userContent = images.length
     ? [{ type: 'input_text', text: user }, ...images.map((url) => ({ type: 'input_image', image_url: url, detail: 'high' }))]

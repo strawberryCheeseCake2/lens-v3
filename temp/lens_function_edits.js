@@ -1,6 +1,3 @@
-// lens: 함수 단위 교체로 생성 (lens_build, 2026-12-12 테스트 실행)
-// ‘지나가는 물살’에서 알갱이가 방금 움직인 방향을 볼 수 있어요. 붓질을 미리 보는 동안에는 같은 출발점에서 본래 물살이 보냈을 방향과 실제로 움직인 방향을 비교할 수 있어요. ‘방향 칠하기’로 어느 띠든 스쳐 지나갈 때 휘어지는 자리를 만들고, ‘물살 닦아내기’로 가장자리나 가운데만 약하게 해 보세요. 바뀐 물살은 잔상에 바로 드러나며, 적용하기 전까지는 미리보기예요.
-// "!!" 주석이 붙은 곳만 원본(original.js)에서 바뀐 부분이고, 나머지는 원본 그대로입니다.
 
 const STEP = 1 / 60;
 const MEMORY_SECONDS = 0.5;
@@ -14,9 +11,6 @@ let waterGround;
 let flowTime = 0;
 let accumulator = 0;
 
-// !! 추가 (added_code, 351줄, 원본에는 없음): 렌즈용 새 선언 전체
-// !!   방향 필드(blFieldX/Y, 47×47 격자)와 칠하기/닦기 붓, blMotion(원본 대 수정 움직임 계산),
-// !!   도구 등록과 capture(blInstall, blSnapshot), 포인터 입력, 오버레이와 고스트 그리기(blOverlay), 노드 하이라이트(blFocus)
 const BL_NODE = 'bank_bend';
 const BL_GRID = 47, BL_PITCH = 20, BL_ORIGIN = -60;
 const BL_PAINT = 68, BL_WIPE = 46, BL_SPACING = 8;
@@ -112,7 +106,6 @@ function blInstall(canvas) {
   window.addEventListener('lensv3:overlay', clear);
 }
 
-// Both the brush and its dashed, non-editing preview use the same falloff and mixer.
 function blDab(i, x, y, dab) {
   let vx = blFieldX[i], vy = blFieldY[i];
   if (!dab) return [vx, vy];
@@ -368,11 +361,7 @@ function blOverlay(ctx) {
   blText(ctx, tool, seen, p);
   ctx.restore();
 }
-// !! 추가 끝
 
-// !! 교체: setup (원본 12줄 → 13줄)
-// !!   `createCanvas(800, 800);` → `const surface = createCanvas(800, 800);` (캔버스 요소를 렌즈 입력에 넘기려고 받아 둠)
-// !!   끝에 `blInstall(surface.elt);` 추가 (도구 등록, 캡처, 포인터 입력 연결). 나머지는 원본 그대로
 function setup() {
   const surface = createCanvas(800, 800);
   pixelDensity(1);
@@ -381,14 +370,11 @@ function setup() {
   waterGround.addColorStop(0.53, '#081626');
   waterGround.addColorStop(1, '#030914');
   braid = new Braid();
-  // Begin with half a second of motion already in the grains' memory.
   flowTime = -MEMORY_SECONDS;
   for (let i = 0; i < MEMORY_STEPS; i++) stepWater();
   blInstall(surface.elt);
 }
 
-// !! 교체: draw (원본 13줄 → 14줄)
-// !!   끝에 `if (window.lensV3?.overlay) blOverlay(ctx);` 한 줄 추가 (렌즈 레이어가 켜졌을 때만 오버레이). 나머지는 원본 그대로
 function draw() {
   accumulator += Math.min(deltaTime / 1000, 0.1);
   while (accumulator >= STEP) {
@@ -472,10 +458,6 @@ function laneHeight(lane, x, t) {
   return 400 + (lane - 1.5) * 55 + main + ripple + breath;
 }
 
-// !! 교체: bankBend (원본 9줄 → 16줄)
-// !!   원본: `grain.x += grain.speed * STEP;` 후 `grain.y = laneHeight(...) + grain.offset;` (물길 곡선 위에 고정)
-// !!   변경: `blMotion(grain, x, y, t)`로 한 걸음을 계산 → 칠한 방향 필드가 있으면 진행 방향을 틀고, 없으면 원본과 같은 움직임
-// !!   랩어라운드: 오른쪽 끝만 → 왼쪽 끝(x < -EDGE)도 처리, 넘어갈 때는 원본처럼 물길 곡선 위로 되돌림
 function bankBend(braid, t) {
   for (const grain of braid.grains) {
     const step = blMotion(grain, grain.x, grain.y, t);

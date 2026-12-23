@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import SketchFrame from './SketchFrame.jsx';
 import LensFrame from './LensFrame.jsx';
 import HandDemonstration from './HandDemonstration.jsx';
 import { Elapsed } from './Jobs.jsx';
 import AnnotationLayer from './AnnotationLayer.jsx';
-import { inspectionModeOf, isTargetShown, shownProgram, svgDataUrl, zoomBaseFor, zoomKeys, zoomOption } from '../lens.js';
+import { isTargetShown, shownProgram, svgDataUrl, zoomKeys, zoomOption } from '../lens.js';
 import { COLORS, buildAnnotation } from '../annotate.js';
 
-// The lens workspace: a large canvas, a concern box, cards, and the built lens with its tools.
-// Node highlighting in the graph is driven by the callbacks (hovered card, active tool, what the lens points at).
 export default function LensPanel({
   presetName,
   output,
@@ -17,17 +15,14 @@ export default function LensPanel({
   nameOf,
   onInspect,
   onRegenerateTargets,
-  onBuild,
-  onOpenCard,
-  onCloseCard,
   onApply,
   onRepair,
-  onZoom,
+  onDebug,
   onZoomLevel,
   onGenerateChanges,
-  onCustomCard,
   onCustomZoomOption,
   onExitZoom,
+  onCommitZoom,
   onRevisitZoom,
   onForgetZoom,
   onEdit,
@@ -41,18 +36,15 @@ export default function LensPanel({
 }) {
   const [concern, setConcern] = useState(session?.concern || '');
   const [overlay, setOverlay] = useState(true);
-  // The hand camera's visual guide (how to move the hand and what each hand value drives), drawn by the lens program.
   const [handGuide, setHandGuide] = useState(true);
   const [compare, setCompare] = useState(false);
   const [tools, setTools] = useState([]);
   const [tool, setTool] = useState(null);
-  // Play / pause for a lens that animates; the choice carries over to the next lens program.
   const [animated, setAnimated] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [error, setError] = useState(null);
   const captureRef = useRef(null);
   const handInputRef = useRef(null);
-  // Free-form annotation over the artwork, sent with the concern; and over the lens shown, sent with an edit or a zoom.
   const [marks, setMarks] = useState(session?.annotation?.marks || []);
   const [lensMarks, setLensMarks] = useState([]);
   const [lensSize, setLensSize] = useState(null);
@@ -69,34 +61,22 @@ export default function LensPanel({
   const active = session?.active ?? null;
   const card = active != null ? session.cards[active] : null;
   const built = active != null ? session.built[active] : null;
-  // Semantic zoom: the program shown is the current level's when zoomed (null while that level is being built).
   const zoom = built?.zoom || null;
-  const debugging = zoom?.mode === 'debug';
   const inspection = zoom?.source === 'artwork';
   const targetShown = isTargetShown(zoom);
   const activeOption = zoomOption(zoom, zoom?.current);
-  const targetKey = debugging ? zoomKeys(zoom.current)[0] : null;
+  const targetKey = zoom ? zoomKeys(zoom.current)[0] ?? null : null;
   const target = targetKey == null ? null : zoomOption(zoom, targetKey);
   const pendingChanges = target && jobs.zoomLevels?.some((j) => j.meta.zoomId === zoom.id && j.meta.parent === targetKey);
-  // The mode of the next zoom: explore (choices on one aspect, coarse to fine) or debug (targets behind what looks wrong, then changes).
-  const [zoomMode, setZoomMode] = useState('explore');
   const program = shownProgram(built);
-  const [zoomQuery, setZoomQuery] = useState('');
+  const [debugQuery, setDebugQuery] = useState('');
   const [showCode, setShowCode] = useState(false);
-  const [zoomOpen, setZoomOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
   const pastZooms = built?.zoomHistory || [];
   const inInspection = inspection || pastZooms.some((z) => z.source === 'artwork');
-  const rootInspection = inspection ? zoom : pastZooms.find((z) => z.source === 'artwork');
-  const [inspectionMode, setInspectionMode] = useState(rootInspection?.inspectionMode ?? null);
-  useEffect(() => {
-    setInspectionMode(rootInspection?.inspectionMode ?? null);
-  }, [rootInspection?.id, rootInspection?.inspectionMode]);
-  // What the artist set in each program (by its code), kept as it changes and restored whenever that program runs again:
-  // leaving and revisiting a zoom, going back to the lens, or Original/compare.
   const savedStates = useRef(new Map());
   const onLensState = useCallback((text, code) => savedStates.current.set(code, text), []);
 
-  // A new program (another card, or a repaired one) starts with its own tools, and without marks.
   useEffect(() => {
     setLensMarks([]);
     setTools([]);
@@ -117,7 +97,6 @@ export default function LensPanel({
   }, []);
   const onLensError = useCallback((m) => setError((prev) => prev || m), []);
 
-  // What the artist has set in the program shown (capture() JSON text), carried into a zoom; null when not readable.
   const captureState = async () => {
     const saved = program?.code ? savedStates.current.get(program.code) ?? program.startState ?? null : null;
     if (!showLens || !captureRef.current) return saved;
@@ -125,7 +104,6 @@ export default function LensPanel({
     if (c.state != null) savedStates.current.set(program.code, c.state);
     return c.state ?? saved;
   };
-  // The marks drawn on the lens shown, with a frame of it (src/annotate.js), or null; sent once, then cleared.
   const takeLensAnnotation = async () => {
     if (!lensMarks.length || !lensSize) return null;
     setPreparing(true);
@@ -138,29 +116,15 @@ export default function LensPanel({
       setLensMarks([]);
     }
   };
-  const zoomTo = async () => {
+  const startDebug = async () => {
     if (jobs.zoom || !program || targetShown || preparing) return;
     const state = await captureState();
-    onZoom(zoomQuery.trim(), state, false, await takeLensAnnotation(), zoomMode);
+    onDebug(debugQuery.trim(), state, await takeLensAnnotation());
   };
-  const pickAspect = async (aspect) => {
-    if (jobs.zoom) return;
-    onZoom(aspect.axis, zoom?.base?.state ?? (await captureState()), true, zoom?.annotation ?? null, 'explore');
-  };
-  // Picking an option builds it on the program of the choice above (with what the artist set there) and opens the finer level under it.
-  const pickOption = async (key) => {
+  const pickOption = (key) => {
     if (!zoom || key === zoom.current) return;
-    const base = zoomBaseFor(zoom, key);
-    if (debugging) {
-      onZoomLevel(key, base.state);
-      return;
-    }
-    const currentState = await captureState();
-    const state = program?.code === base.code ? currentState : savedStates.current.get(base.code) ?? base.state ?? null;
-    onZoomLevel(key, state);
+    onZoomLevel(key);
   };
-  // Editing the tools in words: options are laid out first (program.editOptions), and the one picked is built.
-  // The program shown is changed (one undo); the base of a zoom is not edited.
   const [editRequest, setEditRequest] = useState('');
   const editOptions = program?.editOptions || null;
   const editJob = jobs.edit && (jobs.edit.meta.level ?? null) === (zoom ? zoom.current : null) ? jobs.edit : null;
@@ -172,32 +136,31 @@ export default function LensPanel({
     onEdit(request, tools, tool, state, await takeLensAnnotation());
     setEditRequest('');
   };
-  // The artist's own option at a level: built on the same program as the other options there.
-  const addOwnOption = async (parent, idea) => {
-    const base = zoomBaseFor(zoom, parent ? `${parent}.new` : 'new');
-    const state = debugging ? base.state : program?.code === base.code ? await captureState() : savedStates.current.get(base.code) ?? base.state ?? null;
-    onCustomZoomOption(parent, idea, state);
-  };
+  const addOwnOption = (parent, idea) => onCustomZoomOption(parent, idea);
   const customJob = (parent) => (jobs.customOptions || []).find((j) => j.meta.zoomId === zoom?.id && j.meta.customAt === parent);
   const levelJob = (key) => jobs.levels.find((j) => j.meta.zoomId === zoom?.id && j.meta.level === key);
   const layoutJob = (key) => (jobs.zoomLevels || []).find((j) => j.meta.zoomId === zoom?.id && j.meta.parent === key);
-  // The Change row under a Target is laid out when the Target is picked; while it is missing, show its progress or a retry.
-  const changeStatus = (parent) => {
+  const changeStatus = (parent, word = 'changes') => {
     const pending = layoutJob(parent);
-    if (pending) return <GeneratingChanges job={pending} mode={inspectionModeOf(zoom)} />;
-    return !zoom.options[parent] && <button type="button" onClick={() => onGenerateChanges(parent)}>Generate changes</button>;
+    if (pending) return <p className="muted small" role="status">Generating {word}… <Elapsed since={pending.started} /></p>;
+    return !zoom.options[parent] && <button type="button" onClick={() => onGenerateChanges(parent)}>Generate {word}</button>;
   };
-  // The levels shown: the coarsest, then the one under each choice on the path to the option picked.
   const zoomRows = zoom ? ['', ...zoomKeys(zoom.current)] : [];
-  const lvLabel = (depth) => (debugging ? (depth === 0 ? 'Target' : 'Change') : `LV ${depth + 1}`);
+  const lvLabel = (depth) => (depth === 0 ? 'Cause' : 'Fix');
   const currentLevelJob = zoom ? levelJob(zoom.current) : null;
 
   const apply = async () => {
     if (!program || targetShown || jobs.apply || pendingChanges) return;
     const captured = compare || !captureRef.current ? { state: null, error: 'the lens is not running (Original view)' } : await captureRef.current();
-    // Without the captured state the AI can only use the program's starting values, so what was set by hand would be lost.
     if (captured.error && !window.confirm(`The lens could not report what you set with its tools (${captured.error}).\nApply anyway, using the program's starting values?`)) return;
     onApply(captured);
+  };
+
+  const commit = async () => {
+    if (jobs.commit || !program || program.base) return;
+    const captured = compare || !captureRef.current ? { state: null, error: 'the lens is not running (Original view)' } : await captureRef.current();
+    if (captured.error && !window.confirm(`The lens could not report what you set with its tools (${captured.error}).\nCommit anyway, using the change's starting values?`)) return;
+    onCommitZoom(captured);
   };
 
   const selectedTool = tools.find((t) => t.id === tool);
@@ -206,14 +169,11 @@ export default function LensPanel({
     : tools.find((t) => t.interaction === 'demonstration');
   const hint = selectedTool?.hint;
   const showLens = !!program && !compare;
-  // On the artwork the marks go with the concern; on the lens, with the next edit or zoom.
   const canAnnotate = showLens ? !!lensSize : !!output && !!sketchSize;
   const shownMarks = showLens ? lensMarks : marks;
-  // The source of what the stage shows: the lens program, or the artwork.
   const shownCode = showLens ? program.code : output?.code || '';
   const setShownMarks = showLens ? setLensMarks : setMarks;
 
-  // A session restored from history (or a new inspect elsewhere) brings its own marks.
   useEffect(() => {
     setMarks(session?.annotation?.marks || []);
   }, [session?.annotation]);
@@ -223,7 +183,7 @@ export default function LensPanel({
   useEffect(() => setAnnotating(false), [showLens]);
 
   const inspect = async () => {
-    if (!inspectionMode || preparing || jobs.lensBusy) return;
+    if (preparing || jobs.lensBusy) return;
     let annotation = null;
     if (sketchSize && (marks.length || snapRef.current)) {
       setPreparing(true);
@@ -235,72 +195,58 @@ export default function LensPanel({
       }
     }
     setAnnotating(false);
-    onInspect(concern.trim() || 'What is going on where I marked the canvas?', annotation, { inspectionMode });
+    onInspect(concern.trim() || 'What is going on where I marked the canvas?', annotation);
   };
-  const canInspect = inspectionMode && (concern.trim() || marks.length) && !jobs.lensBusy && !preparing && output;
+  const canInspect = (concern.trim() || marks.length) && !jobs.lensBusy && !preparing && output;
 
-  const zoomPanel = zoom && !inspection && (
+  const debugPanel = zoom && !inspection && (
     <div className="lens-zoom">
       <div className="lens-zoom-head">
-        <button className="ghost small lens-zoom-fold" onClick={() => setZoomOpen((o) => !o)} title={zoomOpen ? 'Fold the zoom panel' : 'Unfold the zoom panel'}>
-          {zoomOpen ? '▾' : '▸'}
+        <button className="ghost small lens-zoom-fold" onClick={() => setPanelOpen((o) => !o)} title={panelOpen ? 'Fold the Debug Zoom panel' : 'Unfold the Debug Zoom panel'}>
+          {panelOpen ? '▾' : '▸'}
         </button>
-        <span className="lens-label">{debugging ? 'debug' : 'zoom'}</span> <strong>{zoom.axis ?? zoom.query}</strong>
-        {!zoomOpen && zoom.current != null && <span className="muted small">· {zoomKeys(zoom.current).map((k) => zoomOption(zoom, k)?.name).join(' › ')}</span>}
+        <span className="lens-label">Debug Zoom</span> <strong>{zoom.query}</strong>
+        {!panelOpen && zoom.current != null && <span className="muted small">· {zoomKeys(zoom.current).map((k) => zoomOption(zoom, k)?.name).join(' › ')}</span>}
         <span className="spacer" />
+        {zoomKeys(zoom.current).length >= 2 && (
+          <button
+            className="primary accent small"
+            onClick={commit}
+            disabled={!zoom.built[zoom.current] || !!currentLevelJob || !!jobs.commit || !!jobs.edit || !!jobs.editOptions || !!jobs.repair}
+            title="Build this fix into the lens it came from (Undo brings the old lens back)"
+          >
+            {jobs.commit ? (
+              <>
+                Committing… <Elapsed since={jobs.commit.started} />
+              </>
+            ) : (
+              '✓ Commit to lens'
+            )}
+          </button>
+        )}
         <button className="ghost small" onClick={onExitZoom}>
           {inInspection ? '← inspection' : '← back to lens'}
         </button>
       </div>
-      {zoomOpen && (
+      {panelOpen && (
         <div className="lens-zoom-body">
-          {zoom.aspects?.length > 0 && (
-            <>
-              <div className="muted small">Zoom on which aspect?</div>
-              <div className="lens-zoom-levels" style={{ gridTemplateColumns: `repeat(${zoom.aspects.length}, 1fr)` }}>
-                {zoom.aspects.map((a, i) => {
-                  const src = svgDataUrl(a.thumbnail);
-                  return (
-                    <button key={i} className="lens-zoom-level" disabled={!!jobs.zoom} onClick={() => pickAspect(a)} title="Zoom on this aspect">
-                      <span className="lens-zoom-thumb">{src ? <img src={src} alt="" /> : null}</span>
-                      <span className="lens-zoom-name">{a.axis}</span>
-                      <span className="lens-zoom-sum">{a.summary}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
           {zoomRows.map((parent, depth) => {
             const level = zoom.options[parent];
             const picked = zoomKeys(zoom.current)[depth] ?? null;
-            const change = debugging && depth === 1;
+            const change = depth === 1;
             if (change && (!level || layoutJob(parent))) {
               return (
                 <div key={parent} className="lens-zoom-row lens-zoom-change-row">
-                  <span className="lens-zoom-lv">Change</span>
-                  {changeStatus(parent)}
+                  <span className="lens-zoom-lv">{lvLabel(depth)}</span>
+                  {changeStatus(parent, 'fixes')}
                 </div>
               );
             }
-            if (!level) {
-              return layoutJob(parent) ? (
-                <div key={parent} className="lens-zoom-row muted small">
-                  <span className="lens-zoom-lv">{lvLabel(depth)}</span> laying out finer choices… <Elapsed since={layoutJob(parent).started} />
-                </div>
-              ) : null;
-            }
-            if (!level.list.length && !debugging) {
-              return depth > 0 ? (
-                <div key={parent} className="lens-zoom-row muted small">
-                  <span className="lens-zoom-lv">{lvLabel(depth)}</span> {debugging ? 'no change found for this target.' : 'nothing finer: this is the most detailed choice.'}
-                </div>
-              ) : null;
-            }
+            if (!level) return null;
             return (
               <div key={parent} className={`lens-zoom-row${change ? ' lens-zoom-change-row' : ''}`}>
                 <span className="lens-zoom-lv">{lvLabel(depth)}</span>
-                {!level.list.length && <span className="muted small">{depth === 0 ? 'No target found.' : 'No change found for this target.'}</span>}
+                {!level.list.length && <span className="muted small">{depth === 0 ? 'No cause found.' : 'No fix found for this cause.'}</span>}
                 <div className="lens-zoom-levels" style={{ gridTemplateColumns: `repeat(${level.list.length + 1}, 1fr)` }}>
                   {level.list.map((o, i) => {
                     const key = parent ? `${parent}.${i}` : String(i);
@@ -312,13 +258,13 @@ export default function LensPanel({
                         onClick={() => pickOption(key)}
                         onMouseEnter={() => onHover(o.node_ids)}
                         onMouseLeave={() => onHover(null)}
-                        title={debugging ? (depth === 0 ? 'Inspect this target' : zoom.built[key] ? 'Show this change' : 'Try this change and shape it') : zoom.built[key] ? 'Show this choice' : 'Generate this choice and lay out finer ones under it'}
+                        title={depth === 0 ? 'Inspect this cause' : zoom.built[key] ? 'Show this fix' : 'Try this fix and shape it'}
                       >
                         <span className="lens-zoom-thumb">{src ? <img src={src} alt="" /> : null}</span>
                         <span className="lens-zoom-name">
                           <span className={`lens-zoom-dot ${zoom.built[key] ? 'built' : levelJob(key) ? 'building' : ''}`} />
                           {o.name}
-                          {(debugging ? picked == null : depth === 0 && zoom.current == null) && i === level.suggested && <span className="lens-zoom-rec">{debugging && depth === 0 ? '유력' : '추천'}</span>}
+                          {picked == null && i === level.suggested && <span className="lens-zoom-rec">{depth === 0 ? '유력' : '추천'}</span>}
                         </span>
                         <span className="lens-zoom-sum">{o.summary}</span>
                       </button>
@@ -326,7 +272,8 @@ export default function LensPanel({
                   })}
                   <OwnChoice
                     className="lens-zoom-level lens-own"
-                    placeholder={debugging ? (depth === 0 ? 'A target you have in mind…' : 'Your own change…') : 'Your own choice at this level…'}
+                    opener={depth === 0 ? 'More Cause' : 'More Fix'}
+                    placeholder={depth === 0 ? 'A cause you suspect…' : 'Your own fix…'}
                     job={customJob(parent)}
                     onSubmit={(idea) => addOwnOption(parent, idea)}
                   />
@@ -334,7 +281,7 @@ export default function LensPanel({
               </div>
             );
           })}
-          {zoom.options['']?.list.length > 0 && zoom.current == null && <div className="muted small">{debugging ? 'Pick a target to see it at work.' : 'Pick a choice to generate it; finer choices open under it.'}</div>}
+          {zoom.options['']?.list.length > 0 && zoom.current == null && <div className="muted small">Pick a cause to see it at work.</div>}
         </div>
       )}
     </div>
@@ -349,7 +296,7 @@ export default function LensPanel({
           disabled={!program || program.base}
           placeholder={
             program?.base
-              ? 'Pick a zoom level to edit its tools'
+              ? 'Pick a change to edit its tools'
               : `Change the tools… e.g. ${tools.find((t) => t.id === tool)?.name ? `make “${tools.find((t) => t.id === tool).name}” finer` : 'add a tool that…'}`
           }
           onKeyDown={(e) => {
@@ -407,46 +354,34 @@ export default function LensPanel({
         </div>
       )}
       <div className="lens-zoombar">
-        <span className="lens-zoom-mode">
-          <button className={zoomMode === 'explore' ? 'on' : ''} onClick={() => setZoomMode('explore')} title="Explore: see one aspect and its alternatives, from coarse to fine">
-            Explore
-          </button>
-          <button className={zoomMode === 'debug' ? 'on' : ''} onClick={() => setZoomMode('debug')} title="Debug: find the parts behind what looks wrong (targets), then ways to change them (changes)">
-            Debug
-          </button>
-        </span>
         <input
-          value={zoomQuery}
-          onChange={(e) => setZoomQuery(e.target.value)}
-          placeholder={zoomMode === 'debug' ? 'What looks wrong? (optional) e.g. they all bunch up at the edge' : 'Zoom on… (optional) e.g. particle speed'}
+          value={debugQuery}
+          onChange={(e) => setDebugQuery(e.target.value)}
+          placeholder="What looks wrong? (optional) e.g. they all bunch up at the edge"
           onKeyDown={(e) => {
-            if (e.key === 'Enter') zoomTo();
+            if (e.key === 'Enter') startDebug();
           }}
-          title={zoomMode === 'debug' ? "What looks wrong or unexplained. Leave empty to debug this lens's own concern." : "What to zoom on. Leave empty to zoom on this lens's own concern."}
+          title="What looks wrong or unexplained. Leave empty to debug this lens's own concern."
         />
-        <button
-          disabled={!!jobs.zoom || !program || preparing}
-          onClick={zoomTo}
-          title={zoomMode === 'debug' ? 'Lay out targets for what you described (marks drawn on the lens go along)' : 'Move the lens to another level of abstraction (more concrete or more abstract, chosen for what you asked; marks drawn on the lens go along)'}
-        >
-          {zoomMode === 'debug' ? '⌕ Debug' : '⌕ Zoom'}
+        <button disabled={!!jobs.zoom || !program || preparing} onClick={startDebug} title="Lay out targets for what you described (marks drawn on the lens go along)">
+          ⌕ Debug Zoom
         </button>
         {jobs.zoom && (
           <span className="muted small">
-            zooming… <Elapsed since={jobs.zoom.started} />
+            debugging… <Elapsed since={jobs.zoom.started} />
           </span>
         )}
         {pastZooms.length > 0 && (
           <div className="lens-zoom-past">
-            <span className="muted small">past zooms</span>
+            <span className="muted small">past Debug Zooms</span>
             {pastZooms.map((z) => (
               <span key={z.id} className="lens-zoom-chip">
-                <button className="ghost small" onClick={() => onRevisitZoom(z.id)} title={`Go back to this zoom as you left it${zoomOption(z, z.current) ? ` (“${zoomOption(z, z.current).name}”)` : ''}`}>
-                  ↺ {z.mode === 'debug' ? 'debug: ' : ''}{z.axis || z.query || 'zoom'}
+                <button className="ghost small" onClick={() => onRevisitZoom(z.id)} title={`Go back to this as you left it${zoomOption(z, z.current) ? ` (“${zoomOption(z, z.current).name}”)` : ''}`}>
+                  ↺ {z.source === 'artwork' ? 'inspect' : 'Debug Zoom'}: {z.query}
                   {zoomOption(z, z.current) ? <span className="muted"> · {zoomOption(z, z.current).name}</span> : null}
                 </button>
                 {z.source !== 'artwork' && (
-                  <button className="ghost small" onClick={() => onForgetZoom(z.id)} title="Forget this zoom">
+                  <button className="ghost small" onClick={() => onForgetZoom(z.id)} title="Forget this Debug Zoom">
                     ×
                   </button>
                 )}
@@ -467,8 +402,8 @@ export default function LensPanel({
       <OwnChoice
         key={parent}
         className="lens-own lens-inspection-suggestion"
-        label={change ? 'Suggest a change' : 'Suggest a target'}
-        placeholder={change ? 'How would you change this rule?' : 'Which part would you look at?'}
+        opener={change ? 'More Change' : 'More Target'}
+        placeholder={change ? 'What change would you make here?' : 'Which part would you look at?'}
         job={custom}
         rows={2}
         onSubmit={(idea) => addOwnOption(parent, idea)}
@@ -544,7 +479,7 @@ export default function LensPanel({
                 className={annotating ? 'on' : ''}
                 disabled={!canAnnotate}
                 onClick={() => setAnnotating((v) => !v)}
-                title={showLens ? 'Draw and write on the lens to point at what your next edit or zoom is about (optional)' : 'Draw and write on the artwork to point at what your concern is about'}
+                title={showLens ? 'Draw and write on the lens to point at what your next edit or Debug Zoom is about (optional)' : 'Draw and write on the artwork to point at what your concern is about'}
               >
                 ✎ Annotate
               </button>
@@ -608,10 +543,16 @@ export default function LensPanel({
               </button>
             </div>
           )}
-          {!inspection && lensControls}
-          {!inspection && !compare && zoomPanel}
+          {(lensControls || (!compare && debugPanel)) && (
+            <details key={inspection ? 'inspection' : 'zoom'} className="lens-preview-controls" open={!inspection}>
+              <summary>Refine Lens</summary>
+              <div className="lens-preview-controls-body">
+                {lensControls}
+                {!compare && debugPanel}
+              </div>
+            </details>
+          )}
           <div className="lens-stage">
-            {/* The hand camera floats over the stage, so it takes no room from the artwork column. */}
             {showLens && handTool && (
               <HandDemonstration
                 key={`${zoom?.id}:${zoom?.current}:${handTool.id}`}
@@ -647,7 +588,7 @@ export default function LensPanel({
                 {currentLevelJob ? 'Generating the preview…' : 'Preview unavailable.'}
                 {!currentLevelJob && (
                   <div>
-                    <button className="primary accent" disabled={pendingChanges} onClick={() => onZoomLevel(zoom.current, null, true)}>
+                    <button className="primary accent" disabled={pendingChanges} onClick={() => onZoomLevel(zoom.current, true)}>
                       Retry preview
                     </button>
                   </div>
@@ -671,11 +612,6 @@ export default function LensPanel({
             {editJob && showLens && (
               <div className="lens-busy">
                 editing the tools: “{(editOptions?.options[editJob.meta.option]?.name || editJob.meta.request).slice(0, 40)}”… <Elapsed since={editJob.started} />
-              </div>
-            )}
-            {jobs.build && (
-              <div className="lens-busy">
-                building the lens… <Elapsed since={jobs.build.started} />
               </div>
             )}
           </div>
@@ -709,12 +645,6 @@ export default function LensPanel({
               </button>
             </div>
           )}
-          {inspection && lensControls && (
-            <details className="lens-preview-controls">
-              <summary>Edit tools or zoom</summary>
-              <div className="lens-preview-controls-body">{lensControls}</div>
-            </details>
-          )}
         </div>
 
         <div className="lens-side">
@@ -727,13 +657,6 @@ export default function LensPanel({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.nativeEvent.isComposing && (e.metaKey || e.ctrlKey) && canInspect) inspect();
               }}
-            />
-            <ModeButtons
-              label="Inspection mode"
-              selected={inspectionMode}
-              disabled={preparing || !!jobs.ideas}
-              onPick={setInspectionMode}
-              descriptions={['Diagnose the current behavior', 'Explore different ways it could work']}
             />
             <button className="primary" disabled={!canInspect} onClick={inspect}>
               {preparing ? (
@@ -750,9 +673,6 @@ export default function LensPanel({
 
           {inspection && (
             <div className="lens-inspection-results" inert={!!jobs.ideas}>
-              {zoom.inspectionMode && zoom.inspectionMode !== inspectionMode && (
-                <p className="muted small lens-inspection-current-mode">Current results · {modeName(zoom.inspectionMode)}</p>
-              )}
               {inspectionChoices('')}
               {target && inspectionChoices(targetKey)}
               {activeOption && !targetShown && !layoutJob(targetKey) && <div className="lens-apply">{applyButton}</div>}
@@ -761,16 +681,11 @@ export default function LensPanel({
 
           {card && !inspection && (
             <div className="lens-active">
-              {!inInspection && (
-                <button className="ghost small" onClick={onCloseCard}>
-                  ← all cards
-                </button>
-              )}
               <div className="lens-card-title">{activeOption?.name ?? card.title}</div>
-              {debugging && activeOption && (
+              {activeOption && (
                 <>
                   <div className="small">{activeOption.summary}</div>
-                  {!targetShown && <div className="muted small">Target · {zoomOption(zoom, zoomKeys(zoom.current)[0])?.name}</div>}
+                  {!targetShown && <div className="muted small">Cause · {zoomOption(zoom, zoomKeys(zoom.current)[0])?.name}</div>}
                   {activeOption.inspect && (
                     <div className="lens-line small">
                       <span className="lens-label">inspect</span> <strong>{activeOption.inspect.name}</strong> · {activeOption.inspect.shows}
@@ -784,11 +699,6 @@ export default function LensPanel({
                 </>
               )}
               {program?.explanation && <p className="small">{program.explanation}</p>}
-              {!built && !jobs.build && (
-                <button className="primary accent" onClick={() => onBuild(active)}>
-                  Generate lens
-                </button>
-              )}
               {built && !targetShown && (
                 <div className="lens-apply">
                   {applyButton}
@@ -798,56 +708,10 @@ export default function LensPanel({
             </div>
           )}
 
-          {session?.analysis && !card && <p className="lens-analysis">{session.analysis}</p>}
-          {!card && (
-            <div className="lens-cards">
-              {(session?.cards || []).map((c, i) => (
-                <LensCard
-                  key={i}
-                  card={c}
-                  built={!!session.built[i]}
-                  building={jobs.build?.meta.index === i}
-                  anyBuilding={!!jobs.build}
-                  nameOf={nameOf}
-                  onEnter={() => onHover([...new Set([...c.node_ids, ...c.tools.flatMap((t) => t.node_ids)])], i)}
-                  onLeave={() => onHover(null)}
-                  onOpen={() => onOpenCard(i)}
-                  onBuild={() => onBuild(i)}
-                />
-              ))}
-              {session?.cards?.length > 0 && (
-                <OwnChoice className="lens-card lens-own" placeholder="Describe your own card: what to see, and how to reshape it…" job={jobs.customCard} rows={2} onSubmit={onCustomCard} />
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>
   );
-}
-
-const INSPECTION_MODES = [
-  { id: 'debug', name: 'Debug' },
-  { id: 'exploration', name: 'Exploration' },
-];
-
-const modeName = (mode) => INSPECTION_MODES.find(({ id }) => id === mode)?.name;
-
-function ModeButtons({ label, selected, disabled, onPick, descriptions }) {
-  return (
-    <div className="lens-modes" role="group" aria-label={label}>
-      {INSPECTION_MODES.map(({ id, name }, i) => (
-        <button key={id} type="button" aria-pressed={selected === id} disabled={disabled} onClick={() => onPick(id)}>
-          <strong>{name}</strong>
-          <span>{descriptions[i]}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function GeneratingChanges({ job, mode }) {
-  return <p className="muted small" role="status">Generating {modeName(mode)} changes… <Elapsed since={job.started} /></p>;
 }
 
 function InspectionChoice({ option, selected, building, onPick, onHover }) {
@@ -891,90 +755,57 @@ function InspectionChoice({ option, selected, building, onPick, onHover }) {
   );
 }
 
-// A card or option the artist describes in words; one is designed from it.
-function OwnChoice({ className, label, placeholder, job, rows = 3, onSubmit }) {
-  const inputId = useId();
+function OwnChoice({ className, opener, placeholder, job, rows = 3, onSubmit }) {
   const [text, setText] = useState('');
+  const [open, setOpen] = useState(!opener);
+  const close = () => {
+    setText('');
+    if (opener) setOpen(false);
+  };
   const submit = () => {
     const idea = text.trim();
     if (!idea || job) return;
     onSubmit(idea);
-    setText('');
+    close();
   };
+  if (opener && !open && !job) {
+    return (
+      <button className="ghost small lens-own-opener" onClick={() => setOpen(true)}>
+        + {opener}
+      </button>
+    );
+  }
   return (
     <div className={className}>
-      {label && <label htmlFor={inputId}>{label}</label>}
       <textarea
-        id={inputId}
         rows={rows}
         value={text}
         placeholder={placeholder}
-        aria-label={label ? undefined : placeholder}
+        aria-label={placeholder}
+        autoFocus={!!opener}
         disabled={!!job}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && submit()}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit();
+          else if (e.key === 'Escape' && opener && !job) close();
+        }}
       />
       {job ? (
         <span className="muted small">
           making… <Elapsed since={job.started} />
         </span>
       ) : (
-        <button className="small" disabled={!text.trim()} onClick={submit} title="Design one from what you wrote (⌘↵)">
-          + Make
-        </button>
-      )}
-    </div>
-  );
-}
-
-function LensCard({ card, built, building, anyBuilding, nameOf, onEnter, onLeave, onOpen, onBuild }) {
-  const src = svgDataUrl(card.thumbnail);
-  return (
-    <div className="lens-card" onMouseEnter={onEnter} onMouseLeave={onLeave}>
-      <div className="lens-card-top">
-        <div className="lens-thumb">{src ? <img src={src} alt="" /> : null}</div>
-        <div className="lens-card-text">
-          <div className="lens-card-title">{card.title}</div>
-          <div className="small">{card.summary}</div>
-        </div>
-      </div>
-      {(card.inspect || card.target) && (
-        <div className="lens-line small">
-          <span className="lens-label">target</span> <strong>{(card.inspect || card.target).name}</strong> — {(card.inspect || card.target).shows || card.target?.what}
-        </div>
-      )}
-      {card.tools.map((t, i) => (
-        <div key={i} className="lens-line small">
-          <span className="lens-label">tool</span> <strong>{t.name}</strong> — {t.gesture} → {t.effect}
-        </div>
-      ))}
-      <div className="lens-nodes">
-        {card.node_ids
-          .filter((id) => !(card.new_nodes || []).some((n) => n.id === id))
-          .map((id) => (
-            <span key={id} className="lens-node-chip">
-              {nameOf(id)}
-            </span>
-          ))}
-      </div>
-      {card.new_nodes?.length > 0 && (
-        <div className="lens-card-new" title="Shown faintly in the graph; added only if you apply the lens">
-          {card.new_nodes.map((n) => (
-            <span key={n.id}>+ {n.name}</span>
-          ))}
-        </div>
-      )}
-      <div className="row">
-        {built ? (
-          <button className="primary" onClick={onOpen}>
-            Open lens
+        <span className="lens-own-actions">
+          {opener && (
+            <button className="ghost small" onClick={close}>
+              Cancel
+            </button>
+          )}
+          <button className="small" disabled={!text.trim()} onClick={submit} title="Design one from what you wrote (⌘↵)">
+            + Make
           </button>
-        ) : (
-          <button className="primary accent" onClick={onBuild} disabled={anyBuilding}>
-            {building ? 'Building…' : 'Generate lens'}
-          </button>
-        )}
-      </div>
+        </span>
+      )}
     </div>
   );
 }

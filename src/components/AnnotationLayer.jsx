@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { drawMarks, fitRect } from '../annotate.js';
 
-// A transparent layer over the artwork stage. It lines up with the sketch canvas (same fit as the iframe),
-// so marks are stored in sketch pixels. With `active` off it only shows the marks and lets the artwork get the mouse.
 export default function AnnotationLayer({ size, marks, onChange, active, mode, color }) {
   const box = useRef(null);
   const canvas = useRef(null);
   const [dims, setDims] = useState({ W: 0, H: 0 });
   const [drawing, setDrawing] = useState(null);
-  const [draft, setDraft] = useState(null); // text note being typed: { x, y, text } in sketch px
+  const [draft, setDraft] = useState(null);
 
   useEffect(() => {
     const el = box.current;
@@ -52,7 +50,6 @@ export default function AnnotationLayer({ size, marks, onChange, active, mode, c
     if (!active || !rect || e.button !== 0) return;
     const p = toSketch(e);
     if (mode === 'text') {
-      // Keep the click's default focus change from blurring (and so closing) the note input that opens now.
       e.preventDefault();
       if (draft) commitDraft();
       else setDraft({ x: p[0], y: p[1], text: '' });
@@ -64,7 +61,6 @@ export default function AnnotationLayer({ size, marks, onChange, active, mode, c
   const onPointerMove = (e) => {
     if (!drawing || !rect) return;
     const p = toSketch(e);
-    // Pointer moves can arrive faster than renders: extend the latest stroke, not the one this render saw.
     setDrawing((d) => {
       if (!d) return d;
       const last = d.points[d.points.length - 1];

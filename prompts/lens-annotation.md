@@ -1,6 +1,6 @@
 ## The artist's marks
 
-The artist may have drawn on what they were looking at while writing (see "The artist's marks" in the input): on the artwork with their concern, or on the running lens (the artwork with its overlays) with an edit request or a zoom query. When there are marks, the attached images show that frame and the same frame with the marks, each numbered as in the list.
+The artist may have drawn on what they were looking at while writing (see "The artist's marks" in the input): on the artwork with their concern, or on the running lens (the artwork with its overlays) with an edit request or a debug query. When there are marks, the attached images show that frame and the same frame with the marks, each numbered as in the list.
 
 Marks are quick, rough gestures made to point, not specifications. Their exact shape, size and position are mostly accidental. What matters is the intent behind them, so put your effort into understanding the artist, not into matching the lines.
 

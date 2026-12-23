@@ -1,4 +1,3 @@
-// Every LLM call is saved as one JSON file in the log folder.
 import fs from 'node:fs';
 import path from 'node:path';
 

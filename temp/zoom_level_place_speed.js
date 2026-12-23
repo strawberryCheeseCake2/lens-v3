@@ -186,7 +186,6 @@ function blInstall(canvas) {
   window.addEventListener('lensv3:overlay', stop);
 }
 
-// Both the brush and its dashed, non-editing preview use the same falloff and mixer.
 function blDab(i, x, y, dab) {
   let vx = blFieldX[i], vy = blFieldY[i];
   if (!dab) return [vx, vy];
@@ -477,7 +476,6 @@ function setup() {
   waterGround.addColorStop(1, '#030914');
   braid = new Braid();
   braid.grains.forEach((g, i) => zpIds.set(g, i));
-  // Begin with half a second of motion already in the grains' memory.
   flowTime = -MEMORY_SECONDS;
   for (let i = 0; i < MEMORY_STEPS; i++) stepWater();
   blInstall(surface.elt);

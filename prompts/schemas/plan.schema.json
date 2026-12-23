@@ -19,8 +19,7 @@
       "additionalProperties": false,
       "required": [
         "entities",
-        "behaviors",
-        "alternatives"
+        "behaviors"
       ],
       "properties": {
         "entities": {
@@ -98,72 +97,6 @@
               "mechanism": {
                 "type": "string",
                 "description": "How it works, in one to three plain sentences."
-              }
-            }
-          }
-        },
-        "alternatives": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "description",
-              "replaces",
-              "with",
-              "links"
-            ],
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "description": {
-                "type": "string",
-                "description": "What this replacement changes in the piece."
-              },
-              "replaces": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Palette material ids (entities and/or behaviors) taken out. Empty for an addition."
-              },
-              "with": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Palette material ids (entities and/or behaviors) put in."
-              },
-              "links": {
-                "type": "array",
-                "description": "Links to make when this alternative is applied. Empty = carry over the links of the replaced materials.",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "kind",
-                    "from",
-                    "to"
-                  ],
-                  "properties": {
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "target",
-                        "member"
-                      ],
-                      "description": "target: behavior `from` acts on entity `to`. member: entity `from` is a member of collection `to`."
-                    },
-                    "from": {
-                      "type": "string"
-                    },
-                    "to": {
-                      "type": "string"
-                    }
-                  }
-                }
               }
             }
           }

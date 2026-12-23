@@ -1,8 +1,7 @@
-// Reads the ai-logs folder back so the app can restore an earlier state.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const cache = new Map(); // file -> { mtimeMs, summary }
+const cache = new Map();
 
 function summarize(file, entry) {
   const vars = entry.input_vars || {};
@@ -17,12 +16,10 @@ function summarize(file, entry) {
     prompt: typeof vars.prompt === 'string' ? vars.prompt.slice(0, 300) : '',
     title: entry.output?.title || null,
     label: entry.app_meta?.label || null,
-    // Only snapshots of the canvas model can be restored.
     restorable: !!entry.app_state?.plan?.canvas,
   };
 }
 
-// Newest first. Unreadable files are listed with an error rather than hidden.
 export function listLogs(dir) {
   if (!fs.existsSync(dir)) return [];
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json'));
@@ -47,13 +44,22 @@ export function listLogs(dir) {
   return out.sort((a, b) => (b.timestamp || b.file).localeCompare(a.timestamp || a.file));
 }
 
-// One entry, without the bulky prompt text and raw API response (not needed to restore).
-export function readLog(dir, file) {
+function logPath(dir, file) {
   if (!/^[\w.-]+\.json$/.test(file) || file.includes('..')) {
     const err = new Error('bad log name');
     err.status = 404;
     throw err;
   }
-  const { system, user, raw_response, ...entry } = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+  return path.join(dir, file);
+}
+
+export function readLog(dir, file) {
+  const { system, user, raw_response, ...entry } = JSON.parse(fs.readFileSync(logPath(dir, file), 'utf8'));
   return { file, ...entry };
+}
+
+export function deleteLog(dir, file) {
+  fs.unlinkSync(logPath(dir, file));
+  cache.delete(file);
+  return { file, deleted: true };
 }

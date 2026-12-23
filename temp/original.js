@@ -18,7 +18,6 @@ function setup() {
   waterGround.addColorStop(0.53, '#081626');
   waterGround.addColorStop(1, '#030914');
   braid = new Braid();
-  // Begin with half a second of motion already in the grains' memory.
   flowTime = -MEMORY_SECONDS;
   for (let i = 0; i < MEMORY_STEPS; i++) stepWater();
 }

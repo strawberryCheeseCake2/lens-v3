@@ -1,11 +1,6 @@
-// Hand-made data (artist_data) without the model writing it out: lens_apply refers to values in the captured lens
-// state with {"$state": "path"} inside its JSON, and the final sketch reads every node's data from a global
-// `ARTIST_DATA` (keyed by node id) that is written here at the top of the sketch.
 import { parse } from '@babel/parser';
 import { assembleLens } from './lensAssemble.js';
 
-// Replaces each {"$state": "a.b.0"} in artist_data JSON text with that value of the captured state.
-// Text that is not JSON, or an empty string (= remove), is returned as it is.
 export function resolveArtistData(text, state) {
   if (typeof text !== 'string' || !text.trim()) return text;
   let data;
@@ -27,7 +22,6 @@ export function resolveArtistData(text, state) {
   return JSON.stringify(walk(data));
 }
 
-// Every node's data after the apply: what the preset's nodes had, then the model's updates, additions and removals.
 export function artistDataMap(structure, out) {
   const map = {};
   for (const n of [...(structure?.entities || []), ...(structure?.behaviors || [])]) if (n.artist_data) map[n.id] = n.artist_data;
@@ -40,7 +34,6 @@ export function artistDataMap(structure, out) {
   return map;
 }
 
-// One node per line, so the app can rename keys (when it forks a node) without parsing the data.
 export function artistDataDeclaration(map, comment = true) {
   const lines = Object.entries(map).map(([id, text]) => {
     let json;
@@ -55,20 +48,16 @@ export function artistDataDeclaration(map, comment = true) {
   return comment ? `// Hand-made data from lenses, by node id (artist_data).\n${decl}` : decl;
 }
 
-// Puts the declaration in the sketch: in place of an existing ARTIST_DATA, otherwise first, so any top-level code can use it.
 export function withArtistData(code, map) {
   const uses = /\bARTIST_DATA\b/.test(code);
   if (!uses && !Object.keys(map).length) return code;
   const declared = parse(code, { sourceType: 'script', allowReturnOutsideFunction: true }).program.body.some(
     (n) => n.type === 'VariableDeclaration' && n.declarations.some((d) => d.id?.name === 'ARTIST_DATA')
   );
-  // An existing declaration keeps its own comment.
   return declared ? assembleLens(code, [{ target: 'ARTIST_DATA', code: artistDataDeclaration(map, false) }]) : `${artistDataDeclaration(map)}\n\n${code}`;
 }
 
-// lens_apply: resolve the data references, assemble the final sketch from the edits, and give it the data.
 export function finishApply(out, vars) {
-  // The app sends the captured state as JSON text (or a note when it could not be read).
   let state = vars.state;
   if (typeof state === 'string') {
     try {

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 
-// Result of "Check conflicts" for one preset. Clicking an issue flashes its nodes again.
 export default function IssuesPanel({ check, presetName, nameOf, onFlash, onClose, stale }) {
   const [openIdx, setOpenIdx] = useState(null);
   const { issues, summary } = check;

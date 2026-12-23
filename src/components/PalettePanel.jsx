@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Thumb } from './Nodes.jsx';
-import { presetHas, findMaterial, canApply } from '../structure.js';
+import { presetHas, findMaterial } from '../structure.js';
 
 function Card({ plan, item, type, preset, selected, busy, onSelect, onAdd }) {
   const used = presetHas(preset, item.id);
-  const alts = plan.palette.alternatives.filter((a) => a.replaces.includes(item.id)).length;
   return (
     <div
       className={`pal-card ${type} ${used ? 'used' : ''} ${selected ? 'selected' : ''}`}
@@ -23,8 +22,11 @@ function Card({ plan, item, type, preset, selected, busy, onSelect, onAdd }) {
         <div className="pal-name">{item.name || item.id}</div>
         <div className="pal-meta">
           {used ? <span className="pal-used">on canvas</span> : <span className="muted">not used</span>}
-          {item.forked_from && <span className="muted" title={`Forked from ${findMaterial(plan, item.forked_from)?.item.name || item.forked_from}`}>⑂ fork</span>}
-          {alts > 0 && <span className="alt-badge">⇄ {alts}</span>}
+          {item.forked_from && (
+            <span className="muted" title={`Forked from ${findMaterial(plan, item.forked_from)?.item.name || item.forked_from}`}>
+              ⑂ fork
+            </span>
+          )}
         </div>
       </div>
       {!used && (
@@ -42,18 +44,7 @@ function Card({ plan, item, type, preset, selected, busy, onSelect, onAdd }) {
   );
 }
 
-export function AltSummary({ plan, alt }) {
-  const name = (id) => findMaterial(plan, id)?.item.name || id;
-  return (
-    <span className="alt-summary">
-      {alt.replaces.length ? alt.replaces.map(name).join(' + ') : <em>add</em>}
-      <span className="arrow"> → </span>
-      {alt.with.length ? alt.with.map(name).join(' + ') : <em>nothing</em>}
-    </span>
-  );
-}
-
-function PromptCard({ type, busy, onCreate }) {
+function PromptCard({ type, busy, onCreate, onClose }) {
   const [draft, setDraft] = useState('');
   const entity = type === 'entity';
   const label = entity ? 'Describe an entity' : 'Describe a behavior';
@@ -64,15 +55,22 @@ function PromptCard({ type, busy, onCreate }) {
         event.preventDefault();
         const idea = draft.trim();
         if (busy || !idea) return;
-        if (await onCreate(type, idea)) setDraft((current) => current.trim() === idea ? '' : current);
+        if (await onCreate(type, idea)) {
+          setDraft((current) => (current.trim() === idea ? '' : current));
+          onClose();
+        }
       }}
     >
       <textarea
+        autoFocus
         aria-label={label}
         placeholder={label + '…'}
         rows={2}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && !busy) onClose();
+        }}
       />
       <button className="pal-new" type="submit" disabled={busy || !draft.trim()}>
         {busy ? 'Making…' : `✦ Make ${type}`}
@@ -81,61 +79,48 @@ function PromptCard({ type, busy, onCreate }) {
   );
 }
 
-export default function PalettePanel({ plan, preset, selectedId, busyIds, creatingTypes, onSelect, onAdd, onNew, onCreate, onApplyAlt, onNewAlt }) {
-  const section = (label, list, type) => (
-    <div className="pal-section">
-      <div className="pal-head">
-        <span>{label}</span>
-        <button className="pal-new" onClick={() => onNew(type)} title={`New ${type}`}>
-          + new
-        </button>
+export default function PalettePanel({ plan, preset, selectedId, busyIds, creatingTypes, onSelect, onAdd, onCreate }) {
+  const [composing, setComposing] = useState(() => new Set());
+  const toggle = (type, open) =>
+    setComposing((current) => {
+      const next = new Set(current);
+      if (open) next.add(type);
+      else next.delete(type);
+      return next;
+    });
+  const section = (label, list, type) => {
+    const busy = creatingTypes.has(type);
+    const open = busy || composing.has(type);
+    return (
+      <div className="pal-section">
+        <div className="pal-head">
+          <span>{label}</span>
+          <button className="pal-new" onClick={() => toggle(type, !open)} disabled={busy} title={`Describe a new ${type}`}>
+            {open ? 'Cancel' : '+ new'}
+          </button>
+        </div>
+        {open && <PromptCard type={type} busy={busy} onCreate={onCreate} onClose={() => toggle(type, false)} />}
+        {list.map((item) => (
+          <Card
+            key={item.id}
+            plan={plan}
+            item={item}
+            type={type}
+            preset={preset}
+            selected={selectedId === item.id}
+            busy={busyIds.has(item.id)}
+            onSelect={onSelect}
+            onAdd={onAdd}
+          />
+        ))}
       </div>
-      <PromptCard type={type} busy={creatingTypes.has(type)} onCreate={onCreate} />
-      {list.map((item) => (
-        <Card
-          key={item.id}
-          plan={plan}
-          item={item}
-          type={type}
-          preset={preset}
-          selected={selectedId === item.id}
-          busy={busyIds.has(item.id)}
-          onSelect={onSelect}
-          onAdd={onAdd}
-        />
-      ))}
-    </div>
-  );
+    );
+  };
   return (
     <div className="palette">
       <div className="pal-title">Palette</div>
       {section('Entities', plan.palette.entities, 'entity')}
       {section('Behaviors', plan.palette.behaviors, 'behavior')}
-      <div className="pal-section">
-        <div className="pal-head">
-          <span>Alternatives</span>
-          <button className="pal-new" onClick={onNewAlt}>
-            + new
-          </button>
-        </div>
-        {plan.palette.alternatives.map((alt) => (
-          <div key={alt.id} className={`alt-card ${selectedId === alt.id ? 'selected' : ''}`} onClick={() => onSelect(alt.id)} title={alt.description}>
-            <AltSummary plan={plan} alt={alt} />
-            {canApply(preset, alt) && (
-              <button
-                className="alt-apply"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onApplyAlt(alt.id);
-                }}
-              >
-                Apply
-              </button>
-            )}
-          </div>
-        ))}
-        {!plan.palette.alternatives.length && <div className="muted small">none</div>}
-      </div>
     </div>
   );
 }

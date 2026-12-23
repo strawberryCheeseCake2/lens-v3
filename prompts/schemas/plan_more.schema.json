@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "palette",
+    "presets"
+  ],
+  "properties": {
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entities",
+        "behaviors"
+      ],
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "description",
+              "appearance"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "primitive",
+                  "collection"
+                ]
+              },
+              "description": {
+                "type": "string",
+                "description": "What this entity is and what it means in the piece."
+              },
+              "appearance": {
+                "type": "string",
+                "description": "What it looks like, in one to three plain sentences."
+              }
+            }
+          }
+        },
+        "behaviors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "tags",
+              "description",
+              "mechanism"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "temporal",
+                    "spatial",
+                    "stylistic",
+                    "user-interaction"
+                  ]
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "What this behavior does and what it means in the piece."
+              },
+              "mechanism": {
+                "type": "string",
+                "description": "How it works, in one to three plain sentences."
+              }
+            }
+          }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "concept",
+          "entities",
+          "behaviors"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "concept": {
+            "type": "string"
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "members"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Palette entity id."
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Entity ids in this preset; empty unless a collection."
+                }
+              }
+            }
+          },
+          "behaviors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "targets"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Palette behavior id."
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Entity ids in this preset."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,3 @@
-// Loads prompt templates and JSON schemas from /prompts on every call,
-// so edits to those files take effect without restarting the server.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,8 +11,6 @@ export function readSchema(name) {
   return JSON.parse(fs.readFileSync(path.join(PROMPT_DIR, 'schemas', name), 'utf8'));
 }
 
-// {{include:file.md}} inserts another prompt file (shared fragments; included files may include others).
-// {{key}} is replaced with vars[key]; objects are inserted as pretty JSON.
 function expandIncludes(template, depth = 0) {
   if (depth > 5) throw new Error('Prompt includes nest too deeply');
   return template.replace(/\{\{\s*include:([\w.-]+)\s*\}\}/g, (m, file) => expandIncludes(readPrompt(file).trim(), depth + 1));

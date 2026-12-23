@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { buildDoc, useFrameSnap } from './SketchFrame.jsx';
 
-// Runs inside the iframe before p5: window.lensV3, the contract described in prompts/lens_build.system.md.
 function bridgeScript(token, overlay) {
   return `(function(){
   var token=${JSON.stringify(token)};
@@ -19,8 +18,6 @@ function bridgeScript(token, overlay) {
     },
     focus:function(ids){ post('focus',{ids:Array.isArray(ids)?ids.map(String):[]}); }
   };
-  // Real hand shapes for guides: 21 MediaPipe points per pose, wrist at 0,0, fingers up (y<0), about 1 unit tall,
-  // thumb on the left as the artist's right hand appears in the mirrored camera view.
   var HAND_CONNECTIONS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
   function P(a){ var o=[]; for(var i=0;i<a.length;i+=2) o.push({x:a[i],y:a[i+1],z:0}); return o; }
   var PALM=[0,0, -.12,-.08,-.22,-.18,-.30,-.28,-.37,-.37];
@@ -37,20 +34,16 @@ function bridgeScript(token, overlay) {
   lens.hand={
     connections:HAND_CONNECTIONS,
     poses:HAND_POSES,
-    // pose('open') or pose('fist','open',t) blends two poses (t 0..1) for a ghost hand that closes and opens.
     pose:function(a,b,t){
       var A=typeof a==='string'?HAND_POSES[a]:a, B=b==null?A:(typeof b==='string'?HAND_POSES[b]:b); t=t==null?0:Math.max(0,Math.min(1,t));
       if(!A) A=HAND_POSES.open; if(!B) B=A;
       return A.map(function(p,i){ var q=B[i]||p; return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,z:0}; });
     },
-    // Puts a pose on the canvas: x,y is the wrist, size the hand height in pixels, angle in radians, mirror for the left hand.
     place:function(points,o){
       o=o||{}; var s=o.size||120, c=Math.cos(o.angle||0), n=Math.sin(o.angle||0), m=o.mirror?-1:1;
       return points.map(function(p){ var x=p.x*m*s, y=p.y*s; return {x:(o.x||0)+x*c-y*n, y:(o.y||0)+x*n+y*c, z:p.z||0}; });
     },
-    // Maps tracked landmarks (0..1 image coordinates) to canvas pixels.
     fit:function(points,w,h){ return (points||[]).map(function(p){ return {x:p.x*w,y:p.y*h,z:p.z||0}; }); },
-    // Draws a hand skeleton in canvas pixels on a 2D context (p5: drawingContext).
     draw:function(ctx,points,o){
       if(!ctx||!points||points.length<21) return; o=o||{};
       ctx.save(); ctx.globalAlpha=o.alpha==null?0.55:o.alpha;
@@ -62,15 +55,12 @@ function bridgeScript(token, overlay) {
     }
   };
   window.lensV3=lens;
-  // Programs restored from history can still use the previous bridge name and events.
   window.lensV2=lens;
   function notifyChange(name){
     window.dispatchEvent(new Event('lensv3:'+name));
     window.dispatchEvent(new Event('lensv2:'+name));
     redrawIfStill();
   }
-  // What the artist sets is reported as it changes (autosave), but only after the app's restore, so the program's
-  // starting values never overwrite a saved state. restore waits for setup() to assign lens.restore.
   var last=null, saving=false;
   function autosave(){
     if(!saving || typeof lens.capture!=='function') return;
@@ -81,15 +71,11 @@ function bridgeScript(token, overlay) {
     (function attempt(){
       if(text && typeof lens.restore!=='function' && tries++<50) return setTimeout(attempt,100);
       if(text && typeof lens.restore==='function'){ try{ lens.restore(JSON.parse(text)); redrawIfStill(); }catch(e){} }
-      // Only changes from here on are reported: a program without restore keeps the saved state until the artist changes something.
       if(!saving){ try{ var s0=typeof lens.capture==='function'?lens.capture():undefined; last=s0===undefined?null:JSON.stringify(s0); }catch(e){} saving=true; setInterval(autosave,700); }
     })();
   }
-  // Play / pause for animated programs. "Animated" means the canvas changes while nobody touches it; the app's button
-  // calls noLoop()/loop(). While paused, input still draws one frame so the tools keep working.
   var paused=false, animated=false, lastInput=0, lastSig=null, sigInput=0;
   function reportAnim(){ post('anim',{animated:animated,playing:!paused}); }
-  // A pause asked before the program is seen to move waits for that (a still program never shows the button).
   var wantPause=false;
   function setPlaying(on){
     wantPause=!on;
@@ -116,8 +102,6 @@ function bridgeScript(token, overlay) {
     if(sig && lastSig && sig!==lastSig && quiet){ animated=true; if(wantPause) setPlaying(false); else reportAnim(); }
     lastSig=sig; sigInput=lastInput;
   },400);
-  // A finished take keeps playing: its events are replayed in a loop (detail.replay true) until a new take of the
-  // same tool starts. Replays follow the artwork's play/pause and run whichever tool is active.
   var takes={}, recordingTake={}, REPLAY_GAP=700, TAKE_CAP=3000;
   function takeInput(d){
     var id=d.toolId;
@@ -167,11 +151,6 @@ function bridgeScript(token, overlay) {
 })();`;
 }
 
-// A lens program in a sandboxed iframe. The app owns the tool buttons and the lens-layer toggle;
-// the program reports its tools, what it is pointing at (node ids) and, on request, its captured state.
-// savedState: capture() JSON text to restore when the program runs (null: its starting values); onState(text): the state as it changes.
-// playing: false pauses an animated program; onAnim(animated, playing): whether it moves on its own, reported once seen.
-// onSize / snapRef: as for SketchFrame (the artist can annotate the lens).
 export default function LensFrame({ code, overlay, handGuide = true, tool, playing = true, onAnim, onTools, onFocus, onError, captureRef, handInputRef, savedState, onState, onSize, snapRef, className }) {
   const frame = useRef(null);
   const token = useMemo(() => Math.random().toString(36).slice(2), [code]);
@@ -214,7 +193,6 @@ export default function LensFrame({ code, overlay, handGuide = true, tool, playi
     return () => { handInputRef.current = null; };
   }, [handInputRef, token]);
 
-  // Asks the running program for what the artist set with its tools.
   useEffect(() => {
     if (!captureRef) return;
     captureRef.current = () =>

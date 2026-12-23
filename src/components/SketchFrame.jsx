@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import p5Url from 'p5/lib/p5.min.js?url';
 
-// Protected Vercel deployments use a pinned public p5 URL so opaque sandboxed frames can load it.
 const P5_SRC = import.meta.env.VITE_SKETCH_P5_URL || new URL(p5Url, window.location.href).href;
 
-// Runs a global-mode p5 sketch in a sandboxed iframe and scales the canvas to fit,
-// keeping CSS size consistent so p5's mouse coordinates stay correct.
-// `bridge` is extra script that runs before p5 (the lens bridge uses it).
 export function buildDoc(code, token, background, bridge = '') {
   const safe = code.replace(/<\/script/gi, '<\\/script');
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
@@ -19,7 +15,6 @@ canvas{display:block}
   function report(msg){ try{ parent.postMessage({__lensV3:token,message:String(msg)},'*'); }catch(e){} }
   window.addEventListener('error',function(e){ report((e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')); });
   window.addEventListener('unhandledrejection',function(e){ report('Unhandled promise rejection: '+(e.reason&&e.reason.message||e.reason)); });
-  // The canvas size goes to the parent (annotation layers line up with it), and a frame image on request.
   var sent='';
   window.addEventListener('message',function(e){
     var m=e.data; if(!m||m.__lensV3SnapIn!==token) return;
@@ -52,8 +47,6 @@ ${safe}
 </body></html>`;
 }
 
-// For a frame made with buildDoc: onSize(w, h) gets the sketch's canvas size; snapRef.current() resolves to
-// { url, w, h } (a PNG of the current frame) or { error }. Annotation layers use both.
 export function useFrameSnap(token, frame, onSize, snapRef) {
   const sizeHandler = useRef(onSize);
   sizeHandler.current = onSize;

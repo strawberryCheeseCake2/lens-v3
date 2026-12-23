@@ -2,39 +2,10 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "axis",
-    "aspects",
     "options",
     "start"
   ],
   "properties": {
-    "axis": {
-      "type": "string"
-    },
-    "aspects": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "axis",
-          "summary",
-          "thumbnail"
-        ],
-        "properties": {
-          "axis": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "thumbnail": {
-            "type": "string",
-            "description": "<svg viewBox=\"0 0 160 100\">…</svg>"
-          }
-        }
-      }
-    },
     "options": {
       "type": "array",
       "items": {
@@ -43,6 +14,7 @@
         "required": [
           "name",
           "summary",
+          "mechanism",
           "node_ids",
           "inspect",
           "tools",
@@ -50,10 +22,16 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Short visual title. A Target names the part of the program; a Change names the visible result it produces."
           },
           "summary": {
-            "type": "string"
+            "type": "string",
+            "description": "One short sentence in everyday language. A Target says what this part does now. A Change says how it produces the result in the title and how far it reaches."
+          },
+          "mechanism": {
+            "type": "string",
+            "description": "Handoff to the preview builder, in code terms. A Target: the code that implements this part and what it does now. A Change: the rules and state it introduces, replaces or removes, whether it is scoped or a redesign, and the result they produce."
           },
           "node_ids": {
             "type": "array",
@@ -73,17 +51,21 @@
                 "type": "string"
               },
               "shows": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 36,
+                "description": "A short phrase naming the visible evidence."
               }
             }
           },
           "tools": {
             "type": "array",
+            "description": "Optional probes for a Target; at least one manual tool that steers a Change.",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
                 "name",
+                "interaction",
                 "gesture",
                 "effect",
                 "node_ids"
@@ -92,13 +74,23 @@
                 "name": {
                   "type": "string"
                 },
+                "interaction": {
+                  "type": "string",
+                  "enum": [
+                    "brush",
+                    "demonstration",
+                    "direct manipulation"
+                  ],
+                  "description": "A demonstration records a hand movement through the camera and steers the change from its path, timing or poses. Targets never use it."
+                },
                 "gesture": {
                   "type": "string",
-                  "description": "What the artist does on the canvas."
+                  "description": "What the artist does with the brush, the camera or the handle."
                 },
                 "effect": {
                   "type": "string",
-                  "description": "Which logic the gesture changes and how the artwork responds."
+                  "maxLength": 36,
+                  "description": "A short phrase naming what the gesture reveals or changes."
                 },
                 "node_ids": {
                   "type": "array",
@@ -115,11 +107,11 @@
           }
         }
       },
-      "description": "The options of the next level; empty when nothing finer exists."
+      "description": "One to three Targets, two to four Changes for the picked Target, or exactly one card for the artist's own suggestion."
     },
     "start": {
       "type": "integer",
-      "description": "Index into options of the option recommended to look at first."
+      "description": "Index into options of the card recommended first."
     }
   }
 }

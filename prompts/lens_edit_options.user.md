@@ -7,7 +7,7 @@ Structure (the canvas: what the artist has assembled):
 The artist's concern when the lens was made:
 {{concern}}
 
-What the current lens is (its card, and the zoom level when zoomed):
+What the current lens is (its card, and the debug Target or Change when one is shown):
 {{card}}
 
 Current lens program:

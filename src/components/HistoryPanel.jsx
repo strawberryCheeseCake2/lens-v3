@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listLogs, readLog } from '../api.js';
+import { deleteLog, listLogs, readLog } from '../api.js';
 import { canRestore, stateFromLog } from '../history.js';
 import { formatSeconds } from './Jobs.jsx';
 
-const TASK_NAMES = { plan: 'Design', thumbnail: 'Thumbnail', generate: 'Generate', repair: 'Fix error', check: 'Check', lens_ideas: 'Lens · inspect', lens_build: 'Lens · build', lens_repair: 'Lens · fix', lens_apply: 'Lens · apply' };
+const TASK_NAMES = { plan: 'Design', plan_more: 'More presets', thumbnail: 'Thumbnail', generate: 'Generate', repair: 'Fix error', check: 'Check', lens_inspect_targets: 'Lens · inspect', lens_inspect_changes: 'Lens · changes', lens_inspect_build: 'Lens · preview', lens_repair: 'Lens · fix', lens_commit: 'Lens · commit', lens_apply: 'Lens · apply' };
 const STARRED_LOGS_KEY = 'lensV3-history-starred';
 
 function loadStarredLogs() {
@@ -22,7 +22,6 @@ function when(ts) {
   return today ? d.toLocaleTimeString() : d.toLocaleString();
 }
 
-// Every AI call in ai-logs/, newest first. Restoring loads the app as it was right after that call.
 export default function HistoryPanel({ onRestore, onClose }) {
   const [list, setList] = useState(null);
   const [error, setError] = useState(null);
@@ -74,6 +73,21 @@ export default function HistoryPanel({ onRestore, onClose }) {
         (!q || [s.prompt, s.title, s.label, s.file].some((t) => t && t.toLowerCase().includes(q)))
     );
   }, [list, showAll, query]);
+
+  const remove = async (s) => {
+    if (!window.confirm(`Delete ${s.file}? This removes the JSON file from ai-logs/ and cannot be undone.`)) return;
+    setBusy(s.file);
+    setError(null);
+    try {
+      await deleteLog(s.file);
+      setList((l) => l.filter((x) => x.file !== s.file));
+      if (starred.has(s.file)) toggleStar(s.file);
+    } catch (e) {
+      setError(`${s.file}: ${e.message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const restore = async (s) => {
     setBusy(s.file);
@@ -151,7 +165,10 @@ export default function HistoryPanel({ onRestore, onClose }) {
                   disabled={!restorable || !!busy}
                   title={restorable ? 'Load this state (the current one can be brought back)' : 'From an older version of the app: it cannot be restored'}
                 >
-                  {busy === s.file ? 'Restoring…' : 'Restore'}
+                  {busy === s.file ? 'Working…' : 'Restore'}
+                </button>
+                <button type="button" className="ghost history-delete" aria-label="Delete this log" title="Delete this JSON file" disabled={!!busy} onClick={() => remove(s)}>
+                  🗑
                 </button>
               </div>
             );

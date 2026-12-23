@@ -1,19 +1,9 @@
-// Builds the lens program from the current sketch plus the model's declaration-level edits,
-// so the model writes only what changes instead of the whole artwork again.
-//
-// edits: [{ target, code }]
-//   target "name"         — a top-level function, class, or variable of the sketch: `code` replaces
-//                            that whole statement (for `let a, b;` either name targets the statement).
-//   target "Class.method" — one method of a top-level class (use "constructor" for the constructor).
-//   An empty `code` removes the declaration. A target the sketch does not have is added as new code.
-// added: new top-level code, inserted before the sketch's first function or class
-//   (after its leading globals), so it can use those globals and the functions can use it.
 import { parse } from '@babel/parser';
 
 export function assembleLens(base, edits = [], added = '') {
   const ast = parse(base, { sourceType: 'script', allowReturnOutsideFunction: true });
   const body = ast.program.body;
-  const targets = new Map(); // name -> { start, end }
+  const targets = new Map();
 
   for (const node of body) {
     if (node.type === 'FunctionDeclaration' && node.id) targets.set(node.id.name, node);
@@ -28,7 +18,6 @@ export function assembleLens(base, edits = [], added = '') {
     }
   }
 
-  // Group edits by the source range they replace; edits nested inside another replaced range are dropped.
   const byRange = new Map();
   const extra = [];
   for (const { target, code } of edits) {
@@ -49,13 +38,10 @@ export function assembleLens(base, edits = [], added = '') {
     kept.push(r);
   }
 
-  // The same new statement given for several declarations (e.g. `let a;` and `let b;` merged into
-  // `let a, b;`) is written once.
   const seen = new Set();
   for (const r of kept) {
     r.codes = r.codes.filter((c) => !seen.has(c.trim()) && seen.add(c.trim()));
   }
-  // A declaration the new code declares again replaces the untouched original one.
   const redeclared = new Set([added, ...extra, ...kept.flatMap((r) => r.codes)].flatMap(declaredNames));
   for (const node of body) {
     if (kept.some((r) => node.start >= r.start && node.end <= r.end)) continue;
@@ -69,8 +55,6 @@ export function assembleLens(base, edits = [], added = '') {
 
   const ops = kept.map((r) => ({ start: r.start, end: r.end, text: r.codes.join('\n\n').trim() }));
   if (insertion) ops.push({ start: insertAt, end: insertAt, text: `${insertion}\n\n`, insert: true });
-  // Apply from the end so earlier offsets stay valid; at the same offset the replacement is applied
-  // first, so the insertion lands before it.
   ops.sort((a, b) => b.start - a.start || (a.insert ? 1 : -1));
 
   let out = base;
@@ -84,7 +68,6 @@ function nodeNames(node) {
   return [];
 }
 
-// Top-level names a snippet declares (a class method snippet, which does not parse alone, declares none).
 function declaredNames(code) {
   if (!code?.trim()) return [];
   try {

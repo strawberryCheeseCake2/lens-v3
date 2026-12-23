@@ -1,4 +1,3 @@
-// POST /api/<task>. Pass an AbortSignal to cancel; the server then aborts its OpenAI request too.
 export async function callTask(task, body, signal) {
   const res = await fetch(`/api/${task}`, {
     method: 'POST',
@@ -11,9 +10,15 @@ export async function callTask(task, body, signal) {
   return json.result;
 }
 
-// History (ai-logs): summaries newest first, and one full entry.
 export async function listLogs() {
   const res = await fetch('/api/logs');
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+export async function deleteLog(file) {
+  const res = await fetch(`/api/logs/${encodeURIComponent(file)}`, { method: 'DELETE' });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
   return json;
